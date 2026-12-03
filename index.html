@@ -1,1089 +1,2258 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EE Broadcast Hub — Календарь Кастера</title>
-<link rel="icon" type="image/png" href="./logo-main.png">
-<style>
-  :root {
-    --bg: #0c0d10; --card: #15171e; --card2: #1c1f29; --brd: #2a2e3d;
-    --txt: #f8fafc; --mut: #94a3b8; --red: #dc2626; --red-h: #ef4444;
-    --yes: #10b981; --no: #ef4444; --pend: #f59e0b; --casted: #38bdf8;
-  }
-  * { box-sizing: border-box; }
-  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--txt); margin: 0; padding: 16px; }
-  .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-
-  /* Header */
-  .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: var(--card); padding: 14px 18px; border-radius: 12px; border: 1px solid var(--brd); }
-  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .brand img { width: 42px; height: 42px; border-radius: 8px; background: #0a0a0c; border: 1px solid var(--brd); flex-shrink: 0; object-fit: contain; padding: 3px; }
-  .brand h1 { margin: 0; font-size: 1.18rem; letter-spacing: 0.4px; white-space: nowrap; }
-  .brand small { color: var(--mut); font-size: 0.78rem; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yes); display: inline-block; flex-shrink: 0; }
-
-  .top-right { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-  .tabs { background: var(--bg); padding: 4px; border-radius: 9px; display: flex; gap: 4px; border: 1px solid var(--brd); }
-  .tab { background: transparent; border: none; color: var(--mut); padding: 7px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.85rem; white-space: nowrap; }
-  .tab img { width: 18px; height: 18px; border-radius: 4px; background: #0a0a0c; flex-shrink: 0; object-fit: contain; padding: 1px; }
-  .tab.act { background: var(--red); color: #fff; }
-
-  .auth-bar { display: flex; align-items: center; gap: 8px; }
-  .btn-primary { background: var(--red); border: none; color: #fff; padding: 8px 14px; border-radius: 7px; font-weight: 700; cursor: pointer; font-size: 0.84rem; white-space: nowrap; }
-  .btn-primary:hover { background: var(--red-h); }
-  .btn-ghost { background: var(--bg); border: 1px solid var(--brd); color: var(--txt); padding: 8px 12px; border-radius: 7px; font-weight: 600; cursor: pointer; font-size: 0.84rem; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
-  .btn-ghost:hover { border-color: var(--mut); }
-  .btn-ghost.auth-on { border-color: rgba(16,185,129,0.45); color: #6ee7b7; }
-
-  /* Stats Panel */
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .stat-card { background: var(--card); border: 1px solid var(--brd); border-radius: 10px; padding: 13px 15px; display: flex; flex-direction: column; gap: 4px; }
-  .stat-lbl { font-size: 0.74rem; color: var(--mut); text-transform: uppercase; font-weight: 700; letter-spacing: 0.4px; }
-  .stat-val { font-size: 1.5rem; font-weight: 800; color: var(--txt); }
-  .stat-sub { font-size: 0.76rem; color: var(--mut); }
-
-  /* Next Match Banner */
-  .next-bar { display: none; background: linear-gradient(90deg, rgba(220,38,38,0.16), rgba(21,23,30,1) 65%); border: 1px solid rgba(220,38,38,0.45); border-radius: 10px; padding: 11px 16px; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; cursor: pointer; transition: 0.15s; }
-  .next-bar:hover { border-color: var(--red-h); }
-  .next-bar.show { display: flex; }
-  .next-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.9rem; }
-  .next-tag { background: var(--red); color: #fff; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; padding: 3px 8px; border-radius: 5px; letter-spacing: 0.4px; }
-  .next-meta { color: var(--mut); font-size: 0.82rem; }
-
-  /* Calendar Grid */
-  .cal-box { background: var(--card); padding: 15px; border-radius: 12px; border: 1px solid var(--brd); }
-  .cal-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-  .m-lbl { font-size: 1.15rem; font-weight: 700; text-transform: capitalize; }
-  .cal-btns { display: flex; gap: 6px; }
-  .cal-nav button { padding: 7px 11px; border-radius: 7px; border: 1px solid var(--brd); background: var(--bg); color: #fff; font-size: 0.82rem; cursor: pointer; font-weight: 600; }
-  .cal-nav button:hover { border-color: var(--mut); }
-
-  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: var(--brd); border: 1px solid var(--brd); border-radius: 8px; overflow: hidden; }
-  .wday { background: var(--card2); padding: 7px 4px; text-align: center; font-size: 0.76rem; color: var(--mut); font-weight: 700; }
-  .cell { background: var(--bg); min-height: 98px; padding: 6px; cursor: pointer; transition: 0.15s; min-width: 0; }
-  .cell:hover { background: #141720; }
-  .cell.dim { opacity: 0.3; cursor: default; }
-  .cell.sel { outline: 2px solid var(--red); outline-offset: -2px; background: rgba(220,38,38,0.06); }
-  .num { width: 23px; height: 23px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
-  .today .num { background: var(--red); color: #fff; }
-  .pill { font-size: 0.7rem; padding: 3px 5px; border-radius: 4px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid var(--pend); background: var(--card2); display: flex; align-items: center; gap: 4px; }
-  .pill img { width: 14px; height: 14px; border-radius: 2px; flex-shrink: 0; object-fit: contain; }
-  .pill.yes { border-left-color: var(--yes); }
-  .pill.no { border-left-color: var(--no); }
-  .pill.casted { text-decoration: line-through; opacity: 0.6; }
-
-  /* Mobile dots inside calendar */
-  .dots { display: none; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 4px; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pend); }
-  .dot.yes { background: var(--yes); }
-  .dot.no { background: var(--no); }
-  .dot.casted { background: var(--casted); opacity: 0.75; }
-
-  /* List Header & Filters */
-  .list-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-  .list-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .list-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .filters { display: flex; gap: 5px; flex-wrap: wrap; }
-  .f-chip { background: var(--card); border: 1px solid var(--brd); color: var(--mut); padding: 6px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
-  .f-chip.act { background: rgba(220,38,38,0.18); border-color: var(--red); color: #fff; }
-
-  /* Match Cards */
-  .list { display: flex; flex-direction: column; gap: 10px; }
-  .m-card { background: var(--card); padding: 14px 16px; border-radius: 10px; border: 1px solid var(--brd); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-left: 5px solid var(--pend); }
-  .m-card.yes { border-left-color: var(--yes); }
-  .m-card.no { border-left-color: var(--no); }
-  .m-card.is-next { box-shadow: 0 0 0 1px rgba(220,38,38,0.5); }
-  .card-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 240px; }
-  .card-logo { width: 44px; height: 44px; border-radius: 8px; background: #0a0a0c; border: 1px solid var(--brd); flex-shrink: 0; object-fit: contain; padding: 3px; }
-  .logo-acad { filter: grayscale(100%) brightness(1.15); }
-
-  .badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 5px; }
-  .badge { padding: 2px 7px; border-radius: 4px; font-size: 0.69rem; font-weight: 700; text-transform: uppercase; }
-  .b-ros { background: rgba(220,38,38,0.2); color: #fca5a5; }
-  .b-stage { background: rgba(148,163,184,0.18); color: #e2e8f0; }
-  .b-stage.final { background: rgba(245,158,11,0.22); color: #fcd34d; }
-  .b-fmt { background: rgba(56,189,248,0.18); color: #7dd3fc; }
-  .b-diff-easy { background: rgba(16,185,129,0.2); color: #6ee7b7; }
-  .b-diff-hard { background: rgba(239,68,68,0.22); color: #fca5a5; }
-  .b-diff-click { cursor: pointer; }
-  .b-casted { background: rgba(56,189,248,0.25); color: #38bdf8; }
-  .b-next { background: var(--red); color: #fff; }
-  .b-st-yes { background: rgba(16,185,129,0.2); color: #6ee7b7; }
-  .b-st-pend { background: rgba(245,158,11,0.2); color: #fcd34d; }
-  .b-st-no { background: rgba(239,68,68,0.2); color: #fca5a5; }
-
-  .m-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 4px; word-break: break-word; }
-  .m-meta { color: var(--mut); font-size: 0.82rem; display: flex; flex-wrap: wrap; gap: 12px; }
-  .m-meta a { color: #f87171; text-decoration: none; font-weight: 600; }
-  .m-meta a:hover { text-decoration: underline; }
-  .m-note { margin-top: 6px; font-size: 0.82rem; color: #cbd5e1; background: var(--bg); border: 1px solid var(--brd); border-radius: 6px; padding: 6px 10px; white-space: pre-wrap; word-break: break-word; }
-
-  .ctrls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .st-btn { border: none; padding: 7px 10px; border-radius: 6px; cursor: pointer; font-weight: 600; opacity: 0.38; font-size: 0.8rem; }
-  .st-btn.act { opacity: 1; }
-  .s-y { background: var(--yes); color: #052e16; }
-  .s-p { background: var(--pend); color: #451a03; }
-  .s-n { background: var(--no); color: #fff; }
-  .cast-btn { border: 1px solid var(--brd); background: var(--bg); color: var(--mut); padding: 7px 10px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.8rem; }
-  .cast-btn.done { background: rgba(56,189,248,0.2); border-color: var(--casted); color: var(--casted); }
-  .ic-btn { background: var(--bg); border: 1px solid var(--brd); color: var(--mut); cursor: pointer; padding: 7px 9px; border-radius: 6px; }
-  .ic-btn:hover { color: #fff; border-color: var(--mut); }
-
-  /* Modal */
-  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; z-index: 50; padding: 14px; }
-  .modal.open { display: flex; }
-  .m-box { background: var(--card); border: 1px solid var(--brd); border-radius: 12px; padding: 18px; width: 100%; max-width: 450px; max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-  .m-box h3 { margin: 0 0 2px 0; font-size: 1.08rem; }
-  .m-box label { font-size: 0.76rem; color: var(--mut); margin-bottom: -6px; }
-  input, select, textarea { width: 100%; padding: 9px 11px; border-radius: 7px; border: 1px solid var(--brd); background: var(--bg); color: #fff; font-size: 0.88rem; font-family: inherit; }
-  textarea { resize: vertical; min-height: 64px; }
-  .m-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
-  .auth-err { color: #fca5a5; font-size: 0.8rem; display: none; }
-
-  /* Toast */
-  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--card2); border: 1px solid var(--brd); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 100; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  /* Mobile Adaptation */
-  @media (max-width: 768px) {
-    body { padding: 10px; }
-    .wrap { gap: 12px; }
-    .top { padding: 12px; gap: 10px; }
-    .brand { flex: 1; }
-    .brand h1 { font-size: 1.02rem; }
-    .top-right { width: 100%; flex-direction: column; align-items: stretch; }
-    .tabs { width: 100%; }
-    .tab { flex: 1; padding: 8px 6px; font-size: 0.8rem; }
-    .auth-bar { width: 100%; justify-content: space-between; }
-    .auth-bar button { flex: 1; justify-content: center; }
-
-    .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .stat-card { padding: 10px 12px; }
-    .stat-val { font-size: 1.28rem; }
-    .stat-lbl { font-size: 0.68rem; }
-
-    .cal-box { padding: 10px; }
-    .m-lbl { font-size: 1rem; }
-    .cell { min-height: 54px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; }
-    .num { margin-bottom: 2px; font-size: 0.78rem; }
-    .pill { display: none; }
-    .dots { display: flex; }
-
-    .m-card { padding: 12px; }
-    .card-left { min-width: 100%; }
-    .ctrls { width: 100%; justify-content: flex-start; }
-    .st-btn, .cast-btn { flex: 1; text-align: center; padding: 8px 6px; font-size: 0.78rem; }
-  }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <!-- Header -->
-  <div class="top">
-    <div class="brand">
-      <img id="brandLogo" alt="EE">
-      <div>
-        <h1>EE BROADCAST HUB</h1>
-        <small><span class="sync-dot" id="syncDot"></span> <span id="syncTxt">Загрузка...</span></small>
-      </div>
-    </div>
-
-    <div class="top-right">
-      <div class="tabs">
-        <button class="tab act" onclick="setRos('ALL',this)">Все</button>
-        <button class="tab" onclick="setRos('MAIN',this)"><img id="tabMainLogo" alt=""> Основной</button>
-        <button class="tab" onclick="setRos('ACAD',this)"><img id="tabAcadLogo" class="logo-acad" alt=""> Академия</button>
-      </div>
-      <div class="auth-bar">
-        <button class="btn-primary" id="btnAddOpen" style="display:none" onclick="openEventModal()">+ Добавить</button>
-        <button class="btn-ghost" id="btnAuth" onclick="handleAuthBtn()">🔒 Войти</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Stats -->
-  <div class="stats">
-    <div class="stat-card">
-      <span class="stat-lbl">🎙️ Откащено за месяц</span>
-      <span class="stat-val" id="stTotal">0</span>
-      <span class="stat-sub" id="stPlan">Запланировано: 0</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-lbl">⚡ Формат BO1</span>
-      <span class="stat-val" id="stBo1">0</span>
-      <span class="stat-sub">Откащенных BO1</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-lbl">🟢 Лёгкий BO3</span>
-      <span class="stat-val" id="stBo3Easy">0</span>
-      <span class="stat-sub">Быстрые (напр. 2:0)</span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-lbl">🔴 Сложный BO3 / BO5</span>
-      <span class="stat-val" id="stBo3Hard">0</span>
-      <span class="stat-sub">Затяжные серии</span>
-    </div>
-  </div>
-
-  <!-- Next Match Banner -->
-  <div class="next-bar" id="nextBar" onclick="jumpToNext()">
-    <div class="next-info">
-      <span class="next-tag">🔥 Ближайший</span>
-      <b id="nextTitle"></b>
-      <span class="next-meta" id="nextMeta"></span>
-    </div>
-    <span class="next-meta">Открыть →</span>
-  </div>
-
-  <!-- Calendar -->
-  <div class="cal-box">
-    <div class="cal-nav">
-      <div class="m-lbl" id="mLbl"></div>
-      <div class="cal-btns">
-        <button onclick="move(-1)">◀ Пред.</button>
-        <button onclick="goToday()">Сегодня</button>
-        <button onclick="move(1)">След. ▶</button>
-      </div>
-    </div>
-    <div class="grid" id="grid"></div>
-  </div>
-
-  <!-- List & Filters -->
-  <div class="list-head">
-    <div class="list-head-left">
-      <b id="listTitle">События выбранного месяца</b>
-      <button id="resetBtn" class="btn-ghost" style="display:none;padding:5px 9px;font-size:0.78rem" onclick="selDate=null;render()">Весь месяц ✕</button>
-    </div>
-    <div class="list-head-right">
-      <div class="filters">
-        <button class="f-chip act" onclick="setStFilter('ALL',this)">Все</button>
-        <button class="f-chip" onclick="setStFilter('YES',this)">✅ Смогу</button>
-        <button class="f-chip" onclick="setStFilter('UNCASTED',this)">🎙️ Не откащено</button>
-        <button class="f-chip" onclick="setStFilter('CASTED',this)">Откащено</button>
-      </div>
-      <button class="btn-ghost" style="padding:6px 10px;font-size:0.78rem" onclick="copySchedule()">📋 Скопировать</button>
-    </div>
-  </div>
-  <div class="list" id="list"></div>
-</div>
-
-<!-- Add / Edit Event Modal -->
-<div class="modal" id="eventModal" onclick="if(event.target===this)closeEventModal()">
-  <div class="m-box">
-    <h3 id="emHeading">🎯 Новое событие</h3>
-    <input type="hidden" id="eId">
-    <select id="eMode" onchange="toggleModalMode()">
-      <option value="match">🎯 Один матч (с временем)</option>
-      <option value="range">🏆 Период турнира (диапазон дат)</option>
-    </select>
-    <select id="eRos">
-      <option value="MAIN">Основной состав (EE)</option>
-      <option value="ACAD">Академический (EE Academy)</option>
-    </select>
-    <label id="eDtLbl">Дата и время начала</label>
-    <input type="datetime-local" id="eDt">
-    <label id="eEndLbl" style="display:none">Дата окончания турнира</label>
-    <input type="date" id="eEnd" style="display:none">
-    <select id="eStage">
-      <option value="Групповая стадия">Групповая стадия</option>
-      <option value="Квалификация">Квалификация</option>
-      <option value="Playoff">Playoff</option>
-      <option value="Четвертьфинал">Четвертьфинал</option>
-      <option value="Полуфинал">Полуфинал</option>
-      <option value="Финал">Финал</option>
-      <option value="Шоу-матч">Шоу-матч</option>
-    </select>
-    <select id="eFmt" onchange="toggleDiff()">
-      <option value="BO3">Формат: BO3</option>
-      <option value="BO1">Формат: BO1</option>
-      <option value="BO5">Формат: BO5</option>
-    </select>
-    <select id="eDiff">
-      <option value="easy">BO3: 🟢 Лёгкий</option>
-      <option value="hard">BO3: 🔴 Сложный</option>
-    </select>
-    <input type="text" id="eTitle" placeholder="Турнир / Соперник">
-    <input type="url" id="eLink" placeholder="Ссылка (HLTV / Liquipedia)">
-    <textarea id="eNote" placeholder="Заметка (сокастер, канал, нюансы трансляции...)"></textarea>
-    <div class="m-actions">
-      <button class="btn-ghost" onclick="closeEventModal()">Отмена</button>
-      <button class="btn-primary" onclick="saveEventModal()">Сохранить</button>
-    </div>
-  </div>
-</div>
-
-<!-- Auth Modal -->
-<div class="modal" id="authModal" onclick="if(event.target===this)closeAuthModal()">
-  <div class="m-box" style="max-width:360px">
-    <h3>🔐 Вход для редактирования</h3>
-    <small style="color:var(--mut);margin-top:-4px">Без входа доступен гостевой просмотр расписания.</small>
-    <input type="email" id="aEmail" placeholder="Email" autocomplete="username">
-    <input type="password" id="aPass" placeholder="Пароль" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
-    <div class="auth-err" id="aErr"></div>
-    <div class="m-actions">
-      <button class="btn-ghost" onclick="closeAuthModal()">Отмена</button>
-      <button class="btn-primary" id="aSubmit" onclick="doLogin()">Войти</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-  // === НАСТРОЙКИ FIREBASE ===
-  const FIREBASE_DB_BASE = "https://ee-caster-calendar-default-rtdb.europe-west1.firebasedatabase.app";
-  const FIREBASE_API_KEY = "AIzaSyCadNGo9U7BnliTz9YB_1ipDOUrjzVmbRc";
-  // ==========================
-
-  // Логотипы (должны лежать в корне репозитория рядом с index.html)
-  const LOGO_MAIN = "./logo-main.png";
-  const LOGO_ACAD = "./logo-acad.png";
-
-  document.getElementById('brandLogo').src = LOGO_MAIN;
-  document.getElementById('tabMainLogo').src = LOGO_MAIN;
-  document.getElementById('tabAcadLogo').src = LOGO_ACAD;
-
-  const pad = n => String(n).padStart(2, '0');
-  const dStr = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-  const today = dStr(new Date());
-
-  // Безопасный парсинг локальной даты без сдвига часовых поясов
-  function parseLocal(str) {
-    if (!str) return new Date(NaN);
-    const [datePart, timePart] = str.split('T');
-    const [y, m, d] = datePart.split('-').map(Number);
-    if (timePart) {
-      const [hh, mm] = timePart.split(':').map(Number);
-      return new Date(y, m - 1, d, hh || 0, mm || 0);
-    }
-    return new Date(y, m - 1, d, 0, 0);
-  }
-
-  let cur = new Date(), rosFilter = 'ALL', stFilter = 'ALL', selDate = null;
-  let db = [];
-  let currentListEvs = [];
-  let nextMatch = null;
-  let toastTimer = null;
-
-  // === AUTH STATE ===
-  let auth = null;
-  try { auth = JSON.parse(localStorage.getItem('ee_hub_auth') || 'null'); } catch (_) {}
-
-  const isEditor = () => Boolean(auth && auth.idToken);
-
-  function saveAuth(data) {
-    auth = data;
-    if (data) localStorage.setItem('ee_hub_auth', JSON.stringify(data));
-    else localStorage.removeItem('ee_hub_auth');
-    updateAuthUI();
-    render();
-  }
-
-  function updateAuthUI() {
-    const btnAuth = document.getElementById('btnAuth');
-    const btnAdd = document.getElementById('btnAddOpen');
-    if (isEditor()) {
-      btnAuth.textContent = '🔓 Выйти';
-      btnAuth.title = 'Вы вошли как ' + (auth.email || 'редактор');
-      btnAuth.classList.add('auth-on');
-      btnAdd.style.display = 'inline-block';
-    } else {
-      btnAuth.textContent = '🔒 Войти';
-      btnAuth.title = 'Войти для редактирования';
-      btnAuth.classList.remove('auth-on');
-      btnAdd.style.display = 'none';
-    }
-  }
-
-  function handleAuthBtn() {
-    if (isEditor()) {
-      if (confirm('Выйти из режима редактирования?')) {
-        saveAuth(null);
-        showToast('Переключено в гостевой режим');
-      }
-    } else {
-      document.getElementById('aErr').style.display = 'none';
-      document.getElementById('aPass').value = '';
-      document.getElementById('authModal').classList.add('open');
-      setTimeout(() => document.getElementById('aEmail').focus(), 50);
-    }
-  }
-
-  function closeAuthModal() { document.getElementById('authModal').classList.remove('open'); }
-
-  async function doLogin() {
-    const errEl = document.getElementById('aErr');
-    errEl.style.display = 'none';
-    if (!FIREBASE_API_KEY || FIREBASE_API_KEY === 'ВСТАВЬ_СЮДА_WEB_API_KEY') {
-      errEl.textContent = 'Сначала укажите FIREBASE_API_KEY в коде index.html';
-      errEl.style.display = 'block';
-      return;
-    }
-    const email = document.getElementById('aEmail').value.trim();
-    const password = document.getElementById('aPass').value;
-    if (!email || !password) {
-      errEl.textContent = 'Введите email и пароль';
-      errEl.style.display = 'block';
-      return;
-    }
-
-    const btn = document.getElementById('aSubmit');
-    btn.disabled = true;
-    btn.textContent = 'Вход...';
-    try {
-      const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, returnSecureToken: true })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || 'Ошибка входа');
-      saveAuth({
-        idToken: data.idToken,
-        refreshToken: data.refreshToken,
-        email: data.email,
-        expiresAt: Date.now() + Number(data.expiresIn || 3600) * 1000
-      });
-      closeAuthModal();
-      showToast('✅ Режим редактирования включён');
-    } catch (e) {
-      errEl.textContent = 'Неверный email или пароль';
-      errEl.style.display = 'block';
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Войти';
-    }
-  }
-
-  async function ensureFreshToken() {
-    if (!auth || !auth.refreshToken) return null;
-    if (Date.now() < (auth.expiresAt || 0) - 60000) return auth.idToken;
-    try {
-      const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(auth.refreshToken)}`
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error('Refresh failed');
-      auth = {
-        idToken: data.id_token,
-        refreshToken: data.refresh_token,
-        email: auth.email,
-        expiresAt: Date.now() + Number(data.expires_in || 3600) * 1000
-      };
-      localStorage.setItem('ee_hub_auth', JSON.stringify(auth));
-      return auth.idToken;
-    } catch (_) {
-      saveAuth(null);
-      showToast('Сессия истекла — войдите заново');
-      return null;
-    }
-  }
-
-  // === UI HELPERS ===
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
-  }
-
-  function setSync(ok, msg) {
-    document.getElementById('syncDot').style.background = ok ? '#10b981' : '#f59e0b';
-    document.getElementById('syncTxt').textContent = msg;
-  }
-
-  // === DATABASE (Атомарные операции) ===
-  async function loadDB() {
-    try {
-      const res = await fetch(`${FIREBASE_DB_BASE}/events.json`);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      const loaded = [];
-      if (Array.isArray(data)) {
-        data.forEach((item, idx) => {
-          if (item && typeof item === 'object') loaded.push({ ...item, _key: String(idx) });
-        });
-      } else if (data && typeof data === 'object') {
-        Object.entries(data).forEach(([key, item]) => {
-          if (item && typeof item === 'object') loaded.push({ ...item, _key: key });
-        });
-      }
-      db = loaded;
-      setSync(true, isEditor() ? 'Синхронизировано • Редактор' : 'Синхронизировано • Гость');
-      render();
-    } catch (e) {
-      setSync(false, 'Ошибка сети');
-    }
-  }
-
-  async function saveItem(item) {
-    const token = await ensureFreshToken();
-    if (!token) return showToast('Нужен вход для сохранения');
-    setSync(false, 'Сохранение...');
-    render();
-    const payload = { ...item };
-    const key = payload._key;
-    delete payload._key;
-    try {
-      const res = await fetch(`${FIREBASE_DB_BASE}/events/${encodeURIComponent(key)}.json?auth=${token}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (res.status === 401 || res.status === 403) {
-        saveAuth(null);
-        showToast('Нет прав или сессия истекла');
-        return;
-      }
-      if (!res.ok) throw new Error('Save error');
-      setSync(true, 'Синхронизировано • Редактор');
-    } catch (e) {
-      setSync(false, 'Ошибка сохранения');
-      showToast('Не удалось сохранить в облако');
-    }
-  }
-
-  async function deleteItem(item) {
-    const token = await ensureFreshToken();
-    if (!token) return showToast('Нужен вход для удаления');
-    setSync(false, 'Удаление...');
-    render();
-    try {
-      const res = await fetch(`${FIREBASE_DB_BASE}/events/${encodeURIComponent(item._key)}.json?auth=${token}`, {
-        method: 'DELETE'
-      });
-      if (res.status === 401 || res.status === 403) {
-        saveAuth(null);
-        showToast('Нет прав или сессия истекла');
-        return;
-      }
-      if (!res.ok) throw new Error('Delete error');
-      setSync(true, 'Синхронизировано • Редактор');
-    } catch (e) {
-      setSync(false, 'Ошибка удаления');
-      showToast('Не удалось удалить');
-    }
-  }
-
-  // === LOGIC ===
-  function eventCoversDate(e, ds) {
-    if (e.mode === 'range') {
-      const s = (e.dt || '').slice(0, 10);
-      const end = (e.end || s).slice(0, 10);
-      return ds >= s && ds <= end;
-    }
-    return (e.dt || '').startsWith(ds);
-  }
-
-  function eventInMonth(e, mPrefix) {
-    if (e.mode === 'range') {
-      const s = (e.dt || '').slice(0, 7);
-      const end = (e.end || s).slice(0, 7);
-      return mPrefix >= s && mPrefix <= end;
-    }
-    return (e.dt || '').startsWith(mPrefix);
-  }
-
-  function findNextMatch(filtered) {
-    const now = new Date();
-    const upcoming = filtered
-      .filter(e => !e.casted && e.st !== 'no' && e.dt)
-      .filter(e => {
-        if (e.mode === 'range') {
-          const endD = parseLocal((e.end || e.dt).slice(0, 10) + 'T23:59');
-          return endD >= now;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CastSync — Интерактивный календарь кастера</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              950: '#090c14',
+              900: '#0f1420',
+              850: '#141b2b',
+              800: '#1a2336',
+              700: '#25314a',
+            }
+          }
         }
-        return parseLocal(e.dt) >= now;
-      })
-      .sort((a, b) => (a.dt || '').localeCompare(b.dt || ''));
-    return upcoming[0] || null;
-  }
-
-  function updateNextBanner(filtered) {
-    nextMatch = findNextMatch(filtered);
-    const bar = document.getElementById('nextBar');
-    if (!nextMatch) {
-      bar.classList.remove('show');
-      return;
-    }
-    bar.classList.add('show');
-    document.getElementById('nextTitle').textContent = nextMatch.title;
-    const when = nextMatch.mode === 'range'
-      ? parseLocal(nextMatch.dt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
-      : parseLocal(nextMatch.dt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    document.getElementById('nextMeta').textContent = `${when} • ${nextMatch.stage || ''} • ${nextMatch.fmt || 'BO3'}`;
-  }
-
-  function jumpToNext() {
-    if (!nextMatch || !nextMatch.dt) return;
-    const d = parseLocal(nextMatch.dt);
-    cur = new Date(d.getFullYear(), d.getMonth(), 1);
-    selDate = nextMatch.dt.slice(0, 10);
-    render();
-    document.getElementById('list').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  function updateStats(monthEvs) {
-    const casted = monthEvs.filter(e => e.casted);
-    const planned = monthEvs.filter(e => !e.casted && e.st === 'yes');
-    const bo1 = casted.filter(e => e.fmt === 'BO1').length;
-    const bo3Easy = casted.filter(e => (e.fmt === 'BO3' || !e.fmt) && (e.diff || 'easy') === 'easy').length;
-    const bo3Hard = casted.filter(e => (e.fmt === 'BO3' || !e.fmt) && e.diff === 'hard').length;
-    const bo5 = casted.filter(e => e.fmt === 'BO5').length;
-
-    document.getElementById('stTotal').textContent = casted.length;
-    document.getElementById('stPlan').textContent = 'Запланировано: ' + planned.length;
-    document.getElementById('stBo1').textContent = bo1;
-    document.getElementById('stBo3Easy').textContent = bo3Easy;
-    document.getElementById('stBo3Hard').textContent = bo3Hard + (bo5 ? ' (+' + bo5 + ' BO5)' : '');
-  }
-
-  function applyStFilter(arr) {
-    if (stFilter === 'YES') return arr.filter(e => e.st === 'yes');
-    if (stFilter === 'UNCASTED') return arr.filter(e => !e.casted);
-    if (stFilter === 'CASTED') return arr.filter(e => e.casted);
-    return arr;
-  }
-
-  function render() {
-    const editor = isEditor();
-    const y = cur.getFullYear(), m = cur.getMonth();
-    const mPrefix = y + '-' + pad(m + 1);
-    document.getElementById('mLbl').textContent = new Date(y, m, 1).toLocaleString('ru-RU', { month: 'long', year: 'numeric' });
-
-    const filtered = db.filter(e => rosFilter === 'ALL' || e.ros === rosFilter);
-    const monthEvs = filtered.filter(e => eventInMonth(e, mPrefix));
-    updateStats(monthEvs);
-    updateNextBanner(filtered);
-
-    // Calendar
-    const grid = document.getElementById('grid');
-    grid.innerHTML = '';
-    ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(w => {
-      const el = document.createElement('div');
-      el.className = 'wday';
-      el.textContent = w;
-      grid.appendChild(el);
-    });
-
-    const start = (new Date(y, m, 1).getDay() + 6) % 7;
-    const days = new Date(y, m + 1, 0).getDate();
-    const prev = new Date(y, m, 0).getDate();
-
-    for (let idx = 0; idx < start; idx++) {
-      const el = document.createElement('div');
-      el.className = 'cell dim';
-      el.innerHTML = '<div class="num">' + (prev - start + 1 + idx) + '</div>';
-      grid.appendChild(el);
-    }
-
-    for (let d = 1; d <= days; d++) {
-      const ds = mPrefix + '-' + pad(d);
-      const dayEvs = filtered.filter(e => eventCoversDate(e, ds)).sort((a, b) => (a.dt || '').localeCompare(b.dt || ''));
-
-      const el = document.createElement('div');
-      el.className = 'cell' + (ds === today ? ' today' : '') + (selDate === ds ? ' sel' : '');
-      el.onclick = () => pickDay(ds);
-
-      const num = document.createElement('div');
-      num.className = 'num';
-      num.textContent = d;
-      el.appendChild(num);
-
-      const dots = document.createElement('div');
-      dots.className = 'dots';
-
-      dayEvs.forEach(e => {
-        // Desktop pill
-        const p = document.createElement('div');
-        p.className = 'pill ' + (e.st || 'pend') + (e.casted ? ' casted' : '');
-        const img = document.createElement('img');
-        img.src = e.ros === 'ACAD' ? LOGO_ACAD : LOGO_MAIN;
-        if (e.ros === 'ACAD') img.classList.add('logo-acad');
-        const txt = document.createElement('span');
-        const prefix = e.mode === 'range' ? '🏆 ' : (e.dt && e.dt.length >= 16 ? e.dt.slice(11, 16) + ' ' : '');
-        txt.textContent = prefix + e.title;
-        p.append(img, txt);
-        el.appendChild(p);
-
-        // Mobile dot
-        const dot = document.createElement('span');
-        dot.className = 'dot ' + (e.casted ? 'casted' : (e.st || 'pend'));
-        dots.appendChild(dot);
-      });
-
-      if (dayEvs.length) el.appendChild(dots);
-      grid.appendChild(el);
-    }
-
-    const tail = (7 - (start + days) % 7) % 7;
-    for (let idx = 0; idx < tail; idx++) {
-      const el = document.createElement('div');
-      el.className = 'cell dim';
-      el.innerHTML = '<div class="num">' + (idx + 1) + '</div>';
-      grid.appendChild(el);
-    }
-
-    // List
-    const baseList = selDate ? filtered.filter(e => eventCoversDate(e, selDate)) : monthEvs;
-    currentListEvs = applyStFilter(baseList).sort((a, b) => (a.dt || '').localeCompare(b.dt || ''));
-
-    document.getElementById('listTitle').textContent = selDate
-      ? 'События на ' + parseLocal(selDate).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
-      : 'События выбранного месяца';
-    document.getElementById('resetBtn').style.display = selDate ? 'inline-flex' : 'none';
-
-    const list = document.getElementById('list');
-    list.innerHTML = '';
-    if (!currentListEvs.length) {
-      const empty = document.createElement('div');
-      empty.style.cssText = 'color:var(--mut);text-align:center;padding:22px;background:var(--card);border-radius:10px;border:1px solid var(--brd)';
-      empty.textContent = 'Нет событий по выбранным фильтрам';
-      list.appendChild(empty);
-      return;
-    }
-
-    currentListEvs.forEach(e => {
-      const isNext = nextMatch && nextMatch._key === e._key;
-      const card = document.createElement('div');
-      card.className = 'm-card ' + (e.st || 'pend') + (isNext ? ' is-next' : '');
-
-      const left = document.createElement('div');
-      left.className = 'card-left';
-
-      const logo = document.createElement('img');
-      logo.className = 'card-logo' + (e.ros === 'ACAD' ? ' logo-acad' : '');
-      logo.src = e.ros === 'ACAD' ? LOGO_ACAD : LOGO_MAIN;
-
-      const info = document.createElement('div');
-      info.style.minWidth = '0';
-      const badges = document.createElement('div');
-      badges.className = 'badges';
-
-      if (isNext) {
-        const bNext = document.createElement('span');
-        bNext.className = 'badge b-next';
-        bNext.textContent = '🔥 Ближайший';
-        badges.appendChild(bNext);
       }
-
-      const bRos = document.createElement('span');
-      bRos.className = 'badge b-ros';
-      bRos.textContent = e.ros === 'ACAD' ? 'EE Academy' : 'EE • Основной';
-      badges.appendChild(bRos);
-
-      if (e.stage) {
-        const bStg = document.createElement('span');
-        bStg.className = 'badge b-stage' + (e.stage === 'Финал' ? ' final' : '');
-        bStg.textContent = e.stage;
-        badges.appendChild(bStg);
-      }
-
-      const fmt = e.fmt || 'BO3';
-      const bFmt = document.createElement('span');
-      bFmt.className = 'badge b-fmt';
-      bFmt.textContent = fmt;
-      badges.appendChild(bFmt);
-
-      if (fmt === 'BO3') {
-        const isHard = e.diff === 'hard';
-        const bDiff = document.createElement('span');
-        bDiff.className = 'badge ' + (isHard ? 'b-diff-hard' : 'b-diff-easy') + (editor ? ' b-diff-click' : '');
-        bDiff.textContent = isHard ? '🔴 Сложный BO3' : '🟢 Лёгкий BO3';
-        if (editor) {
-          bDiff.title = 'Нажмите, чтобы переключить сложность BO3';
-          bDiff.onclick = () => toggleCardDiff(e._key);
-        }
-        badges.appendChild(bDiff);
-      }
-
-      if (e.casted) {
-        const bCast = document.createElement('span');
-        bCast.className = 'badge b-casted';
-        bCast.textContent = '🎙️ Откащено';
-        badges.appendChild(bCast);
-      }
-
-      // В гостевом режиме показываем статус компактным бейджем
-      if (!editor) {
-        const stMap = { yes: ['b-st-yes', '✅ Смогу'], pend: ['b-st-pend', '⏳ Думаю'], no: ['b-st-no', '❌ Не смогу'] };
-        const [cls, lbl] = stMap[e.st || 'pend'];
-        const bSt = document.createElement('span');
-        bSt.className = 'badge ' + cls;
-        bSt.textContent = lbl;
-        badges.appendChild(bSt);
-      }
-
-      const title = document.createElement('div');
-      title.className = 'm-title';
-      title.textContent = e.title;
-
-      const meta = document.createElement('div');
-      meta.className = 'm-meta';
-      const dateSpan = document.createElement('span');
-      if (e.mode === 'range') {
-        const d1 = parseLocal(e.dt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
-        const d2 = parseLocal(e.end || e.dt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
-        dateSpan.textContent = '🏆 Период: ' + d1 + ' — ' + d2;
-      } else {
-        dateSpan.textContent = '📅 ' + parseLocal(e.dt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-      }
-      meta.appendChild(dateSpan);
-
-      if (e.link) {
-        const a = document.createElement('a');
-        a.href = e.link;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.textContent = '🔗 Ссылка на матч';
-        meta.appendChild(a);
-      }
-
-      info.append(badges, title, meta);
-
-      if (e.note) {
-        const noteEl = document.createElement('div');
-        noteEl.className = 'm-note';
-        noteEl.textContent = '📝 ' + e.note;
-        info.appendChild(noteEl);
-      }
-
-      left.append(logo, info);
-      card.appendChild(left);
-
-      // Панель управления — только в режиме редактора
-      if (editor) {
-        const ctrls = document.createElement('div');
-        ctrls.className = 'ctrls';
-
-        [['yes', 's-y', '✅ Смогу'], ['pend', 's-p', '⏳ Думаю'], ['no', 's-n', '❌ Нет']].forEach(cfg => {
-          const b = document.createElement('button');
-          b.className = 'st-btn ' + cfg[1] + ((e.st || 'pend') === cfg[0] ? ' act' : '');
-          b.textContent = cfg[2];
-          b.onclick = () => setSt(e._key, cfg[0]);
-          ctrls.appendChild(b);
-        });
-
-        const cBtn = document.createElement('button');
-        cBtn.className = 'cast-btn' + (e.casted ? ' done' : '');
-        cBtn.textContent = e.casted ? '🎙️ Откащено' : '🎙️ Не откащено';
-        cBtn.onclick = () => toggleCasted(e._key);
-        ctrls.appendChild(cBtn);
-
-        const editBtn = document.createElement('button');
-        editBtn.className = 'ic-btn';
-        editBtn.textContent = '✏️';
-        editBtn.title = 'Редактировать';
-        editBtn.onclick = () => openEventModal(e._key);
-        ctrls.appendChild(editBtn);
-
-        const delBtn = document.createElement('button');
-        delBtn.className = 'ic-btn';
-        delBtn.textContent = '✕';
-        delBtn.title = 'Удалить';
-        delBtn.onclick = () => delEvent(e._key);
-        ctrls.appendChild(delBtn);
-
-        card.appendChild(ctrls);
-      }
-
-      list.appendChild(card);
-    });
-  }
-
-  // === ACTIONS ===
-  function pickDay(ds) {
-    selDate = (selDate === ds) ? null : ds;
-    render();
-  }
-
-  function move(n) { cur = new Date(cur.getFullYear(), cur.getMonth() + n, 1); selDate = null; render(); }
-  function goToday() { cur = new Date(); selDate = today; render(); }
-
-  function setRos(r, btn) {
-    rosFilter = r;
-    document.querySelectorAll('.tab').forEach(b => b.classList.remove('act'));
-    btn.classList.add('act');
-    render();
-  }
-
-  function setStFilter(f, btn) {
-    stFilter = f;
-    document.querySelectorAll('.f-chip').forEach(b => b.classList.remove('act'));
-    btn.classList.add('act');
-    render();
-  }
-
-  function setSt(key, st) {
-    const x = db.find(e => e._key === key);
-    if (x) { x.st = st; saveItem(x); }
-  }
-
-  function toggleCasted(key) {
-    const x = db.find(e => e._key === key);
-    if (x) { x.casted = !x.casted; saveItem(x); }
-  }
-
-  function toggleCardDiff(key) {
-    const x = db.find(e => e._key === key);
-    if (x) { x.diff = (x.diff === 'hard') ? 'easy' : 'hard'; saveItem(x); }
-  }
-
-  function delEvent(key) {
-    const x = db.find(e => e._key === key);
-    if (x && confirm('Удалить событие «' + x.title + '»?')) {
-      db = db.filter(e => e._key !== key);
-      deleteItem(x);
-    }
-  }
-
-  // === ADD / EDIT MODAL ===
-  function toggleModalMode() {
-    const m = document.getElementById('eMode').value;
-    const dt = document.getElementById('eDt');
-    const end = document.getElementById('eEnd');
-    const endLbl = document.getElementById('eEndLbl');
-    const dtLbl = document.getElementById('eDtLbl');
-    if (m === 'range') {
-      dt.type = 'date';
-      dtLbl.textContent = 'Дата начала турнира';
-      if (dt.value.length > 10) dt.value = dt.value.slice(0, 10);
-      end.style.display = 'block';
-      endLbl.style.display = 'block';
-      if (!end.value) end.value = dt.value;
-    } else {
-      dt.type = 'datetime-local';
-      dtLbl.textContent = 'Дата и время начала';
-      if (dt.value.length === 10) dt.value = dt.value + 'T19:00';
-      end.style.display = 'none';
-      endLbl.style.display = 'none';
-    }
-  }
-
-  function toggleDiff() {
-    document.getElementById('eDiff').style.display = (document.getElementById('eFmt').value === 'BO3') ? 'block' : 'none';
-  }
-
-  function openEventModal(key = null) {
-    if (!isEditor()) return handleAuthBtn();
-    const isEdit = Boolean(key);
-    const e = isEdit ? db.find(x => x._key === key) : null;
-
-    document.getElementById('emHeading').textContent = isEdit ? '✏️ Редактировать событие' : '🎯 Новое событие';
-    document.getElementById('eId').value = isEdit ? e._key : '';
-    document.getElementById('eMode').value = isEdit ? (e.mode || 'match') : 'match';
-    document.getElementById('eRos').value = isEdit ? (e.ros || 'MAIN') : (rosFilter === 'ACAD' ? 'ACAD' : 'MAIN');
-
-    const defaultDate = selDate || today;
-    document.getElementById('eDt').value = isEdit ? (e.dt || '') : (defaultDate + 'T19:00');
-    document.getElementById('eEnd').value = isEdit ? (e.end || '') : defaultDate;
-    toggleModalMode();
-    if (isEdit) {
-      document.getElementById('eDt').value = e.dt || '';
-      document.getElementById('eEnd').value = e.end || '';
-    }
-
-    document.getElementById('eStage').value = isEdit ? (e.stage || 'Групповая стадия') : 'Групповая стадия';
-    document.getElementById('eFmt').value = isEdit ? (e.fmt || 'BO3') : 'BO3';
-    document.getElementById('eDiff').value = isEdit ? (e.diff || 'easy') : 'easy';
-    toggleDiff();
-
-    document.getElementById('eTitle').value = isEdit ? (e.title || '') : '';
-    document.getElementById('eLink').value = isEdit ? (e.link || '') : '';
-    document.getElementById('eNote').value = isEdit ? (e.note || '') : '';
-    document.getElementById('eventModal').classList.add('open');
-  }
-
-  function closeEventModal() { document.getElementById('eventModal').classList.remove('open'); }
-
-  function saveEventModal() {
-    const key = document.getElementById('eId').value;
-    const mode = document.getElementById('eMode').value;
-    const dt = document.getElementById('eDt').value;
-    const end = document.getElementById('eEnd').value;
-    const title = document.getElementById('eTitle').value.trim();
-
-    if (!dt || !title) return showToast('Укажите дату и название');
-    if (mode === 'range' && !end) return showToast('Укажите дату окончания турнира');
-
-    const fmt = document.getElementById('eFmt').value;
-    const fields = {
-      mode,
-      ros: document.getElementById('eRos').value,
-      dt,
-      end: mode === 'range' ? end : '',
-      stage: document.getElementById('eStage').value,
-      fmt,
-      diff: fmt === 'BO3' ? document.getElementById('eDiff').value : 'easy',
-      title,
-      link: document.getElementById('eLink').value.trim(),
-      note: document.getElementById('eNote').value.trim()
     };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090c14;
+      color: #e2e8f0;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0f1420;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #25314a;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #3b4c70;
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .pulse-soft {
+      animation: pulseSoft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-surface-950 text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
 
-    if (key) {
-      const e = db.find(x => x._key === key);
-      if (e) {
-        Object.assign(e, fields);
-        closeEventModal();
-        saveItem(e);
-      }
-    } else {
-      const id = Date.now();
-      const newItem = {
-        _key: 'ev_' + id,
-        id,
-        ...fields,
-        st: 'pend',
-        casted: false
+    <!-- Top Header -->
+    <header class="bg-surface-900/90 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/30">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+            <i data-lucide="mic-2" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">CastSync</h1>
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Стенд кастера v2</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Расписание турниров, классификация игр и учёт выплат</p>
+          </div>
+        </div>
+
+        <!-- Role Switcher & Primary Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center bg-surface-950 p-1 rounded-xl border border-slate-800" role="group" aria-label="Переключатель роли">
+            <button id="roleManagerBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+              <i data-lucide="briefcase" class="w-4 h-4"></i>
+              <span>Менеджер</span>
+            </button>
+            <button id="roleCasterBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+              <i data-lucide="headphones" class="w-4 h-4"></i>
+              <span>Кастер</span>
+            </button>
+          </div>
+
+          <button id="addEventHeaderBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs sm:text-sm transition-colors shadow-md shadow-cyan-500/20">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Добавить турнир</span>
+          </button>
+
+          <button id="toggleFinanceBtn" type="button" title="Скрыть или показать суммы выплат (удобно при демонстрации экрана)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-slate-200 border border-slate-700/80 text-xs sm:text-sm font-medium transition-colors">
+            <i data-lucide="eye" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toggleFinanceLabel" class="hidden sm:inline">Финансы</span>
+          </button>
+
+          <button id="copySummaryBtn" type="button" title="Скопировать сводку для Telegram / Discord" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-slate-200 border border-slate-700/80 text-xs sm:text-sm font-medium transition-colors">
+            <i data-lucide="copy" class="w-4 h-4 text-cyan-400"></i>
+            <span class="hidden sm:inline">Сводка</span>
+          </button>
+
+          <button id="dataModalBtn" type="button" title="Импорт / Экспорт и сброс стенда" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-slate-200 border border-slate-700/80 text-xs sm:text-sm font-medium transition-colors">
+            <i data-lucide="database" class="w-4 h-4 text-slate-400"></i>
+            <span class="hidden sm:inline">JSON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Role Banner -->
+      <div id="roleBanner" class="mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap"></div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-surface-900 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Всего в месяце</p>
+          <p id="statTotal" class="text-2xl font-bold text-white mt-1">0</p>
+          <p id="statRosters" class="text-[11px] text-slate-400 mt-0.5">Осн: 0 · Акад: 0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-slate-800/80 flex items-center justify-center text-slate-300">
+          <i data-lucide="calendar-days" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="bg-surface-900 border border-emerald-500/25 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-emerald-300/90 font-medium">Могу откастить</p>
+          <p id="statYes" class="text-2xl font-bold text-emerald-400 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Подтверждено</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-400">
+          <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="bg-surface-900 border border-rose-500/25 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-rose-300/90 font-medium">Не смогу</p>
+          <p id="statNo" class="text-2xl font-bold text-rose-400 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Нужна замена</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 flex items-center justify-center text-rose-400">
+          <i data-lucide="x-circle" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="bg-surface-900 border border-amber-500/25 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-amber-300/90 font-medium">Ожидает ответа</p>
+          <p id="statPending" class="text-2xl font-bold text-amber-400 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Нужно отметить</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-400">
+          <i data-lucide="clock" class="w-5 h-5"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- Finance & Payouts Panel (Visible to Caster & Manager, toggleable for privacy) -->
+    <section id="financeSection" class="bg-surface-900 border border-emerald-500/25 rounded-2xl p-4 sm:p-5 shadow-lg shadow-black/20">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-sm sm:text-base font-bold text-white">Предварительные выплаты за месяц</h2>
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                <i data-lucide="lock" class="w-3 h-3 text-emerald-400"></i>
+                Кастер · Менеджер · CEO
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Учитываются игры со статусом «Откащу» и выбранным тарифом (BO1 / BO3 лёгкий / BO3 тяжёлый)</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="tariffGuideBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border border-indigo-500/35 text-xs font-semibold transition-colors">
+            <i data-lucide="book-open" class="w-4 h-4 text-indigo-300"></i>
+            <span>Памятка по тарифам (CEO / Менеджер)</span>
+          </button>
+          <button id="copyPayoutReportBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/35 text-xs font-semibold transition-colors">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+            <span>Отчёт по выплатам</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Payout Metrics Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+        <div class="bg-surface-950/90 border border-emerald-500/30 rounded-xl p-3.5">
+          <p class="text-[11px] font-medium text-emerald-300/90 uppercase tracking-wider">Итого к выплате</p>
+          <p id="payoutTotal" class="text-2xl font-extrabold text-emerald-400 mt-1">0 ₽</p>
+          <p id="payoutCastsCount" class="text-[11px] text-slate-400 mt-0.5">0 оплачиваемых матчей</p>
+        </div>
+
+        <div class="bg-surface-950/90 border border-slate-800 rounded-xl p-3.5">
+          <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">По составам</p>
+          <div class="mt-1.5 space-y-1 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-cyan-300 inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Основной</span>
+              <span id="payoutMain" class="font-bold text-white">0 ₽</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-violet-300 inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-violet-400"></span>Академия</span>
+              <span id="payoutAcademy" class="font-bold text-white">0 ₽</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-surface-950/90 border border-slate-800 rounded-xl p-3.5 sm:col-span-2">
+          <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Разбивка по тарифам</p>
+          <div class="grid grid-cols-3 gap-2 mt-1.5 text-xs">
+            <div class="bg-surface-900 border border-slate-800/90 rounded-lg px-2.5 py-1.5">
+              <div class="text-[10px] text-slate-400">BO1 · 300 ₽</div>
+              <div id="payoutBo1" class="font-bold text-slate-100 mt-0.5">0 шт · 0 ₽</div>
+            </div>
+            <div class="bg-surface-900 border border-slate-800/90 rounded-lg px-2.5 py-1.5">
+              <div class="text-[10px] text-cyan-300/90">BO3 лёгкий · 1000 ₽</div>
+              <div id="payoutBo3Easy" class="font-bold text-slate-100 mt-0.5">0 шт · 0 ₽</div>
+            </div>
+            <div class="bg-surface-900 border border-amber-500/25 rounded-lg px-2.5 py-1.5">
+              <div class="text-[10px] text-amber-300/90">BO3 тяжёлый · 1500 ₽</div>
+              <div id="payoutBo3Hard" class="font-bold text-amber-200 mt-0.5">0 шт · 0 ₽</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact CEO / Manager Transparency Strip -->
+      <div class="mt-3 px-3 py-2 rounded-xl bg-surface-950/75 border border-slate-800/90 text-[11px] text-slate-400 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span class="font-semibold text-slate-200">Шкала тарифов:</span>
+        <span><strong class="text-slate-200">300 ₽</strong> — BO1</span>
+        <span><strong class="text-cyan-300">1 000 ₽</strong> — BO3 лёгкий</span>
+        <span><strong class="text-amber-300">1 500 ₽</strong> — BO3 тяжёлый (растянутое расписание на весь день или близкие игры, даже при 2 картах)</span>
+      </div>
+    </section>
+
+    <!-- Toolbar: Month Nav + Filters + View Mode -->
+    <section class="bg-surface-900 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Month Controls -->
+        <div class="flex items-center gap-2">
+          <button id="prevMonthBtn" type="button" aria-label="Предыдущий месяц" class="p-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700/80 text-slate-200 transition-colors">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <h2 id="currentMonthLabel" class="text-base sm:text-lg font-bold text-white min-w-[165px] text-center capitalize"></h2>
+          <button id="nextMonthBtn" type="button" aria-label="Следующий месяц" class="p-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700/80 text-slate-200 transition-colors">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+          <button id="todayBtn" type="button" class="ml-1 px-3 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700/80 text-xs font-semibold text-slate-300 transition-colors">
+            Сегодня
+          </button>
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div class="flex items-center justify-between md:justify-end gap-2">
+          <div class="inline-flex bg-surface-950 p-1 rounded-xl border border-slate-800">
+            <button id="viewCalendarBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+              <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+              <span>Календарь</span>
+            </button>
+            <button id="viewListBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i>
+              <span>Список</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters: Roster & Status -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pt-2.5 border-t border-slate-800/80">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-slate-400 mr-0.5">Состав:</span>
+          <button data-roster-filter="all" type="button" class="roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">Все</button>
+          <button data-roster-filter="main" type="button" class="roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>Основной
+          </button>
+          <button data-roster-filter="academy" type="button" class="roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-violet-400"></span>Академия
+          </button>
+
+          <span class="hidden sm:inline text-slate-700 mx-1">|</span>
+
+          <span class="text-xs font-medium text-slate-400 mr-0.5">Статус:</span>
+          <button data-status-filter="all" type="button" class="status-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">Все</button>
+          <button data-status-filter="can" type="button" class="status-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">✓ Откащу</button>
+          <button data-status-filter="cannot" type="button" class="status-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">✕ Не смогу</button>
+          <button data-status-filter="pending" type="button" class="status-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">⏳ Ждет</button>
+        </div>
+
+        <!-- Compact Legend -->
+        <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-500"></span>Основной</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-violet-500"></span>Академия</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm border border-dashed border-slate-400"></span>Условная / динамическая дата</span>
+          <span class="inline-flex items-center gap-1 text-amber-300"><i data-lucide="zap" class="w-3 h-3"></i>2 состава в один день</span>
+        </div>
+      </div>
+
+      <!-- Filter Row: Game Classification -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/60">
+        <span class="text-xs font-medium text-slate-400 mr-0.5">Тип игры:</span>
+        <button data-type-filter="all" type="button" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">Все</button>
+        <button data-type-filter="confirmed" type="button" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">📌 Точная дата</button>
+        <button data-type-filter="tentative" type="button" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">~ Примерные даты</button>
+        <button data-type-filter="conditional" type="button" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">🏆 При победе</button>
+        <button data-type-filter="swiss" type="button" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">🔀 Швейцарка</button>
+        <button data-type-filter="day_of" type="button" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">⚡ День в день</button>
+      </div>
+    </section>
+
+    <!-- Main Content Area: Calendar or List -->
+    <main id="calendarSection" class="bg-surface-900 border border-slate-800/90 rounded-2xl overflow-hidden shadow-xl shadow-black/25">
+      <!-- Weekday Headers -->
+      <div class="calendar-grid bg-surface-850 border-b border-slate-800 text-center text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <div class="py-2.5">Пн</div>
+        <div class="py-2.5">Вт</div>
+        <div class="py-2.5">Ср</div>
+        <div class="py-2.5">Чт</div>
+        <div class="py-2.5">Пт</div>
+        <div class="py-2.5 text-slate-300">Сб</div>
+        <div class="py-2.5 text-slate-300">Вс</div>
+      </div>
+      <!-- Days Grid -->
+      <div id="calendarGrid" class="calendar-grid bg-slate-800/60 gap-px"></div>
+    </main>
+
+    <!-- List View Section -->
+    <section id="listSection" class="hidden space-y-3"></section>
+
+    <!-- Quick Upcoming Panel (Visible under calendar for fast caster actions) -->
+    <section id="quickActionPanel" class="bg-surface-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-2 mb-3.5 flex-wrap">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="zap" class="w-4 h-4 text-cyan-400"></i>
+            <span>Быстрая отметка турниров и тарифов в этом месяце</span>
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">Меняйте статус и тариф в один клик или нажмите на название турнира, чтобы открыть заметки и детали</p>
+        </div>
+      </div>
+      <div id="quickListContainer" class="space-y-2"></div>
+    </section>
+  </div>
+
+  <!-- Event Detail & Caster Marking Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-surface-900 border border-slate-700/90 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div id="detailHeaderAccent" class="h-1.5 w-full bg-cyan-500 shrink-0"></div>
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="detailRosterBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full border"></span>
+              <span id="detailStatusBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full border"></span>
+              <span id="detailTypeBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full border"></span>
+            </div>
+            <h3 id="detailTitle" class="text-lg sm:text-xl font-bold text-white leading-snug"></h3>
+          </div>
+          <button id="closeDetailModalBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm bg-surface-950/80 border border-slate-800 rounded-xl p-3.5">
+          <div class="flex items-center gap-2 text-slate-300">
+            <i data-lucide="calendar" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+            <span id="detailDates"></span>
+          </div>
+          <div class="flex items-center gap-2 text-slate-300">
+            <i data-lucide="clock" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+            <span id="detailTime"></span>
+          </div>
+          <div class="sm:col-span-2 flex items-center gap-2 text-slate-300 pt-1 border-t border-slate-800/80">
+            <i data-lucide="external-link" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+            <a id="detailLink" href="#" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300 underline underline-offset-2 truncate"></a>
+            <span id="detailNoLink" class="text-slate-500 italic hidden">Ссылка не указана</span>
+          </div>
+          <div id="detailTypeHintWrap" class="sm:col-span-2 text-xs text-slate-400 pt-1 border-t border-slate-800/80">
+            <span class="font-semibold text-slate-300">Формат расписания:</span>
+            <span id="detailTypeHint"></span>
+          </div>
+        </div>
+
+        <!-- Caster Availability Controls -->
+        <div class="space-y-2.5">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Статус кастера</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-set-status="can" type="button" class="detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all">
+              <i data-lucide="check" class="w-4 h-4"></i>
+              <span>Откащу</span>
+            </button>
+            <button data-set-status="cannot" type="button" class="detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all">
+              <i data-lucide="x" class="w-4 h-4"></i>
+              <span>Не смогу</span>
+            </button>
+            <button data-set-status="pending" type="button" class="detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all">
+              <i data-lucide="help-circle" class="w-4 h-4"></i>
+              <span>Ожидает</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Payout & Tariff Block inside Detail Modal (hidden when finances hidden) -->
+        <div id="detailFinanceBlock" class="bg-surface-950/90 border border-emerald-500/25 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label class="text-xs font-semibold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+              <i data-lucide="coins" class="w-3.5 h-3.5"></i>
+              <span>Тариф и предварительная выплата</span>
+            </label>
+            <span id="detailPayoutPreview" class="text-xs font-bold text-emerald-400">0 ₽</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button data-set-tariff="none" type="button" class="detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center">Не задан</button>
+            <button data-set-tariff="bo1" type="button" class="detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center">BO1 · 300 ₽</button>
+            <button data-set-tariff="bo3_easy" type="button" class="detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center">BO3 лёгк · 1000 ₽</button>
+            <button data-set-tariff="bo3_hard" type="button" class="detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center">BO3 тяж · 1500 ₽</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+            <div>
+              <label for="detailGamesCount" class="block text-[11px] font-medium text-slate-400 mb-1">Кол-во матчей</label>
+              <select id="detailGamesCount" class="w-full bg-surface-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                <option value="1">1 матч</option>
+                <option value="2">2 матча</option>
+                <option value="3">3 матча</option>
+                <option value="4">4 матча</option>
+                <option value="5">5 матчей</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="detailTariffReason" class="block text-[11px] font-medium text-slate-400 mb-1">Пометка по тарифу (для Менеджера / CEO)</label>
+              <div class="flex gap-1.5">
+                <input id="detailTariffReason" type="text" placeholder="Например: Ожидание весь день / близкие 2 карты (16:14)" class="flex-1 bg-surface-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+                <button id="saveTariffReasonBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-[11px] font-semibold text-emerald-300 shrink-0">
+                  Ок
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="hardReasonPresets" class="hidden flex-wrap items-center gap-1.5 pt-0.5">
+            <span class="text-[10px] text-amber-300/90 font-medium">Быстрое обоснование тяжёлого BO3:</span>
+            <button type="button" data-reason-preset="Плохое расписание — ожидание растянулось на весь день" class="px-2 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-[10px] text-amber-200 transition-colors">Ожидание весь день</button>
+            <button type="button" data-reason-preset="Близкие напряжённые игры (в т.ч. на 2 картах)" class="px-2 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-[10px] text-amber-200 transition-colors">Близкие игры</button>
+          </div>
+        </div>
+
+        <!-- Separated Notes Section: Manager Note vs Caster Note -->
+        <div class="grid grid-cols-1 gap-3 pt-1">
+          <!-- Manager Note Field -->
+          <div id="detailManagerNoteWrap" class="bg-indigo-500/5 border border-indigo-500/25 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="detailManagerNote" class="text-xs font-semibold text-indigo-300 flex items-center gap-1.5">
+                <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+                <span>Заметка менеджера</span>
+              </label>
+              <span id="managerNoteModeBadge" class="text-[10px] text-slate-400"></span>
+            </div>
+            <div class="flex gap-2">
+              <input id="detailManagerNote" type="text" placeholder="Указания по трансляции, приоритет, задержки GOTV..." class="flex-1 bg-surface-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 disabled:opacity-65 disabled:cursor-not-allowed" />
+              <button id="saveManagerNoteBtn" type="button" class="px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-xs font-semibold text-indigo-200 transition-colors shrink-0">
+                Сохранить
+              </button>
+            </div>
+          </div>
+
+          <!-- Caster Note Field -->
+          <div class="bg-cyan-500/5 border border-cyan-500/25 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="detailCasterNote" class="text-xs font-semibold text-cyan-300 flex items-center gap-1.5">
+                <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
+                <span>Заметка кастера</span>
+              </label>
+              <span id="casterNoteModeBadge" class="text-[10px] text-slate-400"></span>
+            </div>
+            <div class="flex gap-2">
+              <input id="detailCasterNote" type="text" placeholder="Например: Успею ко 2-й карте, или занят до 19:00 МСК" class="flex-1 bg-surface-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 disabled:opacity-65 disabled:cursor-not-allowed" />
+              <button id="saveCasterNoteBtn" type="button" class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-xs font-semibold text-cyan-200 transition-colors shrink-0">
+                Сохранить
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manager Actions Footer -->
+        <div id="detailManagerActions" class="flex items-center justify-between gap-2 pt-3 border-t border-slate-800">
+          <button id="deleteEventBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/15 border border-rose-500/25 transition-colors">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Удалить</span>
+          </button>
+          <button id="editEventBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-surface-800 hover:bg-surface-700 text-white border border-slate-700 transition-colors">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+            <span>Редактировать турнир</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Tournament Modal (Manager) -->
+  <div id="formModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-surface-900 border border-slate-700/90 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <h3 id="formModalTitle" class="text-base sm:text-lg font-bold text-white">Добавить турнир</h3>
+        <button id="closeFormModalBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="eventForm" class="p-5 space-y-3.5 overflow-y-auto custom-scroll">
+        <input type="hidden" id="formEventId" />
+
+        <div>
+          <label for="formTitle" class="block text-xs font-semibold text-slate-300 mb-1.5">Название турнира / матча *</label>
+          <input id="formTitle" type="text" required placeholder="Например: CCT Season 3 Europe Series #15" class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="formRoster" class="block text-xs font-semibold text-slate-300 mb-1.5">Состав *</label>
+            <select id="formRoster" class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+              <option value="main">Основной состав</option>
+              <option value="academy">Академический состав</option>
+            </select>
+          </div>
+          <div>
+            <label for="formGameType" class="block text-xs font-semibold text-slate-300 mb-1.5">Классификация игры *</label>
+            <select id="formGameType" class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+              <option value="confirmed">📌 Точная дата (подтверждено)</option>
+              <option value="tentative">~ Примерные даты турнира</option>
+              <option value="conditional">🏆 Следующая игра (при победе)</option>
+              <option value="swiss">🔀 Швейцарская система</option>
+              <option value="day_of">⚡ День в день / TBA от оргов</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="formStartDate" class="block text-xs font-semibold text-slate-300 mb-1.5">Дата начала *</label>
+            <input id="formStartDate" type="date" required class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500" />
+          </div>
+          <div>
+            <label for="formEndDate" class="block text-xs font-semibold text-slate-300 mb-1.5">Дата окончания *</label>
+            <input id="formEndDate" type="date" required class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="formTime" class="block text-xs font-semibold text-slate-300 mb-1.5">Время старта (МСК / UTC+3)</label>
+            <input id="formTime" type="text" placeholder="Например: 18:00 МСК · BO3" class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+          </div>
+          <div>
+            <label for="formTariff" class="block text-xs font-semibold text-slate-300 mb-1.5">Предварительный тариф</label>
+            <select id="formTariff" class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="none">Не задан</option>
+              <option value="bo1">BO1 — 300 ₽</option>
+              <option value="bo3_easy">BO3 лёгкий — 1 000 ₽</option>
+              <option value="bo3_hard">BO3 тяжёлый — 1 500 ₽</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="formLink" class="block text-xs font-semibold text-slate-300 mb-1.5">Ссылка на турнир / Liquipedia / HLTV / лобби</label>
+          <input id="formLink" type="url" placeholder="https://liquipedia.net/..." class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+        </div>
+
+        <div>
+          <label for="formManagerNote" class="block text-xs font-semibold text-indigo-300 mb-1.5">Заметка менеджера</label>
+          <input id="formManagerNote" type="text" placeholder="Приоритетный матч, нужен официальный стрим с задержкой 2 мин" class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <div>
+          <label for="formCasterNote" class="block text-xs font-semibold text-cyan-300 mb-1.5">Заметка кастера (отдельное поле)</label>
+          <input id="formCasterNote" type="text" placeholder="Оставляется кастером: доступность, уточнения по слоту" class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-800">
+          <button id="cancelFormBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition-colors">
+            Отмена
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-bold transition-colors">
+            Сохранить
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tariff Policy / Memo Modal for Manager & CEO -->
+  <div id="tariffGuideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-surface-900 border border-indigo-500/40 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-indigo-500/10">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-indigo-300"></i>
+          <h3 class="text-base sm:text-lg font-bold text-white">Регламент тарификации кастов</h3>
+        </div>
+        <button id="closeTariffGuideBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Памятка для <strong class="text-white">Менеджера и CEO организации</strong>. Описывает прозрачные правила расчёта оплаты за проведённые трансляции основного и академического составов.
+        </p>
+
+        <div class="space-y-2.5">
+          <div class="bg-surface-950 border border-slate-800 rounded-xl p-3.5 flex items-start justify-between gap-3">
+            <div>
+              <div class="font-bold text-white">BO1 (одна карта)</div>
+              <p class="text-xs text-slate-400 mt-0.5">Стандартная оплата за одиночную карту (квалификации, швейцарская система BO1, шоу-матчи).</p>
+            </div>
+            <span class="shrink-0 font-extrabold text-emerald-400 text-base">300 ₽</span>
+          </div>
+
+          <div class="bg-surface-950 border border-cyan-500/25 rounded-xl p-3.5 flex items-start justify-between gap-3">
+            <div>
+              <div class="font-bold text-cyan-200">BO3 — Лёгкий каст</div>
+              <p class="text-xs text-slate-400 mt-0.5">Стандартная серия до 2 побед без аномальных задержек расписания и без тяжёлых затяжных карт.</p>
+            </div>
+            <span class="shrink-0 font-extrabold text-cyan-300 text-base">1 000 ₽</span>
+          </div>
+
+          <div class="bg-surface-950 border border-amber-500/35 rounded-xl p-3.5 flex items-start justify-between gap-3">
+            <div>
+              <div class="font-bold text-amber-200">BO3 — Тяжёлый каст</div>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                Применяется при выполнении хотя бы одного из двух условий:
+              </p>
+              <ul class="text-xs text-slate-400 mt-1 space-y-1 list-disc list-inside">
+                <li><strong class="text-slate-200">Плохое расписание</strong> — задержки/переносы, из-за которых время ожидания растягивается на весь день.</li>
+                <li><strong class="text-slate-200">Близкие напряжённые игры</strong> — овертаймы, плотный счёт и высокая нагрузка на эфир, <strong class="text-slate-200">даже если было сыграно 2 карты</strong>.</li>
+              </ul>
+            </div>
+            <span class="shrink-0 font-extrabold text-amber-300 text-base">1 500 ₽</span>
+          </div>
+        </div>
+
+        <div class="bg-surface-950/70 border border-slate-800 rounded-xl p-3 text-xs text-slate-400">
+          Для каждой игры с тарифом «BO3 тяжёлый» в карточке матча указывается короткая <strong class="text-slate-200">пометка по тарифу</strong> — она автоматически попадает в ежемесячный отчёт для Менеджера и CEO.
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button id="copyTariffPolicyBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold transition-colors">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Скопировать памятку для CEO / Менеджера</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JSON Import / Export & Reset Modal -->
+  <div id="dataModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-surface-900 border border-slate-700/90 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-bold text-white">Данные стенда (JSON)</h3>
+        <button id="closeDataModalBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-400">
+          Все изменения сохраняются локально в браузере. Вы можете выгрузить расписание в JSON, чтобы передать менеджеру, или загрузить обновленный файл.
+        </p>
+        <textarea id="jsonTextarea" rows="7" class="w-full bg-surface-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-300 focus:outline-none focus:border-cyan-500 custom-scroll"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="resetDemoBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-colors">
+            Сбросить демо-данные
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="copyJsonBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface-800 hover:bg-surface-700 text-slate-200 border border-slate-700 transition-colors">
+              Копировать JSON
+            </button>
+            <button id="importJsonBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-colors">
+              Загрузить JSON
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'castsync_esports_calendar_v2';
+
+      const MONTHS_RU = [
+        'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+        'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+      ];
+
+      const MONTHS_GEN_RU = [
+        'янв', 'фев', 'мар', 'апр', 'май', 'июн',
+        'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
+      ];
+
+      const TARIFFS = {
+        none: { label: 'Без тарифа', shortLabel: '—', price: 0, badgeCls: 'bg-slate-800 text-slate-400 border-slate-700' },
+        bo1: { label: 'BO1 (300 ₽)', shortLabel: 'BO1 · 300₽', price: 300, badgeCls: 'bg-slate-700/80 text-slate-100 border-slate-600' },
+        bo3_easy: { label: 'BO3 лёгкий (1 000 ₽)', shortLabel: 'BO3 · 1000₽', price: 1000, badgeCls: 'bg-cyan-500/15 text-cyan-200 border-cyan-500/35' },
+        bo3_hard: { label: 'BO3 тяжёлый (1 500 ₽)', shortLabel: 'BO3+ · 1500₽', price: 1500, badgeCls: 'bg-amber-500/15 text-amber-200 border-amber-500/40' }
       };
-      db.push(newItem);
-      closeEventModal();
-      saveItem(newItem);
-    }
-  }
 
-  // === COPY SCHEDULE ===
-  async function copySchedule() {
-    if (!currentListEvs.length) return showToast('Нечего копировать — список пуст');
-    const head = document.getElementById('listTitle').textContent;
-    const stEmoji = { yes: '✅ Смогу', pend: '⏳ Думаю', no: '❌ Не смогу' };
+      const GAME_TYPES = {
+        confirmed: {
+          label: 'Точная дата',
+          shortTag: '📌',
+          badgeCls: 'bg-slate-800/90 text-slate-200 border-slate-700',
+          dashed: false,
+          hint: 'Дата и время матча подтверждены организаторами.'
+        },
+        tentative: {
+          label: 'Примерные даты',
+          shortTag: '~',
+          badgeCls: 'bg-sky-500/15 text-sky-300 border-sky-500/35',
+          dashed: true,
+          hint: 'Ориентировочное окно турнира — точные слоты уточняются.'
+        },
+        conditional: {
+          label: 'При победе',
+          shortTag: '🏆',
+          badgeCls: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/35',
+          dashed: true,
+          hint: 'Следующая игра по сетке состоится только в случае победы состава.'
+        },
+        swiss: {
+          label: 'Швейцарка',
+          shortTag: '🔀',
+          badgeCls: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35',
+          dashed: true,
+          hint: 'Швейцарская система: соперник и время могут назначаться день в день.'
+        },
+        day_of: {
+          label: 'День в день',
+          shortTag: '⚡',
+          badgeCls: 'bg-orange-500/15 text-orange-300 border-orange-500/35',
+          dashed: true,
+          hint: 'Организаторы выдают расписание в день матча (TBA).'
+        }
+      };
 
-    const lines = [`📅 ${head}\n`];
-    currentListEvs.forEach(e => {
-      const when = e.mode === 'range'
-        ? `${parseLocal(e.dt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })} — ${parseLocal(e.end || e.dt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}`
-        : parseLocal(e.dt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-      const ros = e.ros === 'ACAD' ? 'EE Academy' : 'EE';
-      const status = e.casted ? '🎙️ Откащено' : stEmoji[e.st || 'pend'];
-      lines.push(`• ${when} — ${e.title} [${ros} | ${e.stage || ''} | ${e.fmt || 'BO3'}] (${status})`);
-      if (e.note) lines.push(`  📝 ${e.note}`);
-      if (e.link) lines.push(`  🔗 ${e.link}`);
-    });
+      const DEFAULT_EVENTS = [
+        {
+          id: 'ev-0a',
+          title: 'BLAST Rising EU Qualifier',
+          roster: 'main',
+          gameType: 'confirmed',
+          startDate: '2026-11-05',
+          endDate: '2026-11-06',
+          time: '18:00 МСК · BO3',
+          link: 'https://www.hltv.org/events',
+          managerNote: 'Квалификация, основной канал организации',
+          status: 'can',
+          casterNote: 'Откастил оба игровых дня',
+          tariff: 'bo3_easy',
+          gamesCount: 2,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-0b',
+          title: 'ESEA Academy Autumn Cup',
+          roster: 'academy',
+          gameType: 'swiss',
+          startDate: '2026-11-11',
+          endDate: '2026-11-12',
+          time: '17:00 МСК · BO1',
+          link: 'https://www.faceit.com/',
+          managerNote: 'Обкатка нового снайпера академии',
+          status: 'can',
+          casterNote: 'Подтверждено, 2 BO1 подряд',
+          tariff: 'bo1',
+          gamesCount: 2,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-1',
+          title: 'CCT Season 3 Europe Series #14',
+          roster: 'main',
+          gameType: 'swiss',
+          startDate: '2026-11-24',
+          endDate: '2026-11-26',
+          time: '17:00 МСК · BO3',
+          link: 'https://www.hltv.org/events',
+          managerNote: 'Швейцарка, слоты выдают вечером накануне',
+          status: 'can',
+          casterNote: 'Откастил все матчи группы',
+          tariff: 'bo3_hard',
+          gamesCount: 1,
+          tariffReason: 'Плохое расписание — ожидание растянулось на весь день'
+        },
+        {
+          id: 'ev-0c',
+          title: 'PGL Regional Closed Qual',
+          roster: 'main',
+          gameType: 'confirmed',
+          startDate: '2026-11-12',
+          endDate: '2026-11-13',
+          time: '19:00 МСК · BO3',
+          link: 'https://liquipedia.net/',
+          managerNote: 'Высокий приоритет, нужна замена если занят',
+          status: 'cannot',
+          casterNote: 'Пересечение с академией 12-го числа',
+          tariff: 'none',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-2',
+          title: 'WePlay Academy League S9',
+          roster: 'academy',
+          gameType: 'swiss',
+          startDate: '2026-11-26',
+          endDate: '2026-11-28',
+          time: '19:30 МСК · BO1/BO3',
+          link: 'https://liquipedia.net/',
+          managerNote: 'Важно подсветить новичков академии',
+          status: 'cannot',
+          casterNote: '26-го пересечение с основой, 27–28 уезжаю',
+          tariff: 'none',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-3',
+          title: 'ESL Challenger League S51',
+          roster: 'main',
+          gameType: 'confirmed',
+          startDate: '2026-11-29',
+          endDate: '2026-11-30',
+          time: '20:00 МСК · BO3',
+          link: 'https://www.faceit.com/',
+          managerNote: 'Плей-офф, приоритетный эфир на главном канале',
+          status: 'can',
+          casterNote: 'Откастил оба дня плей-офф',
+          tariff: 'bo3_easy',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-4',
+          title: 'European Pro League Division 2',
+          roster: 'academy',
+          gameType: 'day_of',
+          startDate: '2026-11-29',
+          endDate: '2026-11-29',
+          time: '15:00 МСК · BO1',
+          link: 'https://liquipedia.net/',
+          managerNote: 'Дневной слот, можно развести с основой',
+          status: 'can',
+          casterNote: 'Днем успел спокойно до вечернего матча',
+          tariff: 'bo1',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-5',
+          title: 'RES Regional Series EU #6',
+          roster: 'main',
+          gameType: 'confirmed',
+          startDate: '2026-11-18',
+          endDate: '2026-11-19',
+          time: '18:00 МСК · BO3',
+          link: 'https://www.hltv.org/events',
+          managerNote: 'Открытая квалификация + закрытый этап',
+          status: 'can',
+          casterNote: 'Откастил, всё ок',
+          tariff: 'bo3_easy',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-6',
+          title: 'ESEA Main Season 56 Playoffs',
+          roster: 'academy',
+          gameType: 'confirmed',
+          startDate: '2026-12-02',
+          endDate: '2026-12-02',
+          time: '19:00 МСК · BO3',
+          link: 'https://www.faceit.com/',
+          managerNote: 'Борьба за выход в Advanced, нужен стрим с GOTV',
+          status: 'can',
+          casterNote: 'Откастил, 2:0 но обе карты на допах (16:14, 19:17)',
+          tariff: 'bo3_hard',
+          gamesCount: 1,
+          tariffReason: 'Близкие напряжённые игры (2 карты на овертаймах)'
+        },
+        {
+          id: 'ev-7',
+          title: 'Thunderpick World Champ — 1/4 финала',
+          roster: 'main',
+          gameType: 'conditional',
+          startDate: '2026-12-07',
+          endDate: '2026-12-07',
+          time: '19:30 МСК · BO3',
+          link: 'https://www.hltv.org/events',
+          managerNote: 'Матч состоится только при победе 4 декабря',
+          status: 'pending',
+          casterNote: '',
+          tariff: 'bo3_easy',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-dec-2',
+          title: 'CCT Europe Series #15 — Раунд 1',
+          roster: 'main',
+          gameType: 'swiss',
+          startDate: '2026-12-03',
+          endDate: '2026-12-04',
+          time: '16:00 МСК · BO3',
+          link: 'https://www.hltv.org/events',
+          managerNote: 'Швейцарская система: точный слот 4-го числа дадут после 1-го раунда',
+          status: 'can',
+          casterNote: 'Свободен оба дня, жду сетку от админов',
+          tariff: 'bo3_easy',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-dec-3',
+          title: 'WePlay Academy Open Qual',
+          roster: 'academy',
+          gameType: 'day_of',
+          startDate: '2026-12-04',
+          endDate: '2026-12-04',
+          time: 'TBA · BO1',
+          link: 'https://liquipedia.net/',
+          managerNote: 'Орги дают матчи день в день, ориентир 14:00–15:00 МСК',
+          status: 'can',
+          casterNote: 'Если дадут до 16:00 — успею до основы',
+          tariff: 'bo1',
+          gamesCount: 2,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-dec-5',
+          title: 'European Pro League Winter Cup',
+          roster: 'academy',
+          gameType: 'tentative',
+          startDate: '2026-12-10',
+          endDate: '2026-12-12',
+          time: 'Примерно 17:00 МСК',
+          link: 'https://liquipedia.net/',
+          managerNote: 'Примерные даты от организаторов, точное расписание будет 8-го',
+          status: 'cannot',
+          casterNote: '11–12 числа буду в отъезде, нужна замена',
+          tariff: 'none',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-dec-6',
+          title: 'ESL Challenger League S51 — Полуфинал',
+          roster: 'main',
+          gameType: 'confirmed',
+          startDate: '2026-12-15',
+          endDate: '2026-12-15',
+          time: '20:00 МСК · BO3',
+          link: 'https://www.faceit.com/',
+          managerNote: 'Приоритетный эфир на главном канале',
+          status: 'can',
+          casterNote: 'Забронировал вечер',
+          tariff: 'bo3_easy',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-dec-7',
+          title: 'ESL Challenger League S51 — Финал',
+          roster: 'main',
+          gameType: 'conditional',
+          startDate: '2026-12-17',
+          endDate: '2026-12-17',
+          time: '19:00 МСК · BO3',
+          link: 'https://www.faceit.com/',
+          managerNote: 'Только в случае победы в полуфинале 15 декабря',
+          status: 'pending',
+          casterNote: '',
+          tariff: 'bo3_hard',
+          gamesCount: 1,
+          tariffReason: 'Потенциально затяжной финал'
+        }
+      ];
 
-    const text = lines.join('\n');
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast('📋 Расписание скопировано!');
-    } catch (_) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast('📋 Расписание скопировано!');
-    }
-  }
+      const TODAY_STR = '2026-12-03';
 
-  // === INIT ===
-  updateAuthUI();
-  if (auth && auth.refreshToken) ensureFreshToken();
-  loadDB();
-  setInterval(loadDB, 15000);
-</script>
+      let state = {
+        role: 'caster', // 'manager' | 'caster'
+        view: 'calendar', // 'calendar' | 'list'
+        year: 2026,
+        month: 11, // 0-indexed -> 11 = December 2026
+        rosterFilter: 'all', // 'all' | 'main' | 'academy'
+        statusFilter: 'all', // 'all' | 'can' | 'cannot' | 'pending'
+        typeFilter: 'all', // 'all' | 'confirmed' | 'tentative' | 'conditional' | 'swiss' | 'day_of'
+        showFinance: true,
+        events: [],
+        selectedEventId: null
+      };
+
+      function normalizeEvent(ev) {
+        return {
+          id: ev.id || ('ev-' + Date.now() + Math.random()),
+          title: ev.title || 'Без названия',
+          roster: ev.roster === 'academy' ? 'academy' : 'main',
+          gameType: GAME_TYPES[ev.gameType] ? ev.gameType : 'confirmed',
+          startDate: ev.startDate || TODAY_STR,
+          endDate: ev.endDate || ev.startDate || TODAY_STR,
+          time: ev.time || '',
+          link: ev.link || '',
+          managerNote: ev.managerNote || '',
+          casterNote: ev.casterNote || '',
+          status: ['can', 'cannot', 'pending'].includes(ev.status) ? ev.status : 'pending',
+          tariff: TARIFFS[ev.tariff] ? ev.tariff : 'none',
+          gamesCount: Math.max(1, parseInt(ev.gamesCount, 10) || 1),
+          tariffReason: ev.tariffReason || ''
+        };
+      }
+
+      function loadEvents() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.events = parsed.map(normalizeEvent);
+              return;
+            }
+          }
+        } catch (e) {}
+        state.events = JSON.parse(JSON.stringify(DEFAULT_EVENTS)).map(normalizeEvent);
+      }
+
+      function saveEvents() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.events));
+        } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatRub(amount) {
+        return Number(amount || 0).toLocaleString('ru-RU') + ' ₽';
+      }
+
+      function getEventPayout(ev) {
+        if (!ev || ev.status !== 'can') return 0;
+        const t = TARIFFS[ev.tariff] || TARIFFS.none;
+        const count = Math.max(1, parseInt(ev.gamesCount, 10) || 1);
+        return t.price * count;
+      }
+
+      function formatDateShort(dateStr) {
+        if (!dateStr) return '';
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        const d = parseInt(parts[2], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        return d + ' ' + (MONTHS_GEN_RU[m] || '');
+      }
+
+      function formatDateRange(start, end) {
+        if (!end || start === end) return formatDateShort(start);
+        return formatDateShort(start) + ' — ' + formatDateShort(end);
+      }
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : '' + n;
+      }
+
+      function toDateStr(year, month, day) {
+        return year + '-' + pad2(month + 1) + '-' + pad2(day);
+      }
+
+      function eventCoversDate(ev, dateStr) {
+        const end = ev.endDate && ev.endDate >= ev.startDate ? ev.endDate : ev.startDate;
+        return dateStr >= ev.startDate && dateStr <= end;
+      }
+
+      function eventInMonth(ev, year, month) {
+        const monthStart = toDateStr(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0).getDate();
+        const monthEnd = toDateStr(year, month, lastDay);
+        const end = ev.endDate && ev.endDate >= ev.startDate ? ev.endDate : ev.startDate;
+        return ev.startDate <= monthEnd && end >= monthStart;
+      }
+
+      function matchesFilters(ev) {
+        if (state.rosterFilter !== 'all' && ev.roster !== state.rosterFilter) return false;
+        if (state.statusFilter !== 'all' && ev.status !== state.statusFilter) return false;
+        if (state.typeFilter !== 'all' && ev.gameType !== state.typeFilter) return false;
+        return true;
+      }
+
+      function getFilteredEventsForMonth() {
+        return state.events
+          .filter(function (ev) {
+            return eventInMonth(ev, state.year, state.month) && matchesFilters(ev);
+          })
+          .sort(function (a, b) {
+            return a.startDate.localeCompare(b.startDate);
+          });
+      }
+
+      function getStatusMeta(status) {
+        if (status === 'can') {
+          return {
+            label: 'Откащу',
+            fullLabel: 'Могу откастить',
+            badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+            chipBg: 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/35 text-emerald-100',
+            dotCls: 'bg-emerald-400',
+            icon: '✓'
+          };
+        }
+        if (status === 'cannot') {
+          return {
+            label: 'Не смогу',
+            fullLabel: 'Не смогу откастить',
+            badgeCls: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+            chipBg: 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/35 text-rose-200/90',
+            dotCls: 'bg-rose-400',
+            icon: '✕'
+          };
+        }
+        return {
+          label: 'Ждет ответа',
+          fullLabel: 'Ожидает ответа',
+          badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
+          chipBg: 'bg-amber-500/12 hover:bg-amber-500/20 border-amber-500/35 text-amber-100',
+          dotCls: 'bg-amber-400 pulse-soft',
+          icon: '?'
+        };
+      }
+
+      function getRosterMeta(roster) {
+        if (roster === 'academy') {
+          return {
+            label: 'Академия',
+            fullLabel: 'Академический состав',
+            badgeCls: 'bg-violet-500/15 text-violet-300 border-violet-500/40',
+            barCls: 'border-l-violet-400',
+            accentBg: 'bg-violet-500',
+            dotCls: 'bg-violet-400'
+          };
+        }
+        return {
+          label: 'Основной',
+          fullLabel: 'Основной состав',
+          badgeCls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40',
+          barCls: 'border-l-cyan-400',
+          accentBg: 'bg-cyan-500',
+          dotCls: 'bg-cyan-400'
+        };
+      }
+
+      function getGameTypeMeta(type) {
+        return GAME_TYPES[type] || GAME_TYPES.confirmed;
+      }
+
+      function showToast(message, type) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        const colorCls = type === 'error'
+          ? 'bg-rose-950/95 border-rose-500/50 text-rose-100'
+          : 'bg-surface-800/95 border-cyan-500/40 text-slate-100';
+        toast.className = 'pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ' + colorCls;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(function () {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(6px)';
+          setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 220);
+        }, 2600);
+      }
+
+      function copyTextToClipboard(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMsg);
+          }).catch(function () {
+            fallbackCopy(text, successMsg);
+          });
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Не удалось скопировать текст', 'error');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function renderRoleUI() {
+        const mgrBtn = document.getElementById('roleManagerBtn');
+        const cstBtn = document.getElementById('roleCasterBtn');
+        const addBtn = document.getElementById('addEventHeaderBtn');
+        const banner = document.getElementById('roleBanner');
+        const finBtn = document.getElementById('toggleFinanceBtn');
+        const finLabel = document.getElementById('toggleFinanceLabel');
+        const finSec = document.getElementById('financeSection');
+
+        if (state.showFinance) {
+          finSec.classList.remove('hidden');
+          finLabel.textContent = 'Финансы: вкл';
+          finBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/35 text-xs sm:text-sm font-medium transition-colors';
+        } else {
+          finSec.classList.add('hidden');
+          finLabel.textContent = 'Финансы: скрыты';
+          finBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-slate-400 border border-slate-700/80 text-xs sm:text-sm font-medium transition-colors';
+        }
+
+        if (state.role === 'manager') {
+          mgrBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-500 text-white shadow-sm';
+          cstBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white';
+          addBtn.classList.remove('hidden');
+          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-indigo-500/10 border-indigo-500/30 text-indigo-200';
+          banner.innerHTML = '<span><strong class="text-white">Режим Менеджера:</strong> кликните на день календаря, чтобы внести турнир, классификацию дат (швейцарка, при победе, примерные) и свою заметку. Финансы и памятка по тарифам доступны для сверки с CEO.</span>';
+        } else {
+          cstBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-cyan-500 text-slate-950 shadow-sm';
+          mgrBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white';
+          addBtn.classList.add('hidden');
+          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-cyan-500/10 border-cyan-500/30 text-cyan-100';
+          banner.innerHTML = '<span><strong class="text-white">Режим Кастера:</strong> отмечайте доступность, выбирайте тариф после каста (BO1 / BO3 лёгкий / BO3 тяжёлый) и ведите отдельную заметку кастера. Суммы можно скрыть кнопкой «Финансы» перед стримом.</span>';
+        }
+      }
+
+      function renderStatsAndFinance() {
+        const monthEvents = state.events.filter(function (ev) {
+          return eventInMonth(ev, state.year, state.month);
+        });
+        const mainCount = monthEvents.filter(function (e) { return e.roster === 'main'; }).length;
+        const acadCount = monthEvents.filter(function (e) { return e.roster === 'academy'; }).length;
+        const canCount = monthEvents.filter(function (e) { return e.status === 'can'; }).length;
+        const noCount = monthEvents.filter(function (e) { return e.status === 'cannot'; }).length;
+        const pendingCount = monthEvents.filter(function (e) { return e.status === 'pending'; }).length;
+
+        document.getElementById('statTotal').textContent = monthEvents.length;
+        document.getElementById('statRosters').textContent = 'Осн: ' + mainCount + ' · Акад: ' + acadCount;
+        document.getElementById('statYes').textContent = canCount;
+        document.getElementById('statNo').textContent = noCount;
+        document.getElementById('statPending').textContent = pendingCount;
+
+        // Payout calculations for the month
+        let totalSum = 0;
+        let totalMatches = 0;
+        let mainSum = 0;
+        let mainMatches = 0;
+        let acadSum = 0;
+        let acadMatches = 0;
+        let bo1Count = 0;
+        let bo3EasyCount = 0;
+        let bo3HardCount = 0;
+
+        monthEvents.forEach(function (ev) {
+          const sum = getEventPayout(ev);
+          if (sum > 0) {
+            const cnt = Math.max(1, parseInt(ev.gamesCount, 10) || 1);
+            totalSum += sum;
+            totalMatches += cnt;
+            if (ev.roster === 'main') {
+              mainSum += sum;
+              mainMatches += cnt;
+            } else {
+              acadSum += sum;
+              acadMatches += cnt;
+            }
+            if (ev.tariff === 'bo1') bo1Count += cnt;
+            if (ev.tariff === 'bo3_easy') bo3EasyCount += cnt;
+            if (ev.tariff === 'bo3_hard') bo3HardCount += cnt;
+          }
+        });
+
+        document.getElementById('payoutTotal').textContent = formatRub(totalSum);
+        document.getElementById('payoutCastsCount').textContent = totalMatches + ' оплачиваемых матчей в месяце';
+        document.getElementById('payoutMain').textContent = formatRub(mainSum) + ' (' + mainMatches + ')';
+        document.getElementById('payoutAcademy').textContent = formatRub(acadSum) + ' (' + acadMatches + ')';
+        document.getElementById('payoutBo1').textContent = bo1Count + ' шт · ' + formatRub(bo1Count * 300);
+        document.getElementById('payoutBo3Easy').textContent = bo3EasyCount + ' шт · ' + formatRub(bo3EasyCount * 1000);
+        document.getElementById('payoutBo3Hard').textContent = bo3HardCount + ' шт · ' + formatRub(bo3HardCount * 1500);
+      }
+
+      function renderFiltersAndViewToggle() {
+        document.getElementById('currentMonthLabel').textContent = MONTHS_RU[state.month] + ' ' + state.year;
+
+        const calBtn = document.getElementById('viewCalendarBtn');
+        const listBtn = document.getElementById('viewListBtn');
+        const calSec = document.getElementById('calendarSection');
+        const listSec = document.getElementById('listSection');
+
+        if (state.view === 'calendar') {
+          calBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-white';
+          listBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+          calSec.classList.remove('hidden');
+          listSec.classList.add('hidden');
+        } else {
+          listBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-white';
+          calBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+          calSec.classList.add('hidden');
+          listSec.classList.remove('hidden');
+        }
+
+        document.querySelectorAll('.roster-filter-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-roster-filter') === state.rosterFilter;
+          btn.className = 'roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1.5 ' + (
+            active
+              ? 'bg-slate-700/90 border-slate-500 text-white'
+              : 'bg-surface-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+          );
+        });
+
+        document.querySelectorAll('.status-filter-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-status-filter') === state.statusFilter;
+          btn.className = 'status-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ' + (
+            active
+              ? 'bg-slate-700/90 border-slate-500 text-white'
+              : 'bg-surface-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+          );
+        });
+
+        document.querySelectorAll('.type-filter-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-type-filter') === state.typeFilter;
+          btn.className = 'type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ' + (
+            active
+              ? 'bg-slate-700/90 border-slate-500 text-white'
+              : 'bg-surface-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+          );
+        });
+      }
+
+      function renderCalendarGrid() {
+        const grid = document.getElementById('calendarGrid');
+        const firstOfMonth = new Date(state.year, state.month, 1);
+        const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+        const startOffset = (firstOfMonth.getDay() + 6) % 7;
+        const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+
+        const filteredEvents = state.events.filter(matchesFilters);
+
+        let html = '';
+        for (let i = 0; i < totalCells; i++) {
+          const cellDate = new Date(state.year, state.month, 1 - startOffset + i);
+          const cy = cellDate.getFullYear();
+          const cm = cellDate.getMonth();
+          const cd = cellDate.getDate();
+          const dateStr = toDateStr(cy, cm, cd);
+          const isCurrentMonth = cm === state.month;
+          const isToday = dateStr === TODAY_STR;
+
+          const dayEvents = filteredEvents.filter(function (ev) {
+            return eventCoversDate(ev, dateStr);
+          });
+
+          const allDayEvents = state.events.filter(function (ev) {
+            return eventCoversDate(ev, dateStr);
+          });
+          const hasMain = allDayEvents.some(function (e) { return e.roster === 'main'; });
+          const hasAcad = allDayEvents.some(function (e) { return e.roster === 'academy'; });
+          const hasOverlap = hasMain && hasAcad;
+
+          const cellBg = isCurrentMonth ? 'bg-surface-900' : 'bg-surface-950/85 opacity-55';
+          const managerHover = state.role === 'manager' ? 'hover:bg-surface-850/90 cursor-pointer group' : '';
+
+          html += '<div class="min-h-[108px] sm:min-h-[132px] p-1.5 sm:p-2 flex flex-col gap-1.5 transition-colors ' + cellBg + ' ' + managerHover + '" data-day-cell="' + dateStr + '">';
+          html += '<div class="flex items-center justify-between gap-1">';
+          html += '<span class="text-xs font-semibold w-6 h-6 rounded-full flex items-center justify-center ' + (isToday ? 'bg-cyan-500 text-slate-950 font-bold' : (isCurrentMonth ? 'text-slate-300' : 'text-slate-500')) + '">' + cd + '</span>';
+
+          html += '<div class="flex items-center gap-1">';
+          if (hasOverlap) {
+            html += '<span title="В этот день играют оба состава" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">⚡2</span>';
+          }
+          if (state.role === 'manager') {
+            html += '<button type="button" data-quick-add="' + dateStr + '" title="Добавить турнир на ' + dateStr + '" class="opacity-0 group-hover:opacity-100 focus:opacity-100 w-5 h-5 rounded bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-slate-300 flex items-center justify-center text-xs font-bold transition-all">+</button>';
+          }
+          html += '</div></div>';
+
+          html += '<div class="flex flex-col gap-1 overflow-y-auto custom-scroll max-h-[92px]">';
+          dayEvents.forEach(function (ev) {
+            const st = getStatusMeta(ev.status);
+            const ro = getRosterMeta(ev.roster);
+            const gt = getGameTypeMeta(ev.gameType);
+            const strike = ev.status === 'cannot' ? 'line-through decoration-rose-400/70' : '';
+            const borderStyle = gt.dashed ? 'border-dashed' : 'border-solid';
+            const payout = getEventPayout(ev);
+
+            html += '<button type="button" data-open-event="' + escapeHtml(ev.id) + '" class="w-full text-left px-1.5 py-1 rounded-md border ' + borderStyle + ' border-l-[3px] ' + ro.barCls + ' ' + st.chipBg + ' transition-all text-[11px] leading-tight">';
+            html += '<div class="flex items-center justify-between gap-1">';
+            html += '<span class="font-semibold truncate ' + strike + '">' + (gt.dashed ? gt.shortTag + ' ' : '') + escapeHtml(ev.title) + '</span>';
+            html += '<span class="shrink-0 font-bold text-[10px]">' + st.icon + '</span>';
+            html += '</div>';
+            html += '<div class="flex items-center justify-between gap-1 mt-0.5 text-[10px] opacity-85">';
+            html += '<span class="truncate">' + ro.label + (ev.time ? ' · ' + escapeHtml(ev.time.split(' ')[0]) : '') + '</span>';
+            html += '<span class="shrink-0 flex items-center gap-1">';
+            if (state.showFinance && payout > 0) {
+              html += '<span class="font-bold text-emerald-300">' + formatRub(payout) + '</span>';
+            }
+            if (ev.link) {
+              html += '<span title="Есть ссылка на турнир">🔗</span>';
+            }
+            html += '</span>';
+            html += '</div>';
+            html += '</button>';
+          });
+          html += '</div></div>';
+        }
+
+        grid.innerHTML = html;
+      }
+
+      function renderListView() {
+        const container = document.getElementById('listSection');
+        const events = getFilteredEventsForMonth();
+
+        if (!events.length) {
+          container.innerHTML = '<div class="bg-surface-900 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">В этом месяце нет турниров по выбранным фильтрам.</div>';
+          return;
+        }
+
+        let html = '';
+        events.forEach(function (ev) {
+          const st = getStatusMeta(ev.status);
+          const ro = getRosterMeta(ev.roster);
+          const gt = getGameTypeMeta(ev.gameType);
+          const tf = TARIFFS[ev.tariff] || TARIFFS.none;
+          const payout = getEventPayout(ev);
+
+          html += '<div class="bg-surface-900 border ' + (gt.dashed ? 'border-dashed border-slate-700' : 'border-slate-800/90') + ' hover:border-slate-600 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 transition-colors">';
+          html += '<div class="space-y-1.5 min-w-0 flex-1">';
+          html += '<div class="flex items-center gap-1.5 flex-wrap">';
+          html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + ro.badgeCls + '">' + ro.fullLabel + '</span>';
+          html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + st.badgeCls + '">' + st.icon + ' ' + st.fullLabel + '</span>';
+          html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + gt.badgeCls + '">' + gt.shortTag + ' ' + gt.label + '</span>';
+          if (state.showFinance && ev.tariff !== 'none') {
+            html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + tf.badgeCls + '">' + tf.shortLabel + (ev.gamesCount > 1 ? ' ×' + ev.gamesCount : '') + (payout > 0 ? ' = ' + formatRub(payout) : '') + '</span>';
+          }
+          html += '<span class="text-xs text-slate-400 font-medium">' + formatDateRange(ev.startDate, ev.endDate) + (ev.time ? ' · ' + escapeHtml(ev.time) : '') + '</span>';
+          html += '</div>';
+
+          html += '<div class="flex items-center gap-2.5 flex-wrap">';
+          html += '<button type="button" data-open-event="' + escapeHtml(ev.id) + '" class="text-left text-base font-bold text-white hover:text-cyan-300 transition-colors">' + escapeHtml(ev.title) + '</button>';
+          if (ev.link) {
+            html += '<a href="' + escapeHtml(ev.link) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-cyan-400 hover:text-cyan-300 underline underline-offset-2">Ссылка ↗</a>';
+          }
+          html += '</div>';
+
+          if (ev.managerNote || ev.casterNote || (state.showFinance && ev.tariffReason)) {
+            html += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">';
+            if (ev.managerNote) {
+              html += '<p class="text-xs text-indigo-200/90 bg-indigo-500/10 border border-indigo-500/20 rounded-lg px-2.5 py-1.5"><span class="text-indigo-300 font-semibold">Менеджер:</span> ' + escapeHtml(ev.managerNote) + '</p>';
+            }
+            if (ev.casterNote) {
+              html += '<p class="text-xs text-cyan-200/90 bg-cyan-500/10 border border-cyan-500/20 rounded-lg px-2.5 py-1.5"><span class="text-cyan-300 font-semibold">Кастер:</span> ' + escapeHtml(ev.casterNote) + '</p>';
+            }
+            if (state.showFinance && ev.tariffReason) {
+              html += '<p class="sm:col-span-2 text-xs text-amber-200/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5"><span class="text-amber-300 font-semibold">Пометка по тарифу (CEO):</span> ' + escapeHtml(ev.tariffReason) + '</p>';
+            }
+            html += '</div>';
+          }
+          html += '</div>';
+
+          // Quick status + tariff controls
+          html += '<div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2 shrink-0">';
+          html += '<div class="flex items-center gap-1.5">';
+          html += '<button type="button" data-quick-status="can" data-event-id="' + escapeHtml(ev.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'can' ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-surface-950 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15') + '">✓ Откащу</button>';
+          html += '<button type="button" data-quick-status="cannot" data-event-id="' + escapeHtml(ev.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'cannot' ? 'bg-rose-500 text-white border-rose-400' : 'bg-surface-950 text-rose-300 border-rose-500/30 hover:bg-rose-500/15') + '">✕ Не смогу</button>';
+          html += '<button type="button" data-quick-status="pending" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'pending' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-surface-950 text-amber-300 border-amber-500/30 hover:bg-amber-500/15') + '">?</button>';
+          html += '</div>';
+          if (state.showFinance) {
+            html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф матча" class="bg-surface-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">';
+            html += '<option value="none"' + (ev.tariff === 'none' ? ' selected' : '') + '>Тариф: не задан</option>';
+            html += '<option value="bo1"' + (ev.tariff === 'bo1' ? ' selected' : '') + '>BO1 · 300 ₽</option>';
+            html += '<option value="bo3_easy"' + (ev.tariff === 'bo3_easy' ? ' selected' : '') + '>BO3 лёгкий · 1 000 ₽</option>';
+            html += '<option value="bo3_hard"' + (ev.tariff === 'bo3_hard' ? ' selected' : '') + '>BO3 тяжёлый · 1 500 ₽</option>';
+            html += '</select>';
+          }
+          html += '</div>';
+          html += '</div>';
+        });
+
+        container.innerHTML = html;
+      }
+
+      function renderQuickPanel() {
+        const container = document.getElementById('quickListContainer');
+        const events = getFilteredEventsForMonth();
+
+        if (!events.length) {
+          container.innerHTML = '<p class="text-xs text-slate-500 py-2">Нет турниров в текущем месяце по выбранным фильтрам.</p>';
+          return;
+        }
+
+        let html = '';
+        events.forEach(function (ev) {
+          const ro = getRosterMeta(ev.roster);
+          const gt = getGameTypeMeta(ev.gameType);
+          const payout = getEventPayout(ev);
+
+          html += '<div class="bg-surface-950/75 border border-slate-800/80 rounded-xl px-3.5 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">';
+          html += '<div class="flex items-start gap-2.5 min-w-0">';
+          html += '<span class="w-2.5 h-2.5 rounded-full shrink-0 mt-1.5 ' + ro.dotCls + '" title="' + ro.fullLabel + '"></span>';
+          html += '<div class="min-w-0">';
+          html += '<div class="flex items-center gap-1.5 flex-wrap">';
+          html += '<button type="button" data-open-event="' + escapeHtml(ev.id) + '" class="text-xs sm:text-sm font-semibold text-white hover:text-cyan-300 truncate text-left">' + escapeHtml(ev.title) + '</button>';
+          html += '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ' + gt.badgeCls + '">' + gt.shortTag + ' ' + gt.label + '</span>';
+          html += '<span class="text-[11px] text-slate-400 shrink-0">' + formatDateRange(ev.startDate, ev.endDate) + '</span>';
+          if (state.showFinance && payout > 0) {
+            html += '<span class="text-[11px] font-bold text-emerald-400 shrink-0">· ' + formatRub(payout) + '</span>';
+          }
+          html += '</div>';
+          if (ev.managerNote || ev.casterNote) {
+            html += '<div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5 text-[11px]">';
+            if (ev.managerNote) {
+              html += '<span class="text-indigo-300/90 truncate max-w-md">📋 Менеджер: ' + escapeHtml(ev.managerNote) + '</span>';
+            }
+            if (ev.casterNote) {
+              html += '<span class="text-cyan-300/90 truncate max-w-md">🎙 Кастер: ' + escapeHtml(ev.casterNote) + '</span>';
+            }
+            html += '</div>';
+          }
+          html += '</div></div>';
+
+          html += '<div class="flex items-center gap-1.5 shrink-0 flex-wrap">';
+          if (state.showFinance) {
+            html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф" class="bg-surface-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-emerald-500">';
+            html += '<option value="none"' + (ev.tariff === 'none' ? ' selected' : '') + '>Тариф —</option>';
+            html += '<option value="bo1"' + (ev.tariff === 'bo1' ? ' selected' : '') + '>BO1 (300₽)</option>';
+            html += '<option value="bo3_easy"' + (ev.tariff === 'bo3_easy' ? ' selected' : '') + '>BO3 (1000₽)</option>';
+            html += '<option value="bo3_hard"' + (ev.tariff === 'bo3_hard' ? ' selected' : '') + '>BO3+ (1500₽)</option>';
+            html += '</select>';
+          }
+          html += '<button type="button" data-quick-status="can" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'can' ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-surface-900 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15') + '">✓ Откащу</button>';
+          html += '<button type="button" data-quick-status="cannot" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'cannot' ? 'bg-rose-500 text-white border-rose-400' : 'bg-surface-900 text-rose-300 border-rose-500/30 hover:bg-rose-500/15') + '">✕ Не смогу</button>';
+          html += '<button type="button" data-quick-status="pending" data-event-id="' + escapeHtml(ev.id) + '" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'pending' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-surface-900 text-amber-300 border-amber-500/30 hover:bg-amber-500/15') + '">?</button>';
+          html += '</div>';
+          html += '</div>';
+        });
+
+        container.innerHTML = html;
+      }
+
+      function renderAll() {
+        renderRoleUI();
+        renderStatsAndFinance();
+        renderFiltersAndViewToggle();
+        renderCalendarGrid();
+        renderListView();
+        renderQuickPanel();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function openDetailModal(eventId) {
+        const ev = state.events.find(function (e) { return e.id === eventId; });
+        if (!ev) return;
+        state.selectedEventId = eventId;
+
+        const ro = getRosterMeta(ev.roster);
+        const st = getStatusMeta(ev.status);
+        const gt = getGameTypeMeta(ev.gameType);
+
+        document.getElementById('detailHeaderAccent').className = 'h-1.5 w-full ' + ro.accentBg;
+
+        const roBadge = document.getElementById('detailRosterBadge');
+        roBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full border ' + ro.badgeCls;
+        roBadge.textContent = ro.fullLabel;
+
+        const stBadge = document.getElementById('detailStatusBadge');
+        stBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full border ' + st.badgeCls;
+        stBadge.textContent = st.icon + ' ' + st.fullLabel;
+
+        const typeBadge = document.getElementById('detailTypeBadge');
+        typeBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full border ' + gt.badgeCls;
+        typeBadge.textContent = gt.shortTag + ' ' + gt.label;
+
+        document.getElementById('detailTitle').textContent = ev.title;
+        document.getElementById('detailDates').textContent = formatDateRange(ev.startDate, ev.endDate);
+        document.getElementById('detailTime').textContent = ev.time || 'Время не указано';
+        document.getElementById('detailTypeHint').textContent = ' ' + gt.hint;
+
+        const linkEl = document.getElementById('detailLink');
+        const noLinkEl = document.getElementById('detailNoLink');
+        if (ev.link) {
+          linkEl.href = ev.link;
+          linkEl.textContent = ev.link;
+          linkEl.classList.remove('hidden');
+          noLinkEl.classList.add('hidden');
+        } else {
+          linkEl.classList.add('hidden');
+          noLinkEl.classList.remove('hidden');
+        }
+
+        // Status buttons
+        document.querySelectorAll('.detail-status-btn').forEach(function (btn) {
+          const val = btn.getAttribute('data-set-status');
+          const active = val === ev.status;
+          if (val === 'can') {
+            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ' + (active ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md shadow-emerald-500/20' : 'bg-surface-950 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15');
+          } else if (val === 'cannot') {
+            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ' + (active ? 'bg-rose-500 text-white border-rose-400 shadow-md shadow-rose-500/20' : 'bg-surface-950 text-rose-300 border-rose-500/30 hover:bg-rose-500/15');
+          } else {
+            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ' + (active ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md shadow-amber-500/20' : 'bg-surface-950 text-amber-300 border-amber-500/30 hover:bg-amber-500/15');
+          }
+        });
+
+        // Finance & Tariff block
+        const detailFinBlock = document.getElementById('detailFinanceBlock');
+        if (state.showFinance) {
+          detailFinBlock.classList.remove('hidden');
+        } else {
+          detailFinBlock.classList.add('hidden');
+        }
+
+        const payout = getEventPayout(ev);
+        const rawPotential = (TARIFFS[ev.tariff] ? TARIFFS[ev.tariff].price : 0) * (ev.gamesCount || 1);
+        const previewEl = document.getElementById('detailPayoutPreview');
+        if (ev.status === 'can') {
+          previewEl.textContent = formatRub(payout) + ' (в расчёте)';
+          previewEl.className = 'text-xs font-bold text-emerald-400';
+        } else if (rawPotential > 0) {
+          previewEl.textContent = formatRub(rawPotential) + ' (потенциально)';
+          previewEl.className = 'text-xs font-semibold text-slate-400';
+        } else {
+          previewEl.textContent = '0 ₽';
+          previewEl.className = 'text-xs font-semibold text-slate-500';
+        }
+
+        document.querySelectorAll('.detail-tariff-btn').forEach(function (btn) {
+          const val = btn.getAttribute('data-set-tariff');
+          const active = val === ev.tariff;
+          if (val === 'bo3_hard') {
+            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-surface-900 text-amber-300 border-amber-500/30 hover:bg-amber-500/15');
+          } else if (val === 'bo3_easy') {
+            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-cyan-500 text-slate-950 border-cyan-400' : 'bg-surface-900 text-cyan-300 border-cyan-500/30 hover:bg-cyan-500/15');
+          } else if (val === 'bo1') {
+            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-surface-900 text-slate-200 border-slate-700 hover:bg-slate-800');
+          } else {
+            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-slate-700 text-white border-slate-500' : 'bg-surface-900 text-slate-400 border-slate-800 hover:bg-slate-800');
+          }
+        });
+
+        document.getElementById('detailGamesCount').value = String(ev.gamesCount || 1);
+        document.getElementById('detailTariffReason').value = ev.tariffReason || '';
+
+        const hardPresets = document.getElementById('hardReasonPresets');
+        if (ev.tariff === 'bo3_hard') {
+          hardPresets.classList.remove('hidden');
+          hardPresets.classList.add('flex');
+        } else {
+          hardPresets.classList.add('hidden');
+          hardPresets.classList.remove('flex');
+        }
+
+        // Separated notes with role-aware edit state
+        const mgrInput = document.getElementById('detailManagerNote');
+        const mgrSaveBtn = document.getElementById('saveManagerNoteBtn');
+        const mgrModeBadge = document.getElementById('managerNoteModeBadge');
+        const cstInput = document.getElementById('detailCasterNote');
+        const cstSaveBtn = document.getElementById('saveCasterNoteBtn');
+        const cstModeBadge = document.getElementById('casterNoteModeBadge');
+
+        mgrInput.value = ev.managerNote || '';
+        cstInput.value = ev.casterNote || '';
+
+        if (state.role === 'manager') {
+          mgrInput.disabled = false;
+          mgrSaveBtn.classList.remove('hidden');
+          mgrModeBadge.textContent = 'Редактирование доступно';
+          cstInput.disabled = true;
+          cstSaveBtn.classList.add('hidden');
+          cstModeBadge.textContent = 'Поле кастера (только чтение)';
+        } else {
+          mgrInput.disabled = true;
+          mgrSaveBtn.classList.add('hidden');
+          mgrModeBadge.textContent = 'Поле менеджера (только чтение)';
+          cstInput.disabled = false;
+          cstSaveBtn.classList.remove('hidden');
+          cstModeBadge.textContent = 'Редактирование доступно';
+        }
+
+        const mgrActions = document.getElementById('detailManagerActions');
+        if (state.role === 'manager') {
+          mgrActions.classList.remove('hidden');
+        } else {
+          mgrActions.classList.add('hidden');
+        }
+
+        const modal = document.getElementById('detailModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function closeDetailModal() {
+        const modal = document.getElementById('detailModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        state.selectedEventId = null;
+      }
+
+      function openFormModal(eventOrDate) {
+        const modal = document.getElementById('formModal');
+        const titleEl = document.getElementById('formModalTitle');
+
+        if (eventOrDate && typeof eventOrDate === 'object') {
+          titleEl.textContent = 'Редактировать турнир';
+          document.getElementById('formEventId').value = eventOrDate.id;
+          document.getElementById('formTitle').value = eventOrDate.title;
+          document.getElementById('formRoster').value = eventOrDate.roster;
+          document.getElementById('formGameType').value = eventOrDate.gameType || 'confirmed';
+          document.getElementById('formTime').value = eventOrDate.time || '';
+          document.getElementById('formTariff').value = eventOrDate.tariff || 'none';
+          document.getElementById('formStartDate').value = eventOrDate.startDate;
+          document.getElementById('formEndDate').value = eventOrDate.endDate || eventOrDate.startDate;
+          document.getElementById('formLink').value = eventOrDate.link || '';
+          document.getElementById('formManagerNote').value = eventOrDate.managerNote || '';
+          document.getElementById('formCasterNote').value = eventOrDate.casterNote || '';
+        } else {
+          const defaultDate = typeof eventOrDate === 'string' ? eventOrDate : TODAY_STR;
+          titleEl.textContent = 'Добавить турнир';
+          document.getElementById('formEventId').value = '';
+          document.getElementById('formTitle').value = '';
+          document.getElementById('formRoster').value = 'main';
+          document.getElementById('formGameType').value = 'confirmed';
+          document.getElementById('formTime').value = '';
+          document.getElementById('formTariff').value = 'none';
+          document.getElementById('formStartDate').value = defaultDate;
+          document.getElementById('formEndDate').value = defaultDate;
+          document.getElementById('formLink').value = '';
+          document.getElementById('formManagerNote').value = '';
+          document.getElementById('formCasterNote').value = '';
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.getElementById('formTitle').focus();
+      }
+
+      function closeFormModal() {
+        const modal = document.getElementById('formModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openTariffGuideModal() {
+        const modal = document.getElementById('tariffGuideModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeTariffGuideModal() {
+        const modal = document.getElementById('tariffGuideModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openDataModal() {
+        document.getElementById('jsonTextarea').value = JSON.stringify(state.events, null, 2);
+        const modal = document.getElementById('dataModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeDataModal() {
+        const modal = document.getElementById('dataModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function updateEventStatus(eventId, newStatus) {
+        const ev = state.events.find(function (e) { return e.id === eventId; });
+        if (!ev) return;
+        ev.status = newStatus;
+        saveEvents();
+        renderAll();
+        if (state.selectedEventId === eventId) {
+          openDetailModal(eventId);
+        }
+        const st = getStatusMeta(newStatus);
+        showToast('Статус «' + ev.title + '»: ' + st.fullLabel);
+      }
+
+      function updateEventTariff(eventId, newTariff) {
+        const ev = state.events.find(function (e) { return e.id === eventId; });
+        if (!ev) return;
+        ev.tariff = TARIFFS[newTariff] ? newTariff : 'none';
+        saveEvents();
+        renderAll();
+        if (state.selectedEventId === eventId) {
+          openDetailModal(eventId);
+        }
+        showToast('Тариф «' + ev.title + '»: ' + TARIFFS[ev.tariff].label);
+      }
+
+      function bindEvents() {
+        document.getElementById('roleManagerBtn').addEventListener('click', function () {
+          state.role = 'manager';
+          renderAll();
+          showToast('Включен режим Менеджера');
+        });
+
+        document.getElementById('roleCasterBtn').addEventListener('click', function () {
+          state.role = 'caster';
+          renderAll();
+          showToast('Включен режим Кастера');
+        });
+
+        document.getElementById('toggleFinanceBtn').addEventListener('click', function () {
+          state.showFinance = !state.showFinance;
+          renderAll();
+          showToast(state.showFinance ? 'Блок финансов показан' : 'Суммы выплат скрыты');
+        });
+
+        document.getElementById('addEventHeaderBtn').addEventListener('click', function () {
+          openFormModal(TODAY_STR);
+        });
+
+        document.getElementById('prevMonthBtn').addEventListener('click', function () {
+          state.month -= 1;
+          if (state.month < 0) {
+            state.month = 11;
+            state.year -= 1;
+          }
+          renderAll();
+        });
+
+        document.getElementById('nextMonthBtn').addEventListener('click', function () {
+          state.month += 1;
+          if (state.month > 11) {
+            state.month = 0;
+            state.year += 1;
+          }
+          renderAll();
+        });
+
+        document.getElementById('todayBtn').addEventListener('click', function () {
+          state.year = 2026;
+          state.month = 11;
+          renderAll();
+        });
+
+        document.getElementById('viewCalendarBtn').addEventListener('click', function () {
+          state.view = 'calendar';
+          renderAll();
+        });
+
+        document.getElementById('viewListBtn').addEventListener('click', function () {
+          state.view = 'list';
+          renderAll();
+        });
+
+        document.querySelectorAll('.roster-filter-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.rosterFilter = btn.getAttribute('data-roster-filter');
+            renderAll();
+          });
+        });
+
+        document.querySelectorAll('.status-filter-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.statusFilter = btn.getAttribute('data-status-filter');
+            renderAll();
+          });
+        });
+
+        document.querySelectorAll('.type-filter-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.typeFilter = btn.getAttribute('data-type-filter');
+            renderAll();
+          });
+        });
+
+        // Delegated clicks & quick selects
+        document.addEventListener('click', function (e) {
+          const quickStatusBtn = e.target.closest('[data-quick-status]');
+          if (quickStatusBtn) {
+            e.stopPropagation();
+            const id = quickStatusBtn.getAttribute('data-event-id');
+            const st = quickStatusBtn.getAttribute('data-quick-status');
+            updateEventStatus(id, st);
+            return;
+          }
+
+          const presetBtn = e.target.closest('[data-reason-preset]');
+          if (presetBtn) {
+            e.stopPropagation();
+            const text = presetBtn.getAttribute('data-reason-preset');
+            const input = document.getElementById('detailTariffReason');
+            input.value = text;
+            if (state.selectedEventId) {
+              const ev = state.events.find(function (item) { return item.id === state.selectedEventId; });
+              if (ev) {
+                ev.tariffReason = text;
+                saveEvents();
+                renderAll();
+                showToast('Обоснование тарифа сохранено');
+              }
+            }
+            return;
+          }
+
+          const openEvBtn = e.target.closest('[data-open-event]');
+          if (openEvBtn) {
+            e.stopPropagation();
+            openDetailModal(openEvBtn.getAttribute('data-open-event'));
+            return;
+          }
+
+          const quickAddBtn = e.target.closest('[data-quick-add]');
+          if (quickAddBtn && state.role === 'manager') {
+            e.stopPropagation();
+            openFormModal(quickAddBtn.getAttribute('data-quick-add'));
+            return;
+          }
+
+          const dayCell = e.target.closest('[data-day-cell]');
+          if (dayCell && state.role === 'manager') {
+            openFormModal(dayCell.getAttribute('data-day-cell'));
+          }
+        });
+
+        document.addEventListener('change', function (e) {
+          const quickTariff = e.target.closest('[data-quick-tariff]');
+          if (quickTariff) {
+            e.stopPropagation();
+            updateEventTariff(quickTariff.getAttribute('data-quick-tariff'), quickTariff.value);
+          }
+        });
+
+        // Detail modal listeners
+        document.getElementById('closeDetailModalBtn').addEventListener('click', closeDetailModal);
+        document.getElementById('detailModal').addEventListener('click', function (e) {
+          if (e.target === this) closeDetailModal();
+        });
+
+        document.querySelectorAll('.detail-status-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (!state.selectedEventId) return;
+            updateEventStatus(state.selectedEventId, btn.getAttribute('data-set-status'));
+          });
+        });
+
+        document.querySelectorAll('.detail-tariff-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (!state.selectedEventId) return;
+            updateEventTariff(state.selectedEventId, btn.getAttribute('data-set-tariff'));
+          });
+        });
+
+        document.getElementById('detailGamesCount').addEventListener('change', function () {
+          if (!state.selectedEventId) return;
+          const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
+          if (!ev) return;
+          ev.gamesCount = Math.max(1, parseInt(this.value, 10) || 1);
+          saveEvents();
+          renderAll();
+          openDetailModal(ev.id);
+        });
+
+        document.getElementById('saveTariffReasonBtn').addEventListener('click', function () {
+          if (!state.selectedEventId) return;
+          const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
+          if (!ev) return;
+          ev.tariffReason = document.getElementById('detailTariffReason').value.trim();
+          saveEvents();
+          renderAll();
+          showToast('Пометка по тарифу сохранена');
+        });
+
+        document.getElementById('saveManagerNoteBtn').addEventListener('click', function () {
+          if (!state.selectedEventId) return;
+          const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
+          if (!ev) return;
+          ev.managerNote = document.getElementById('detailManagerNote').value.trim();
+          saveEvents();
+          renderAll();
+          showToast('Заметка менеджера сохранена');
+        });
+
+        document.getElementById('saveCasterNoteBtn').addEventListener('click', function () {
+          if (!state.selectedEventId) return;
+          const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
+          if (!ev) return;
+          ev.casterNote = document.getElementById('detailCasterNote').value.trim();
+          saveEvents();
+          renderAll();
+          showToast('Заметка кастера сохранена');
+        });
+
+        document.getElementById('editEventBtn').addEventListener('click', function () {
+          const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
+          if (!ev) return;
+          closeDetailModal();
+          openFormModal(ev);
+        });
+
+        document.getElementById('deleteEventBtn').addEventListener('click', function () {
+          if (!state.selectedEventId) return;
+          state.events = state.events.filter(function (e) { return e.id !== state.selectedEventId; });
+          saveEvents();
+          closeDetailModal();
+          renderAll();
+          showToast('Турнир удален из календаря');
+        });
+
+        // Tariff Guide modal listeners
+        document.getElementById('tariffGuideBtn').addEventListener('click', openTariffGuideModal);
+        document.getElementById('closeTariffGuideBtn').addEventListener('click', closeTariffGuideModal);
+        document.getElementById('tariffGuideModal').addEventListener('click', function (e) {
+          if (e.target === this) closeTariffGuideModal();
+        });
+
+        document.getElementById('copyTariffPolicyBtn').addEventListener('click', function () {
+          const policyText = [
+            '📋 Регламент тарификации кастов (для Менеджера и CEO):',
+            '• 300 ₽ — BO1 (одна карта)',
+            '• 1 000 ₽ — BO3 лёгкий (стандартная серия без затяжных пауз и тяжёлых допов)',
+            '• 1 500 ₽ — BO3 тяжёлый: плохое расписание (ожидание растягивается на весь день) ИЛИ близкие напряжённые игры, даже если было сыграно 2 карты.',
+            'Для каждого тяжёлого BO3 в календаре фиксируется короткое обоснование.'
+          ].join('\n');
+          copyTextToClipboard(policyText, 'Памятка по тарифам скопирована');
+        });
+
+        // Copy Payout Report for Manager & CEO
+        document.getElementById('copyPayoutReportBtn').addEventListener('click', function () {
+          const monthEvents = state.events
+            .filter(function (ev) {
+              return eventInMonth(ev, state.year, state.month) && getEventPayout(ev) > 0;
+            })
+            .sort(function (a, b) {
+              return a.startDate.localeCompare(b.startDate);
+            });
+
+          if (!monthEvents.length) {
+            showToast('Нет оплачиваемых кастов в этом месяце', 'error');
+            return;
+          }
+
+          let total = 0;
+          let mainSum = 0;
+          let acadSum = 0;
+          const lines = ['💰 Предварительный отчёт по выплатам кастера — ' + MONTHS_RU[state.month] + ' ' + state.year + ':'];
+
+          monthEvents.forEach(function (ev) {
+            const sum = getEventPayout(ev);
+            total += sum;
+            if (ev.roster === 'main') mainSum += sum;
+            else acadSum += sum;
+            const roName = ev.roster === 'academy' ? '[Академия]' : '[Основной]';
+            const tf = TARIFFS[ev.tariff];
+            const cntLabel = ev.gamesCount > 1 ? ' ×' + ev.gamesCount : '';
+            let line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' ' + ev.title + ' — ' + tf.label + cntLabel + ' = ' + formatRub(sum);
+            if (ev.tariffReason) line += ' | Пометка: ' + ev.tariffReason;
+            lines.push(line);
+          });
+
+          lines.push('');
+          lines.push('Итого по составам: Основной — ' + formatRub(mainSum) + ' · Академия — ' + formatRub(acadSum));
+          lines.push('ИТОГО К ВЫПЛАТЕ: ' + formatRub(total));
+          lines.push('');
+          lines.push('Справка по тарифам: BO1 = 300 ₽ | BO3 лёгкий = 1 000 ₽ | BO3 тяжёлый = 1 500 ₽ (растянутое на весь день расписание или близкие игры даже на 2 картах).');
+
+          copyTextToClipboard(lines.join('\n'), 'Отчёт по выплатам скопирован для Менеджера / CEO');
+        });
+
+        // Form modal listeners
+        document.getElementById('closeFormModalBtn').addEventListener('click', closeFormModal);
+        document.getElementById('cancelFormBtn').addEventListener('click', closeFormModal);
+        document.getElementById('formModal').addEventListener('click', function (e) {
+          if (e.target === this) closeFormModal();
+        });
+
+        document.getElementById('formStartDate').addEventListener('change', function () {
+          const endEl = document.getElementById('formEndDate');
+          if (!endEl.value || endEl.value < this.value) {
+            endEl.value = this.value;
+          }
+        });
+
+        document.getElementById('eventForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const id = document.getElementById('formEventId').value;
+          const title = document.getElementById('formTitle').value.trim();
+          const roster = document.getElementById('formRoster').value;
+          const gameType = document.getElementById('formGameType').value;
+          const time = document.getElementById('formTime').value.trim();
+          const tariff = document.getElementById('formTariff').value;
+          const startDate = document.getElementById('formStartDate').value;
+          let endDate = document.getElementById('formEndDate').value || startDate;
+          if (endDate < startDate) endDate = startDate;
+          const link = document.getElementById('formLink').value.trim();
+          const managerNote = document.getElementById('formManagerNote').value.trim();
+          const casterNote = document.getElementById('formCasterNote').value.trim();
+
+          if (!title || !startDate) return;
+
+          if (id) {
+            const existing = state.events.find(function (ev) { return ev.id === id; });
+            if (existing) {
+              existing.title = title;
+              existing.roster = roster;
+              existing.gameType = gameType;
+              existing.time = time;
+              existing.tariff = tariff;
+              existing.startDate = startDate;
+              existing.endDate = endDate;
+              existing.link = link;
+              existing.managerNote = managerNote;
+              existing.casterNote = casterNote;
+            }
+            showToast('Турнир обновлен');
+          } else {
+            state.events.push(normalizeEvent({
+              id: 'ev-' + Date.now(),
+              title: title,
+              roster: roster,
+              gameType: gameType,
+              time: time,
+              tariff: tariff,
+              startDate: startDate,
+              endDate: endDate,
+              link: link,
+              managerNote: managerNote,
+              casterNote: casterNote,
+              status: 'pending',
+              gamesCount: 1,
+              tariffReason: ''
+            }));
+            showToast('Турнир добавлен в календарь');
+          }
+
+          const parts = startDate.split('-');
+          state.year = parseInt(parts[0], 10);
+          state.month = parseInt(parts[1], 10) - 1;
+
+          saveEvents();
+          closeFormModal();
+          renderAll();
+        });
+
+        // Copy summary for Telegram / Discord (no financial figures exposed)
+        document.getElementById('copySummaryBtn').addEventListener('click', function () {
+          const events = getFilteredEventsForMonth();
+          if (!events.length) {
+            showToast('Нет турниров для сводки в этом месяце', 'error');
+            return;
+          }
+          const lines = ['📅 Расписание каста — ' + MONTHS_RU[state.month] + ' ' + state.year + ':'];
+          events.forEach(function (ev) {
+            const stIcon = ev.status === 'can' ? '✅ Откащу' : (ev.status === 'cannot' ? '❌ Не смогу' : '⏳ Ждет ответа');
+            const roName = ev.roster === 'academy' ? '[Академия]' : '[Основной]';
+            const gt = getGameTypeMeta(ev.gameType);
+            let line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' [' + gt.label + '] ' + ev.title + ' — ' + stIcon;
+            if (ev.casterNote) line += ' (Кастер: ' + ev.casterNote + ')';
+            if (ev.link) line += ' | ' + ev.link;
+            lines.push(line);
+          });
+          copyTextToClipboard(lines.join('\n'), 'Сводка скопирована для Discord / Telegram');
+        });
+
+        // Data modal listeners
+        document.getElementById('dataModalBtn').addEventListener('click', openDataModal);
+        document.getElementById('closeDataModalBtn').addEventListener('click', closeDataModal);
+        document.getElementById('dataModal').addEventListener('click', function (e) {
+          if (e.target === this) closeDataModal();
+        });
+
+        document.getElementById('copyJsonBtn').addEventListener('click', function () {
+          copyTextToClipboard(document.getElementById('jsonTextarea').value, 'JSON скопирован в буфер');
+        });
+
+        document.getElementById('importJsonBtn').addEventListener('click', function () {
+          try {
+            const parsed = JSON.parse(document.getElementById('jsonTextarea').value);
+            if (!Array.isArray(parsed)) throw new Error('not array');
+            state.events = parsed.map(normalizeEvent);
+            saveEvents();
+            closeDataModal();
+            renderAll();
+            showToast('Расписание успешно загружено');
+          } catch (err) {
+            showToast('Ошибка формата JSON', 'error');
+          }
+        });
+
+        document.getElementById('resetDemoBtn').addEventListener('click', function () {
+          state.events = JSON.parse(JSON.stringify(DEFAULT_EVENTS)).map(normalizeEvent);
+          state.year = 2026;
+          state.month = 11;
+          state.rosterFilter = 'all';
+          state.statusFilter = 'all';
+          state.typeFilter = 'all';
+          saveEvents();
+          closeDataModal();
+          renderAll();
+          showToast('Демо-данные восстановлены');
+        });
+
+        // Escape key closes modals
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeDetailModal();
+            closeFormModal();
+            closeTariffGuideModal();
+            closeDataModal();
+          }
+        });
+      }
+
+      loadEvents();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
 </body>
 </html>
