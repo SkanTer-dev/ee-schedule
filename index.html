@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CastSync — Интерактивный календарь кастера</title>
+  <title>Eclipse Enforces — Календарь кастера</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -19,11 +19,17 @@
           },
           colors: {
             surface: {
-              950: '#090c14',
-              900: '#0f1420',
-              850: '#141b2b',
-              800: '#1a2336',
-              700: '#25314a',
+              950: '#070709',
+              900: '#0f0f13',
+              850: '#15151b',
+              800: '#1c1c24',
+              700: '#292933',
+            },
+            crimson: {
+              400: '#f87171',
+              500: '#ef4444',
+              600: '#dc2626',
+              700: '#b91c1c',
             }
           }
         }
@@ -33,8 +39,9 @@
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #090c14;
-      color: #e2e8f0;
+      background-color: #070709;
+      background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(220, 38, 38, 0.16), transparent 65%);
+      color: #f4f4f5;
     }
     .calendar-grid {
       display: grid;
@@ -45,14 +52,14 @@
       height: 6px;
     }
     .custom-scroll::-webkit-scrollbar-track {
-      background: #0f1420;
+      background: #0f0f13;
     }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: #25314a;
+      background: #3f1d22;
       border-radius: 9999px;
     }
     .custom-scroll::-webkit-scrollbar-thumb:hover {
-      background: #3b4c70;
+      background: #dc2626;
     }
     @keyframes pulseSoft {
       0%, 100% { opacity: 1; }
@@ -63,28 +70,34 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-surface-950 text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+<body class="min-h-screen bg-surface-950 text-zinc-100 antialiased selection:bg-red-600/35 selection:text-red-100">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
 
     <!-- Top Header -->
-    <header class="bg-surface-900/90 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/30">
+    <header class="bg-surface-900/95 border border-red-900/45 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/50 relative overflow-hidden">
+      <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-red-600 to-transparent"></div>
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
-            <i data-lucide="mic-2" class="w-6 h-6 text-white"></i>
+          <!-- Eclipse Enforces Crest Logo -->
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-red-600 via-red-700 to-zinc-950 border border-red-500/50 flex items-center justify-center shadow-lg shadow-red-600/25 shrink-0">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="18" cy="18" r="12" stroke="#fca5a5" stroke-width="1.6" stroke-opacity="0.45" />
+              <path d="M22.5 8.2A10.5 10.5 0 1 0 26.8 24.4A8.4 8.4 0 1 1 22.5 8.2Z" fill="#ffffff" />
+              <path d="M21 11.5L27 18L21 24.5L23.2 18L21 11.5Z" fill="#ef4444" />
+            </svg>
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">CastSync</h1>
-              <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Стенд кастера v2</span>
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white uppercase">Eclipse Enforces</h1>
+              <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-red-600/20 text-red-300 border border-red-500/40">Cast Hub</span>
             </div>
-            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Расписание турниров, классификация игр и учёт выплат</p>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Календарь кастера · Основной и Академический составы</p>
           </div>
         </div>
 
         <!-- Role Switcher & Primary Actions -->
         <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex items-center bg-surface-950 p-1 rounded-xl border border-slate-800" role="group" aria-label="Переключатель роли">
+          <div class="inline-flex items-center bg-surface-950 p-1 rounded-xl border border-zinc-800" role="group" aria-label="Переключатель роли">
             <button id="roleManagerBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
               <i data-lucide="briefcase" class="w-4 h-4"></i>
               <span>Менеджер</span>
@@ -95,23 +108,23 @@
             </button>
           </div>
 
-          <button id="addEventHeaderBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs sm:text-sm transition-colors shadow-md shadow-cyan-500/20">
+          <button id="addEventHeaderBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-xs sm:text-sm transition-colors shadow-md shadow-red-600/30">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Добавить турнир</span>
           </button>
 
-          <button id="toggleFinanceBtn" type="button" title="Скрыть или показать суммы выплат (удобно при демонстрации экрана)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-slate-200 border border-slate-700/80 text-xs sm:text-sm font-medium transition-colors">
+          <button id="toggleFinanceBtn" type="button" title="Скрыть или показать суммы выплат (удобно при демонстрации экрана)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-zinc-700/80 text-xs sm:text-sm font-medium transition-colors">
             <i data-lucide="eye" class="w-4 h-4 text-emerald-400"></i>
             <span id="toggleFinanceLabel" class="hidden sm:inline">Финансы</span>
           </button>
 
-          <button id="copySummaryBtn" type="button" title="Скопировать сводку для Telegram / Discord" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-slate-200 border border-slate-700/80 text-xs sm:text-sm font-medium transition-colors">
-            <i data-lucide="copy" class="w-4 h-4 text-cyan-400"></i>
+          <button id="copySummaryBtn" type="button" title="Скопировать сводку для Telegram / Discord" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-zinc-700/80 text-xs sm:text-sm font-medium transition-colors">
+            <i data-lucide="copy" class="w-4 h-4 text-red-400"></i>
             <span class="hidden sm:inline">Сводка</span>
           </button>
 
-          <button id="dataModalBtn" type="button" title="Импорт / Экспорт и сброс стенда" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-slate-200 border border-slate-700/80 text-xs sm:text-sm font-medium transition-colors">
-            <i data-lucide="database" class="w-4 h-4 text-slate-400"></i>
+          <button id="dataModalBtn" type="button" title="Импорт / Экспорт и сброс стенда" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-zinc-700/80 text-xs sm:text-sm font-medium transition-colors">
+            <i data-lucide="database" class="w-4 h-4 text-zinc-400"></i>
             <span class="hidden sm:inline">JSON</span>
           </button>
         </div>
@@ -123,13 +136,13 @@
 
     <!-- KPI Cards -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="bg-surface-900 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
+      <div class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
         <div>
-          <p class="text-xs text-slate-400 font-medium">Всего в месяце</p>
+          <p class="text-xs text-zinc-400 font-medium">Всего в месяце</p>
           <p id="statTotal" class="text-2xl font-bold text-white mt-1">0</p>
-          <p id="statRosters" class="text-[11px] text-slate-400 mt-0.5">Осн: 0 · Акад: 0</p>
+          <p id="statRosters" class="text-[11px] text-zinc-400 mt-0.5">Осн: 0 · Акад: 0</p>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-slate-800/80 flex items-center justify-center text-slate-300">
+        <div class="w-10 h-10 rounded-xl bg-red-600/15 border border-red-500/25 flex items-center justify-center text-red-400">
           <i data-lucide="calendar-days" class="w-5 h-5"></i>
         </div>
       </div>
@@ -138,20 +151,20 @@
         <div>
           <p class="text-xs text-emerald-300/90 font-medium">Могу откастить</p>
           <p id="statYes" class="text-2xl font-bold text-emerald-400 mt-1">0</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Подтверждено</p>
+          <p class="text-[11px] text-zinc-400 mt-0.5">Подтверждено</p>
         </div>
         <div class="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-400">
           <i data-lucide="check-circle-2" class="w-5 h-5"></i>
         </div>
       </div>
 
-      <div class="bg-surface-900 border border-rose-500/25 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
+      <div class="bg-surface-900 border border-red-500/30 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
         <div>
-          <p class="text-xs text-rose-300/90 font-medium">Не смогу</p>
-          <p id="statNo" class="text-2xl font-bold text-rose-400 mt-1">0</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Нужна замена</p>
+          <p class="text-xs text-red-300/90 font-medium">Не смогу</p>
+          <p id="statNo" class="text-2xl font-bold text-red-400 mt-1">0</p>
+          <p class="text-[11px] text-zinc-400 mt-0.5">Нужна замена</p>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-rose-500/15 flex items-center justify-center text-rose-400">
+        <div class="w-10 h-10 rounded-xl bg-red-500/15 flex items-center justify-center text-red-400">
           <i data-lucide="x-circle" class="w-5 h-5"></i>
         </div>
       </div>
@@ -160,7 +173,7 @@
         <div>
           <p class="text-xs text-amber-300/90 font-medium">Ожидает ответа</p>
           <p id="statPending" class="text-2xl font-bold text-amber-400 mt-1">0</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Нужно отметить</p>
+          <p class="text-[11px] text-zinc-400 mt-0.5">Нужно отметить</p>
         </div>
         <div class="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-400">
           <i data-lucide="clock" class="w-5 h-5"></i>
@@ -169,27 +182,27 @@
     </section>
 
     <!-- Finance & Payouts Panel (Visible to Caster & Manager, toggleable for privacy) -->
-    <section id="financeSection" class="bg-surface-900 border border-emerald-500/25 rounded-2xl p-4 sm:p-5 shadow-lg shadow-black/20">
+    <section id="financeSection" class="bg-surface-900 border border-red-900/45 rounded-2xl p-4 sm:p-5 shadow-lg shadow-black/30">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-start gap-3">
-          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
+          <div class="w-10 h-10 rounded-xl bg-red-600/15 border border-red-500/35 flex items-center justify-center text-red-400 shrink-0 mt-0.5">
             <i data-lucide="wallet" class="w-5 h-5"></i>
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h2 class="text-sm sm:text-base font-bold text-white">Предварительные выплаты за месяц</h2>
-              <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                <i data-lucide="lock" class="w-3 h-3 text-emerald-400"></i>
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-300 border border-zinc-700">
+                <i data-lucide="lock" class="w-3 h-3 text-red-400"></i>
                 Кастер · Менеджер · CEO
               </span>
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">Учитываются игры со статусом «Откащу» и выбранным тарифом (BO1 / BO3 лёгкий / BO3 тяжёлый)</p>
+            <p class="text-xs text-zinc-400 mt-0.5">Учитываются игры со статусом «Откащу» и выбранным тарифом (BO1 / BO3 лёгкий / BO3 тяжёлый)</p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button id="tariffGuideBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border border-indigo-500/35 text-xs font-semibold transition-colors">
-            <i data-lucide="book-open" class="w-4 h-4 text-indigo-300"></i>
+          <button id="tariffGuideBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-600/15 hover:bg-red-600/25 text-red-200 border border-red-500/35 text-xs font-semibold transition-colors">
+            <i data-lucide="book-open" class="w-4 h-4 text-red-400"></i>
             <span>Памятка по тарифам (CEO / Менеджер)</span>
           </button>
           <button id="copyPayoutReportBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/35 text-xs font-semibold transition-colors">
@@ -204,71 +217,81 @@
         <div class="bg-surface-950/90 border border-emerald-500/30 rounded-xl p-3.5">
           <p class="text-[11px] font-medium text-emerald-300/90 uppercase tracking-wider">Итого к выплате</p>
           <p id="payoutTotal" class="text-2xl font-extrabold text-emerald-400 mt-1">0 ₽</p>
-          <p id="payoutCastsCount" class="text-[11px] text-slate-400 mt-0.5">0 оплачиваемых матчей</p>
+          <p id="payoutCastsCount" class="text-[11px] text-zinc-400 mt-0.5">0 оплачиваемых матчей</p>
         </div>
 
-        <div class="bg-surface-950/90 border border-slate-800 rounded-xl p-3.5">
-          <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">По составам</p>
-          <div class="mt-1.5 space-y-1 text-xs">
+        <div class="bg-surface-950/90 border border-zinc-800 rounded-xl p-3.5">
+          <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">По составам</p>
+          <div class="mt-1.5 space-y-1.5 text-xs">
             <div class="flex items-center justify-between">
-              <span class="text-cyan-300 inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Основной</span>
+              <span class="text-red-300 inline-flex items-center gap-1.5 font-medium">
+                <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-red-600/25 border border-red-500/50">
+                  <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>
+                </span>
+                Основной
+              </span>
               <span id="payoutMain" class="font-bold text-white">0 ₽</span>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-violet-300 inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-violet-400"></span>Академия</span>
+              <span class="text-zinc-200 inline-flex items-center gap-1.5 font-medium">
+                <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-zinc-800 border border-zinc-500/60">
+                  <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>
+                </span>
+                Академия
+              </span>
               <span id="payoutAcademy" class="font-bold text-white">0 ₽</span>
             </div>
           </div>
         </div>
 
-        <div class="bg-surface-950/90 border border-slate-800 rounded-xl p-3.5 sm:col-span-2">
-          <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Разбивка по тарифам</p>
+        <div class="bg-surface-950/90 border border-zinc-800 rounded-xl p-3.5 sm:col-span-2">
+          <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Разбивка по тарифам</p>
           <div class="grid grid-cols-3 gap-2 mt-1.5 text-xs">
-            <div class="bg-surface-900 border border-slate-800/90 rounded-lg px-2.5 py-1.5">
-              <div class="text-[10px] text-slate-400">BO1 · 300 ₽</div>
-              <div id="payoutBo1" class="font-bold text-slate-100 mt-0.5">0 шт · 0 ₽</div>
+            <div class="bg-surface-900 border border-zinc-800/90 rounded-lg px-2.5 py-1.5">
+              <div class="text-[10px] text-zinc-400">BO1 · 300 ₽</div>
+              <div id="payoutBo1" class="font-bold text-zinc-100 mt-0.5">0 шт · 0 ₽</div>
             </div>
-            <div class="bg-surface-900 border border-slate-800/90 rounded-lg px-2.5 py-1.5">
-              <div class="text-[10px] text-cyan-300/90">BO3 лёгкий · 1000 ₽</div>
-              <div id="payoutBo3Easy" class="font-bold text-slate-100 mt-0.5">0 шт · 0 ₽</div>
+            <div class="bg-surface-900 border border-zinc-700/90 rounded-lg px-2.5 py-1.5">
+              <div class="text-[10px] text-zinc-300">BO3 лёгкий · 1000 ₽</div>
+              <div id="payoutBo3Easy" class="font-bold text-white mt-0.5">0 шт · 0 ₽</div>
             </div>
-            <div class="bg-surface-900 border border-amber-500/25 rounded-lg px-2.5 py-1.5">
-              <div class="text-[10px] text-amber-300/90">BO3 тяжёлый · 1500 ₽</div>
-              <div id="payoutBo3Hard" class="font-bold text-amber-200 mt-0.5">0 шт · 0 ₽</div>
+            <div class="bg-surface-900 border border-red-500/35 rounded-lg px-2.5 py-1.5">
+              <div class="text-[10px] text-red-300">BO3 тяжёлый · 1500 ₽</div>
+              <div id="payoutBo3Hard" class="font-bold text-red-200 mt-0.5">0 шт · 0 ₽</div>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Compact CEO / Manager Transparency Strip -->
-      <div class="mt-3 px-3 py-2 rounded-xl bg-surface-950/75 border border-slate-800/90 text-[11px] text-slate-400 flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span class="font-semibold text-slate-200">Шкала тарифов:</span>
-        <span><strong class="text-slate-200">300 ₽</strong> — BO1</span>
-        <span><strong class="text-cyan-300">1 000 ₽</strong> — BO3 лёгкий</span>
-        <span><strong class="text-amber-300">1 500 ₽</strong> — BO3 тяжёлый (растянутое расписание на весь день или близкие игры, даже при 2 картах)</span>
+      <div class="mt-3 px-3 py-2 rounded-xl bg-surface-950/75 border border-zinc-800/90 text-[11px] text-zinc-400 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span class="font-semibold text-zinc-200">Шкала тарифов:</span>
+        <span><strong class="text-zinc-200">300 ₽</strong> — BO1</span>
+        <span><strong class="text-zinc-100">1 000 ₽</strong> — BO3 лёгкий</span>
+        <span><strong class="text-red-300">1 500 ₽</strong> — BO3 тяжёлый (растянутое расписание на весь день или близкие игры, даже при 2 картах)</span>
       </div>
     </section>
 
     <!-- Toolbar: Month Nav + Filters + View Mode -->
-    <section class="bg-surface-900 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3">
+    <section class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <!-- Month Controls -->
         <div class="flex items-center gap-2">
-          <button id="prevMonthBtn" type="button" aria-label="Предыдущий месяц" class="p-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700/80 text-slate-200 transition-colors">
+          <button id="prevMonthBtn" type="button" aria-label="Предыдущий месяц" class="p-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700/80 text-zinc-200 transition-colors">
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
           </button>
           <h2 id="currentMonthLabel" class="text-base sm:text-lg font-bold text-white min-w-[165px] text-center capitalize"></h2>
-          <button id="nextMonthBtn" type="button" aria-label="Следующий месяц" class="p-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700/80 text-slate-200 transition-colors">
+          <button id="nextMonthBtn" type="button" aria-label="Следующий месяц" class="p-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700/80 text-zinc-200 transition-colors">
             <i data-lucide="chevron-right" class="w-4 h-4"></i>
           </button>
-          <button id="todayBtn" type="button" class="ml-1 px-3 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700/80 text-xs font-semibold text-slate-300 transition-colors">
+          <button id="todayBtn" type="button" class="ml-1 px-3 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700/80 text-xs font-semibold text-zinc-300 transition-colors">
             Сегодня
           </button>
         </div>
 
         <!-- View Mode Toggle -->
         <div class="flex items-center justify-between md:justify-end gap-2">
-          <div class="inline-flex bg-surface-950 p-1 rounded-xl border border-slate-800">
+          <div class="inline-flex bg-surface-950 p-1 rounded-xl border border-zinc-800">
             <button id="viewCalendarBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
               <i data-lucide="grid" class="w-3.5 h-3.5"></i>
               <span>Календарь</span>
@@ -281,39 +304,47 @@
         </div>
       </div>
 
-      <!-- Filters: Roster & Status -->
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pt-2.5 border-t border-slate-800/80">
+      <!-- Filters: Roster (with Team Icons) & Status -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pt-2.5 border-t border-zinc-800/80">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-medium text-slate-400 mr-0.5">Состав:</span>
+          <span class="text-xs font-medium text-zinc-400 mr-0.5">Состав:</span>
           <button data-roster-filter="all" type="button" class="roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">Все</button>
-          <button data-roster-filter="main" type="button" class="roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>Основной
+          <button data-roster-filter="main" type="button" class="roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1.5">
+            <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>
+            <span>Основной</span>
           </button>
-          <button data-roster-filter="academy" type="button" class="roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-violet-400"></span>Академия
+          <button data-roster-filter="academy" type="button" class="roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1.5">
+            <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>
+            <span>Академия</span>
           </button>
 
-          <span class="hidden sm:inline text-slate-700 mx-1">|</span>
+          <span class="hidden sm:inline text-zinc-700 mx-1">|</span>
 
-          <span class="text-xs font-medium text-slate-400 mr-0.5">Статус:</span>
+          <span class="text-xs font-medium text-zinc-400 mr-0.5">Статус:</span>
           <button data-status-filter="all" type="button" class="status-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">Все</button>
           <button data-status-filter="can" type="button" class="status-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">✓ Откащу</button>
           <button data-status-filter="cannot" type="button" class="status-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">✕ Не смогу</button>
           <button data-status-filter="pending" type="button" class="status-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">⏳ Ждет</button>
         </div>
 
-        <!-- Compact Legend -->
-        <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-500"></span>Основной</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-violet-500"></span>Академия</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm border border-dashed border-slate-400"></span>Условная / динамическая дата</span>
-          <span class="inline-flex items-center gap-1 text-amber-300"><i data-lucide="zap" class="w-3 h-3"></i>2 состава в один день</span>
+        <!-- Compact Legend with Team Icons -->
+        <div class="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400">
+          <span class="inline-flex items-center gap-1">
+            <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>
+            Основной
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>
+            Академия
+          </span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm border border-dashed border-zinc-400"></span>Условная дата</span>
+          <span class="inline-flex items-center gap-1 text-amber-300"><i data-lucide="zap" class="w-3 h-3"></i>2 состава в день</span>
         </div>
       </div>
 
       <!-- Filter Row: Game Classification -->
-      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/60">
-        <span class="text-xs font-medium text-slate-400 mr-0.5">Тип игры:</span>
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-800/60">
+        <span class="text-xs font-medium text-zinc-400 mr-0.5">Тип игры:</span>
         <button data-type-filter="all" type="button" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">Все</button>
         <button data-type-filter="confirmed" type="button" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">📌 Точная дата</button>
         <button data-type-filter="tentative" type="button" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">~ Примерные даты</button>
@@ -324,33 +355,33 @@
     </section>
 
     <!-- Main Content Area: Calendar or List -->
-    <main id="calendarSection" class="bg-surface-900 border border-slate-800/90 rounded-2xl overflow-hidden shadow-xl shadow-black/25">
+    <main id="calendarSection" class="bg-surface-900 border border-zinc-800/90 rounded-2xl overflow-hidden shadow-xl shadow-black/40">
       <!-- Weekday Headers -->
-      <div class="calendar-grid bg-surface-850 border-b border-slate-800 text-center text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-400">
+      <div class="calendar-grid bg-surface-850 border-b border-zinc-800 text-center text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400">
         <div class="py-2.5">Пн</div>
         <div class="py-2.5">Вт</div>
         <div class="py-2.5">Ср</div>
         <div class="py-2.5">Чт</div>
         <div class="py-2.5">Пт</div>
-        <div class="py-2.5 text-slate-300">Сб</div>
-        <div class="py-2.5 text-slate-300">Вс</div>
+        <div class="py-2.5 text-red-300/90">Сб</div>
+        <div class="py-2.5 text-red-300/90">Вс</div>
       </div>
       <!-- Days Grid -->
-      <div id="calendarGrid" class="calendar-grid bg-slate-800/60 gap-px"></div>
+      <div id="calendarGrid" class="calendar-grid bg-zinc-800/60 gap-px"></div>
     </main>
 
     <!-- List View Section -->
     <section id="listSection" class="hidden space-y-3"></section>
 
-    <!-- Quick Upcoming Panel (Visible under calendar for fast caster actions) -->
-    <section id="quickActionPanel" class="bg-surface-900 border border-slate-800/90 rounded-2xl p-4 sm:p-5">
+    <!-- Quick Upcoming Panel -->
+    <section id="quickActionPanel" class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5">
       <div class="flex items-center justify-between gap-2 mb-3.5 flex-wrap">
         <div>
           <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-            <i data-lucide="zap" class="w-4 h-4 text-cyan-400"></i>
+            <i data-lucide="zap" class="w-4 h-4 text-red-500"></i>
             <span>Быстрая отметка турниров и тарифов в этом месяце</span>
           </h3>
-          <p class="text-xs text-slate-400 mt-0.5">Меняйте статус и тариф в один клик или нажмите на название турнира, чтобы открыть заметки и детали</p>
+          <p class="text-xs text-zinc-400 mt-0.5">Меняйте статус и тариф в один клик или нажмите на название турнира, чтобы открыть заметки и детали</p>
         </div>
       </div>
       <div id="quickListContainer" class="space-y-2"></div>
@@ -358,47 +389,47 @@
   </div>
 
   <!-- Event Detail & Caster Marking Modal -->
-  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-surface-900 border border-slate-700/90 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
-      <div id="detailHeaderAccent" class="h-1.5 w-full bg-cyan-500 shrink-0"></div>
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-surface-900 border border-zinc-700/90 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div id="detailHeaderAccent" class="h-1.5 w-full bg-red-600 shrink-0"></div>
       <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
         <div class="flex items-start justify-between gap-3">
           <div class="space-y-1.5">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span id="detailRosterBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full border"></span>
+              <span id="detailRosterBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full border"></span>
               <span id="detailStatusBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full border"></span>
               <span id="detailTypeBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full border"></span>
             </div>
             <h3 id="detailTitle" class="text-lg sm:text-xl font-bold text-white leading-snug"></h3>
           </div>
-          <button id="closeDetailModalBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+          <button id="closeDetailModalBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm bg-surface-950/80 border border-slate-800 rounded-xl p-3.5">
-          <div class="flex items-center gap-2 text-slate-300">
-            <i data-lucide="calendar" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm bg-surface-950/90 border border-zinc-800 rounded-xl p-3.5">
+          <div class="flex items-center gap-2 text-zinc-300">
+            <i data-lucide="calendar" class="w-4 h-4 text-red-400 shrink-0"></i>
             <span id="detailDates"></span>
           </div>
-          <div class="flex items-center gap-2 text-slate-300">
-            <i data-lucide="clock" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+          <div class="flex items-center gap-2 text-zinc-300">
+            <i data-lucide="clock" class="w-4 h-4 text-red-400 shrink-0"></i>
             <span id="detailTime"></span>
           </div>
-          <div class="sm:col-span-2 flex items-center gap-2 text-slate-300 pt-1 border-t border-slate-800/80">
-            <i data-lucide="external-link" class="w-4 h-4 text-cyan-400 shrink-0"></i>
-            <a id="detailLink" href="#" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:text-cyan-300 underline underline-offset-2 truncate"></a>
-            <span id="detailNoLink" class="text-slate-500 italic hidden">Ссылка не указана</span>
+          <div class="sm:col-span-2 flex items-center gap-2 text-zinc-300 pt-1 border-t border-zinc-800/80">
+            <i data-lucide="external-link" class="w-4 h-4 text-red-400 shrink-0"></i>
+            <a id="detailLink" href="#" target="_blank" rel="noopener noreferrer" class="text-red-400 hover:text-red-300 underline underline-offset-2 truncate"></a>
+            <span id="detailNoLink" class="text-zinc-500 italic hidden">Ссылка не указана</span>
           </div>
-          <div id="detailTypeHintWrap" class="sm:col-span-2 text-xs text-slate-400 pt-1 border-t border-slate-800/80">
-            <span class="font-semibold text-slate-300">Формат расписания:</span>
+          <div id="detailTypeHintWrap" class="sm:col-span-2 text-xs text-zinc-400 pt-1 border-t border-zinc-800/80">
+            <span class="font-semibold text-zinc-300">Формат расписания:</span>
             <span id="detailTypeHint"></span>
           </div>
         </div>
 
         <!-- Caster Availability Controls -->
         <div class="space-y-2.5">
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Статус кастера</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400">Статус кастера</label>
           <div class="grid grid-cols-3 gap-2">
             <button data-set-status="can" type="button" class="detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all">
               <i data-lucide="check" class="w-4 h-4"></i>
@@ -415,10 +446,10 @@
           </div>
         </div>
 
-        <!-- Payout & Tariff Block inside Detail Modal (hidden when finances hidden) -->
-        <div id="detailFinanceBlock" class="bg-surface-950/90 border border-emerald-500/25 rounded-xl p-3.5 space-y-3">
+        <!-- Payout & Tariff Block inside Detail Modal -->
+        <div id="detailFinanceBlock" class="bg-surface-950/90 border border-red-900/45 rounded-xl p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <label class="text-xs font-semibold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+            <label class="text-xs font-semibold uppercase tracking-wider text-red-300 flex items-center gap-1.5">
               <i data-lucide="coins" class="w-3.5 h-3.5"></i>
               <span>Тариф и предварительная выплата</span>
             </label>
@@ -434,8 +465,8 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
             <div>
-              <label for="detailGamesCount" class="block text-[11px] font-medium text-slate-400 mb-1">Кол-во матчей</label>
-              <select id="detailGamesCount" class="w-full bg-surface-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+              <label for="detailGamesCount" class="block text-[11px] font-medium text-zinc-400 mb-1">Кол-во матчей</label>
+              <select id="detailGamesCount" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-red-500">
                 <option value="1">1 матч</option>
                 <option value="2">2 матча</option>
                 <option value="3">3 матча</option>
@@ -444,10 +475,10 @@
               </select>
             </div>
             <div class="sm:col-span-2">
-              <label for="detailTariffReason" class="block text-[11px] font-medium text-slate-400 mb-1">Пометка по тарифу (для Менеджера / CEO)</label>
+              <label for="detailTariffReason" class="block text-[11px] font-medium text-zinc-400 mb-1">Пометка по тарифу (для Менеджера / CEO)</label>
               <div class="flex gap-1.5">
-                <input id="detailTariffReason" type="text" placeholder="Например: Ожидание весь день / близкие 2 карты (16:14)" class="flex-1 bg-surface-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
-                <button id="saveTariffReasonBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-[11px] font-semibold text-emerald-300 shrink-0">
+                <input id="detailTariffReason" type="text" placeholder="Например: Ожидание весь день / близкие 2 карты (16:14)" class="flex-1 bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+                <button id="saveTariffReasonBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-[11px] font-semibold text-red-200 shrink-0">
                   Ок
                 </button>
               </div>
@@ -455,43 +486,43 @@
           </div>
 
           <div id="hardReasonPresets" class="hidden flex-wrap items-center gap-1.5 pt-0.5">
-            <span class="text-[10px] text-amber-300/90 font-medium">Быстрое обоснование тяжёлого BO3:</span>
-            <button type="button" data-reason-preset="Плохое расписание — ожидание растянулось на весь день" class="px-2 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-[10px] text-amber-200 transition-colors">Ожидание весь день</button>
-            <button type="button" data-reason-preset="Близкие напряжённые игры (в т.ч. на 2 картах)" class="px-2 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-[10px] text-amber-200 transition-colors">Близкие игры</button>
+            <span class="text-[10px] text-red-300/90 font-medium">Быстрое обоснование тяжёлого BO3:</span>
+            <button type="button" data-reason-preset="Плохое расписание — ожидание растянулось на весь день" class="px-2 py-0.5 rounded-md bg-red-600/15 hover:bg-red-600/25 border border-red-500/35 text-[10px] text-red-200 transition-colors">Ожидание весь день</button>
+            <button type="button" data-reason-preset="Близкие напряжённые игры (в т.ч. на 2 картах)" class="px-2 py-0.5 rounded-md bg-red-600/15 hover:bg-red-600/25 border border-red-500/35 text-[10px] text-red-200 transition-colors">Близкие игры</button>
           </div>
         </div>
 
         <!-- Separated Notes Section: Manager Note vs Caster Note -->
         <div class="grid grid-cols-1 gap-3 pt-1">
           <!-- Manager Note Field -->
-          <div id="detailManagerNoteWrap" class="bg-indigo-500/5 border border-indigo-500/25 rounded-xl p-3 space-y-1.5">
+          <div id="detailManagerNoteWrap" class="bg-red-950/25 border border-red-800/40 rounded-xl p-3 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <label for="detailManagerNote" class="text-xs font-semibold text-indigo-300 flex items-center gap-1.5">
+              <label for="detailManagerNote" class="text-xs font-semibold text-red-300 flex items-center gap-1.5">
                 <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
                 <span>Заметка менеджера</span>
               </label>
-              <span id="managerNoteModeBadge" class="text-[10px] text-slate-400"></span>
+              <span id="managerNoteModeBadge" class="text-[10px] text-zinc-400"></span>
             </div>
             <div class="flex gap-2">
-              <input id="detailManagerNote" type="text" placeholder="Указания по трансляции, приоритет, задержки GOTV..." class="flex-1 bg-surface-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 disabled:opacity-65 disabled:cursor-not-allowed" />
-              <button id="saveManagerNoteBtn" type="button" class="px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-xs font-semibold text-indigo-200 transition-colors shrink-0">
+              <input id="detailManagerNote" type="text" placeholder="Указания по трансляции, приоритет, задержки GOTV..." class="flex-1 bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 disabled:opacity-65 disabled:cursor-not-allowed" />
+              <button id="saveManagerNoteBtn" type="button" class="px-3 py-2 rounded-xl bg-red-600/25 hover:bg-red-600/35 border border-red-500/45 text-xs font-semibold text-red-200 transition-colors shrink-0">
                 Сохранить
               </button>
             </div>
           </div>
 
           <!-- Caster Note Field -->
-          <div class="bg-cyan-500/5 border border-cyan-500/25 rounded-xl p-3 space-y-1.5">
+          <div class="bg-zinc-900/90 border border-zinc-700/80 rounded-xl p-3 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <label for="detailCasterNote" class="text-xs font-semibold text-cyan-300 flex items-center gap-1.5">
-                <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
+              <label for="detailCasterNote" class="text-xs font-semibold text-zinc-200 flex items-center gap-1.5">
+                <i data-lucide="headphones" class="w-3.5 h-3.5 text-red-400"></i>
                 <span>Заметка кастера</span>
               </label>
-              <span id="casterNoteModeBadge" class="text-[10px] text-slate-400"></span>
+              <span id="casterNoteModeBadge" class="text-[10px] text-zinc-400"></span>
             </div>
             <div class="flex gap-2">
-              <input id="detailCasterNote" type="text" placeholder="Например: Успею ко 2-й карте, или занят до 19:00 МСК" class="flex-1 bg-surface-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 disabled:opacity-65 disabled:cursor-not-allowed" />
-              <button id="saveCasterNoteBtn" type="button" class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-xs font-semibold text-cyan-200 transition-colors shrink-0">
+              <input id="detailCasterNote" type="text" placeholder="Например: Успею ко 2-й карте, или занят до 19:00 МСК" class="flex-1 bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 disabled:opacity-65 disabled:cursor-not-allowed" />
+              <button id="saveCasterNoteBtn" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs font-semibold text-white transition-colors shrink-0">
                 Сохранить
               </button>
             </div>
@@ -499,12 +530,12 @@
         </div>
 
         <!-- Manager Actions Footer -->
-        <div id="detailManagerActions" class="flex items-center justify-between gap-2 pt-3 border-t border-slate-800">
-          <button id="deleteEventBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/15 border border-rose-500/25 transition-colors">
+        <div id="detailManagerActions" class="flex items-center justify-between gap-2 pt-3 border-t border-zinc-800">
+          <button id="deleteEventBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-400 hover:bg-red-500/15 border border-red-500/30 transition-colors">
             <i data-lucide="trash-2" class="w-4 h-4"></i>
             <span>Удалить</span>
           </button>
-          <button id="editEventBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-surface-800 hover:bg-surface-700 text-white border border-slate-700 transition-colors">
+          <button id="editEventBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-surface-800 hover:bg-surface-700 text-white border border-zinc-700 transition-colors">
             <i data-lucide="pencil" class="w-4 h-4"></i>
             <span>Редактировать турнир</span>
           </button>
@@ -514,11 +545,11 @@
   </div>
 
   <!-- Add / Edit Tournament Modal (Manager) -->
-  <div id="formModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-surface-900 border border-slate-700/90 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
-      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+  <div id="formModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-surface-900 border border-zinc-700/90 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between shrink-0">
         <h3 id="formModalTitle" class="text-base sm:text-lg font-bold text-white">Добавить турнир</h3>
-        <button id="closeFormModalBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+        <button id="closeFormModalBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -526,21 +557,21 @@
         <input type="hidden" id="formEventId" />
 
         <div>
-          <label for="formTitle" class="block text-xs font-semibold text-slate-300 mb-1.5">Название турнира / матча *</label>
-          <input id="formTitle" type="text" required placeholder="Например: CCT Season 3 Europe Series #15" class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+          <label for="formTitle" class="block text-xs font-semibold text-zinc-300 mb-1.5">Название турнира / матча *</label>
+          <input id="formTitle" type="text" required placeholder="Например: CCT Season 3 Europe Series #15" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="formRoster" class="block text-xs font-semibold text-slate-300 mb-1.5">Состав *</label>
-            <select id="formRoster" class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
-              <option value="main">Основной состав</option>
-              <option value="academy">Академический состав</option>
+            <label for="formRoster" class="block text-xs font-semibold text-zinc-300 mb-1.5">Состав *</label>
+            <select id="formRoster" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500">
+              <option value="main">Eclipse Enforces (Основной)</option>
+              <option value="academy">Eclipse Academy (Академия)</option>
             </select>
           </div>
           <div>
-            <label for="formGameType" class="block text-xs font-semibold text-slate-300 mb-1.5">Классификация игры *</label>
-            <select id="formGameType" class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+            <label for="formGameType" class="block text-xs font-semibold text-zinc-300 mb-1.5">Классификация игры *</label>
+            <select id="formGameType" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500">
               <option value="confirmed">📌 Точная дата (подтверждено)</option>
               <option value="tentative">~ Примерные даты турнира</option>
               <option value="conditional">🏆 Следующая игра (при победе)</option>
@@ -552,23 +583,23 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="formStartDate" class="block text-xs font-semibold text-slate-300 mb-1.5">Дата начала *</label>
-            <input id="formStartDate" type="date" required class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500" />
+            <label for="formStartDate" class="block text-xs font-semibold text-zinc-300 mb-1.5">Дата начала *</label>
+            <input id="formStartDate" type="date" required class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500" />
           </div>
           <div>
-            <label for="formEndDate" class="block text-xs font-semibold text-slate-300 mb-1.5">Дата окончания *</label>
-            <input id="formEndDate" type="date" required class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500" />
+            <label for="formEndDate" class="block text-xs font-semibold text-zinc-300 mb-1.5">Дата окончания *</label>
+            <input id="formEndDate" type="date" required class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="formTime" class="block text-xs font-semibold text-slate-300 mb-1.5">Время старта (МСК / UTC+3)</label>
-            <input id="formTime" type="text" placeholder="Например: 18:00 МСК · BO3" class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+            <label for="formTime" class="block text-xs font-semibold text-zinc-300 mb-1.5">Время старта (МСК / UTC+3)</label>
+            <input id="formTime" type="text" placeholder="Например: 18:00 МСК · BO3" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
           </div>
           <div>
-            <label for="formTariff" class="block text-xs font-semibold text-slate-300 mb-1.5">Предварительный тариф</label>
-            <select id="formTariff" class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+            <label for="formTariff" class="block text-xs font-semibold text-zinc-300 mb-1.5">Предварительный тариф</label>
+            <select id="formTariff" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500">
               <option value="none">Не задан</option>
               <option value="bo1">BO1 — 300 ₽</option>
               <option value="bo3_easy">BO3 лёгкий — 1 000 ₽</option>
@@ -578,25 +609,25 @@
         </div>
 
         <div>
-          <label for="formLink" class="block text-xs font-semibold text-slate-300 mb-1.5">Ссылка на турнир / Liquipedia / HLTV / лобби</label>
-          <input id="formLink" type="url" placeholder="https://liquipedia.net/..." class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+          <label for="formLink" class="block text-xs font-semibold text-zinc-300 mb-1.5">Ссылка на турнир / Liquipedia / HLTV / лобби</label>
+          <input id="formLink" type="url" placeholder="https://liquipedia.net/..." class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
         </div>
 
         <div>
-          <label for="formManagerNote" class="block text-xs font-semibold text-indigo-300 mb-1.5">Заметка менеджера</label>
-          <input id="formManagerNote" type="text" placeholder="Приоритетный матч, нужен официальный стрим с задержкой 2 мин" class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          <label for="formManagerNote" class="block text-xs font-semibold text-red-300 mb-1.5">Заметка менеджера</label>
+          <input id="formManagerNote" type="text" placeholder="Приоритетный матч, нужен официальный стрим с задержкой 2 мин" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
         </div>
 
         <div>
-          <label for="formCasterNote" class="block text-xs font-semibold text-cyan-300 mb-1.5">Заметка кастера (отдельное поле)</label>
-          <input id="formCasterNote" type="text" placeholder="Оставляется кастером: доступность, уточнения по слоту" class="w-full bg-surface-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+          <label for="formCasterNote" class="block text-xs font-semibold text-zinc-300 mb-1.5">Заметка кастера (отдельное поле)</label>
+          <input id="formCasterNote" type="text" placeholder="Оставляется кастером: доступность, уточнения по слоту" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
         </div>
 
-        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-800">
-          <button id="cancelFormBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition-colors">
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-zinc-800">
+          <button id="cancelFormBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 hover:bg-zinc-800 transition-colors">
             Отмена
           </button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-bold transition-colors">
+          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold transition-colors">
             Сохранить
           </button>
         </div>
@@ -605,60 +636,60 @@
   </div>
 
   <!-- Tariff Policy / Memo Modal for Manager & CEO -->
-  <div id="tariffGuideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
-    <div class="bg-surface-900 border border-indigo-500/40 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-indigo-500/10">
+  <div id="tariffGuideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-surface-900 border border-red-500/40 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between bg-red-600/10">
         <div class="flex items-center gap-2">
-          <i data-lucide="shield-check" class="w-5 h-5 text-indigo-300"></i>
-          <h3 class="text-base sm:text-lg font-bold text-white">Регламент тарификации кастов</h3>
+          <i data-lucide="shield-check" class="w-5 h-5 text-red-400"></i>
+          <h3 class="text-base sm:text-lg font-bold text-white">Регламент тарификации · Eclipse Enforces</h3>
         </div>
-        <button id="closeTariffGuideBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+        <button id="closeTariffGuideBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <div class="p-5 space-y-4 text-sm">
-        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-          Памятка для <strong class="text-white">Менеджера и CEO организации</strong>. Описывает прозрачные правила расчёта оплаты за проведённые трансляции основного и академического составов.
+        <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+          Памятка для <strong class="text-white">Менеджера и CEO Eclipse Enforces</strong>. Описывает прозрачные правила расчёта оплаты за проведённые трансляции основного и академического составов.
         </p>
 
         <div class="space-y-2.5">
-          <div class="bg-surface-950 border border-slate-800 rounded-xl p-3.5 flex items-start justify-between gap-3">
+          <div class="bg-surface-950 border border-zinc-800 rounded-xl p-3.5 flex items-start justify-between gap-3">
             <div>
               <div class="font-bold text-white">BO1 (одна карта)</div>
-              <p class="text-xs text-slate-400 mt-0.5">Стандартная оплата за одиночную карту (квалификации, швейцарская система BO1, шоу-матчи).</p>
+              <p class="text-xs text-zinc-400 mt-0.5">Стандартная оплата за одиночную карту (квалификации, швейцарская система BO1, шоу-матчи).</p>
             </div>
             <span class="shrink-0 font-extrabold text-emerald-400 text-base">300 ₽</span>
           </div>
 
-          <div class="bg-surface-950 border border-cyan-500/25 rounded-xl p-3.5 flex items-start justify-between gap-3">
+          <div class="bg-surface-950 border border-zinc-700 rounded-xl p-3.5 flex items-start justify-between gap-3">
             <div>
-              <div class="font-bold text-cyan-200">BO3 — Лёгкий каст</div>
-              <p class="text-xs text-slate-400 mt-0.5">Стандартная серия до 2 побед без аномальных задержек расписания и без тяжёлых затяжных карт.</p>
+              <div class="font-bold text-zinc-100">BO3 — Лёгкий каст</div>
+              <p class="text-xs text-zinc-400 mt-0.5">Стандартная серия до 2 побед без аномальных задержек расписания и без тяжёлых затяжных карт.</p>
             </div>
-            <span class="shrink-0 font-extrabold text-cyan-300 text-base">1 000 ₽</span>
+            <span class="shrink-0 font-extrabold text-white text-base">1 000 ₽</span>
           </div>
 
-          <div class="bg-surface-950 border border-amber-500/35 rounded-xl p-3.5 flex items-start justify-between gap-3">
+          <div class="bg-surface-950 border border-red-500/40 rounded-xl p-3.5 flex items-start justify-between gap-3">
             <div>
-              <div class="font-bold text-amber-200">BO3 — Тяжёлый каст</div>
-              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              <div class="font-bold text-red-300">BO3 — Тяжёлый каст</div>
+              <p class="text-xs text-zinc-300 mt-1 leading-relaxed">
                 Применяется при выполнении хотя бы одного из двух условий:
               </p>
-              <ul class="text-xs text-slate-400 mt-1 space-y-1 list-disc list-inside">
-                <li><strong class="text-slate-200">Плохое расписание</strong> — задержки/переносы, из-за которых время ожидания растягивается на весь день.</li>
-                <li><strong class="text-slate-200">Близкие напряжённые игры</strong> — овертаймы, плотный счёт и высокая нагрузка на эфир, <strong class="text-slate-200">даже если было сыграно 2 карты</strong>.</li>
+              <ul class="text-xs text-zinc-400 mt-1 space-y-1 list-disc list-inside">
+                <li><strong class="text-zinc-200">Плохое расписание</strong> — задержки/переносы, из-за которых время ожидания растягивается на весь день.</li>
+                <li><strong class="text-zinc-200">Близкие напряжённые игры</strong> — овертаймы, плотный счёт и высокая нагрузка на эфир, <strong class="text-zinc-200">даже если было сыграно 2 карты</strong>.</li>
               </ul>
             </div>
-            <span class="shrink-0 font-extrabold text-amber-300 text-base">1 500 ₽</span>
+            <span class="shrink-0 font-extrabold text-red-400 text-base">1 500 ₽</span>
           </div>
         </div>
 
-        <div class="bg-surface-950/70 border border-slate-800 rounded-xl p-3 text-xs text-slate-400">
-          Для каждой игры с тарифом «BO3 тяжёлый» в карточке матча указывается короткая <strong class="text-slate-200">пометка по тарифу</strong> — она автоматически попадает в ежемесячный отчёт для Менеджера и CEO.
+        <div class="bg-surface-950/70 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-400">
+          Для каждой игры с тарифом «BO3 тяжёлый» в карточке матча указывается короткая <strong class="text-zinc-200">пометка по тарифу</strong> — она автоматически попадает в ежемесячный отчёт для Менеджера и CEO.
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
-          <button id="copyTariffPolicyBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold transition-colors">
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800">
+          <button id="copyTariffPolicyBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-colors">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
             <span>Скопировать памятку для CEO / Менеджера</span>
           </button>
@@ -668,28 +699,28 @@
   </div>
 
   <!-- JSON Import / Export & Reset Modal -->
-  <div id="dataModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
-    <div class="bg-surface-900 border border-slate-700/90 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+  <div id="dataModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-surface-900 border border-zinc-700/90 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
         <h3 class="text-base sm:text-lg font-bold text-white">Данные стенда (JSON)</h3>
-        <button id="closeDataModalBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+        <button id="closeDataModalBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <div class="p-5 space-y-4">
-        <p class="text-xs sm:text-sm text-slate-400">
+        <p class="text-xs sm:text-sm text-zinc-400">
           Все изменения сохраняются локально в браузере. Вы можете выгрузить расписание в JSON, чтобы передать менеджеру, или загрузить обновленный файл.
         </p>
-        <textarea id="jsonTextarea" rows="7" class="w-full bg-surface-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-300 focus:outline-none focus:border-cyan-500 custom-scroll"></textarea>
+        <textarea id="jsonTextarea" rows="7" class="w-full bg-surface-950 border border-zinc-700 rounded-xl p-3 text-xs font-mono text-zinc-300 focus:outline-none focus:border-red-500 custom-scroll"></textarea>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <button id="resetDemoBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-colors">
             Сбросить демо-данные
           </button>
           <div class="flex items-center gap-2">
-            <button id="copyJsonBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface-800 hover:bg-surface-700 text-slate-200 border border-slate-700 transition-colors">
+            <button id="copyJsonBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-zinc-700 transition-colors">
               Копировать JSON
             </button>
-            <button id="importJsonBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-colors">
+            <button id="importJsonBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition-colors">
               Загрузить JSON
             </button>
           </div>
@@ -703,7 +734,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'castsync_esports_calendar_v2';
+      const STORAGE_KEY = 'eclipse_enforces_calendar_v2';
 
       const MONTHS_RU = [
         'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
@@ -715,39 +746,45 @@
         'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
       ];
 
+      // Custom inline SVG team emblems for Main & Academy rosters
+      const TEAM_ICONS = {
+        main: '<svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0 inline-block" fill="none" aria-hidden="true"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>',
+        academy: '<svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0 inline-block" fill="none" aria-hidden="true"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>'
+      };
+
       const TARIFFS = {
-        none: { label: 'Без тарифа', shortLabel: '—', price: 0, badgeCls: 'bg-slate-800 text-slate-400 border-slate-700' },
-        bo1: { label: 'BO1 (300 ₽)', shortLabel: 'BO1 · 300₽', price: 300, badgeCls: 'bg-slate-700/80 text-slate-100 border-slate-600' },
-        bo3_easy: { label: 'BO3 лёгкий (1 000 ₽)', shortLabel: 'BO3 · 1000₽', price: 1000, badgeCls: 'bg-cyan-500/15 text-cyan-200 border-cyan-500/35' },
-        bo3_hard: { label: 'BO3 тяжёлый (1 500 ₽)', shortLabel: 'BO3+ · 1500₽', price: 1500, badgeCls: 'bg-amber-500/15 text-amber-200 border-amber-500/40' }
+        none: { label: 'Без тарифа', shortLabel: '—', price: 0, badgeCls: 'bg-zinc-800 text-zinc-400 border-zinc-700' },
+        bo1: { label: 'BO1 (300 ₽)', shortLabel: 'BO1 · 300₽', price: 300, badgeCls: 'bg-zinc-800 text-zinc-100 border-zinc-600' },
+        bo3_easy: { label: 'BO3 лёгкий (1 000 ₽)', shortLabel: 'BO3 · 1000₽', price: 1000, badgeCls: 'bg-zinc-800/95 text-white border-zinc-500/70' },
+        bo3_hard: { label: 'BO3 тяжёлый (1 500 ₽)', shortLabel: 'BO3+ · 1500₽', price: 1500, badgeCls: 'bg-red-600/20 text-red-200 border-red-500/45' }
       };
 
       const GAME_TYPES = {
         confirmed: {
           label: 'Точная дата',
           shortTag: '📌',
-          badgeCls: 'bg-slate-800/90 text-slate-200 border-slate-700',
+          badgeCls: 'bg-zinc-800/90 text-zinc-200 border-zinc-700',
           dashed: false,
           hint: 'Дата и время матча подтверждены организаторами.'
         },
         tentative: {
           label: 'Примерные даты',
           shortTag: '~',
-          badgeCls: 'bg-sky-500/15 text-sky-300 border-sky-500/35',
+          badgeCls: 'bg-zinc-800/80 text-zinc-300 border-zinc-600',
           dashed: true,
           hint: 'Ориентировочное окно турнира — точные слоты уточняются.'
         },
         conditional: {
           label: 'При победе',
           shortTag: '🏆',
-          badgeCls: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/35',
+          badgeCls: 'bg-red-600/15 text-red-300 border-red-500/35',
           dashed: true,
           hint: 'Следующая игра по сетке состоится только в случае победы состава.'
         },
         swiss: {
           label: 'Швейцарка',
           shortTag: '🔀',
-          badgeCls: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35',
+          badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
           dashed: true,
           hint: 'Швейцарская система: соперник и время могут назначаться день в день.'
         },
@@ -794,22 +831,6 @@
           tariffReason: ''
         },
         {
-          id: 'ev-1',
-          title: 'CCT Season 3 Europe Series #14',
-          roster: 'main',
-          gameType: 'swiss',
-          startDate: '2026-11-24',
-          endDate: '2026-11-26',
-          time: '17:00 МСК · BO3',
-          link: 'https://www.hltv.org/events',
-          managerNote: 'Швейцарка, слоты выдают вечером накануне',
-          status: 'can',
-          casterNote: 'Откастил все матчи группы',
-          tariff: 'bo3_hard',
-          gamesCount: 1,
-          tariffReason: 'Плохое расписание — ожидание растянулось на весь день'
-        },
-        {
           id: 'ev-0c',
           title: 'PGL Regional Closed Qual',
           roster: 'main',
@@ -824,6 +845,22 @@
           tariff: 'none',
           gamesCount: 1,
           tariffReason: ''
+        },
+        {
+          id: 'ev-1',
+          title: 'CCT Season 3 Europe Series #14',
+          roster: 'main',
+          gameType: 'swiss',
+          startDate: '2026-11-24',
+          endDate: '2026-11-26',
+          time: '17:00 МСК · BO3',
+          link: 'https://www.hltv.org/events',
+          managerNote: 'Швейцарка, слоты выдают вечером накануне',
+          status: 'can',
+          casterNote: 'Откастил все матчи группы',
+          tariff: 'bo3_hard',
+          gamesCount: 1,
+          tariffReason: 'Плохое расписание — ожидание растянулось на весь день'
         },
         {
           id: 'ev-2',
@@ -1010,9 +1047,9 @@
         view: 'calendar', // 'calendar' | 'list'
         year: 2026,
         month: 11, // 0-indexed -> 11 = December 2026
-        rosterFilter: 'all', // 'all' | 'main' | 'academy'
-        statusFilter: 'all', // 'all' | 'can' | 'cannot' | 'pending'
-        typeFilter: 'all', // 'all' | 'confirmed' | 'tentative' | 'conditional' | 'swiss' | 'day_of'
+        rosterFilter: 'all',
+        statusFilter: 'all',
+        typeFilter: 'all',
         showFinance: true,
         events: [],
         selectedEventId: null
@@ -1135,7 +1172,7 @@
             label: 'Откащу',
             fullLabel: 'Могу откастить',
             badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
-            chipBg: 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/35 text-emerald-100',
+            chipBg: 'bg-emerald-500/12 hover:bg-emerald-500/20 border-emerald-500/35 text-emerald-100',
             dotCls: 'bg-emerald-400',
             icon: '✓'
           };
@@ -1144,9 +1181,9 @@
           return {
             label: 'Не смогу',
             fullLabel: 'Не смогу откастить',
-            badgeCls: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
-            chipBg: 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/35 text-rose-200/90',
-            dotCls: 'bg-rose-400',
+            badgeCls: 'bg-red-600/20 text-red-300 border-red-500/45',
+            chipBg: 'bg-red-600/15 hover:bg-red-600/25 border-red-500/40 text-red-200/90',
+            dotCls: 'bg-red-500',
             icon: '✕'
           };
         }
@@ -1154,7 +1191,7 @@
           label: 'Ждет ответа',
           fullLabel: 'Ожидает ответа',
           badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
-          chipBg: 'bg-amber-500/12 hover:bg-amber-500/20 border-amber-500/35 text-amber-100',
+          chipBg: 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/35 text-amber-100',
           dotCls: 'bg-amber-400 pulse-soft',
           icon: '?'
         };
@@ -1164,20 +1201,20 @@
         if (roster === 'academy') {
           return {
             label: 'Академия',
-            fullLabel: 'Академический состав',
-            badgeCls: 'bg-violet-500/15 text-violet-300 border-violet-500/40',
-            barCls: 'border-l-violet-400',
-            accentBg: 'bg-violet-500',
-            dotCls: 'bg-violet-400'
+            fullLabel: 'Eclipse Academy',
+            badgeCls: 'bg-zinc-800 text-zinc-100 border-zinc-500/60',
+            barCls: 'border-l-zinc-200',
+            accentBg: 'bg-zinc-200',
+            iconSvg: TEAM_ICONS.academy
           };
         }
         return {
           label: 'Основной',
-          fullLabel: 'Основной состав',
-          badgeCls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40',
-          barCls: 'border-l-cyan-400',
-          accentBg: 'bg-cyan-500',
-          dotCls: 'bg-cyan-400'
+          fullLabel: 'Eclipse Enforces',
+          badgeCls: 'bg-red-600/20 text-red-200 border-red-500/50',
+          barCls: 'border-l-red-500',
+          accentBg: 'bg-red-600',
+          iconSvg: TEAM_ICONS.main
         };
       }
 
@@ -1189,8 +1226,8 @@
         const container = document.getElementById('toastContainer');
         const toast = document.createElement('div');
         const colorCls = type === 'error'
-          ? 'bg-rose-950/95 border-rose-500/50 text-rose-100'
-          : 'bg-surface-800/95 border-cyan-500/40 text-slate-100';
+          ? 'bg-red-950/95 border-red-500/60 text-red-100'
+          : 'bg-surface-800/95 border-red-500/45 text-zinc-100';
         toast.className = 'pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ' + colorCls;
         toast.textContent = message;
         container.appendChild(toast);
@@ -1247,21 +1284,21 @@
         } else {
           finSec.classList.add('hidden');
           finLabel.textContent = 'Финансы: скрыты';
-          finBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-slate-400 border border-slate-700/80 text-xs sm:text-sm font-medium transition-colors';
+          finBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-zinc-400 border border-zinc-700/80 text-xs sm:text-sm font-medium transition-colors';
         }
 
         if (state.role === 'manager') {
-          mgrBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-500 text-white shadow-sm';
-          cstBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white';
+          mgrBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-red-600 text-white shadow-sm shadow-red-600/30';
+          cstBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-white';
           addBtn.classList.remove('hidden');
-          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-indigo-500/10 border-indigo-500/30 text-indigo-200';
+          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-red-600/10 border-red-500/30 text-red-100';
           banner.innerHTML = '<span><strong class="text-white">Режим Менеджера:</strong> кликните на день календаря, чтобы внести турнир, классификацию дат (швейцарка, при победе, примерные) и свою заметку. Финансы и памятка по тарифам доступны для сверки с CEO.</span>';
         } else {
-          cstBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-cyan-500 text-slate-950 shadow-sm';
-          mgrBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white';
+          cstBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-red-600 text-white shadow-sm shadow-red-600/30';
+          mgrBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-white';
           addBtn.classList.add('hidden');
-          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-cyan-500/10 border-cyan-500/30 text-cyan-100';
-          banner.innerHTML = '<span><strong class="text-white">Режим Кастера:</strong> отмечайте доступность, выбирайте тариф после каста (BO1 / BO3 лёгкий / BO3 тяжёлый) и ведите отдельную заметку кастера. Суммы можно скрыть кнопкой «Финансы» перед стримом.</span>';
+          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-zinc-900/90 border-zinc-700/80 text-zinc-200';
+          banner.innerHTML = '<span><strong class="text-red-400">Режим Кастера:</strong> отмечайте доступность, выбирайте тариф после каста (BO1 / BO3 лёгкий / BO3 тяжёлый) и ведите отдельную заметку кастера. Суммы можно скрыть кнопкой «Финансы» перед стримом.</span>';
         }
       }
 
@@ -1281,7 +1318,6 @@
         document.getElementById('statNo').textContent = noCount;
         document.getElementById('statPending').textContent = pendingCount;
 
-        // Payout calculations for the month
         let totalSum = 0;
         let totalMatches = 0;
         let mainSum = 0;
@@ -1329,13 +1365,13 @@
         const listSec = document.getElementById('listSection');
 
         if (state.view === 'calendar') {
-          calBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-white';
-          listBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+          calBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-red-600 text-white';
+          listBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white';
           calSec.classList.remove('hidden');
           listSec.classList.add('hidden');
         } else {
-          listBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-white';
-          calBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+          listBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-red-600 text-white';
+          calBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white';
           calSec.classList.add('hidden');
           listSec.classList.remove('hidden');
         }
@@ -1344,8 +1380,8 @@
           const active = btn.getAttribute('data-roster-filter') === state.rosterFilter;
           btn.className = 'roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1.5 ' + (
             active
-              ? 'bg-slate-700/90 border-slate-500 text-white'
-              : 'bg-surface-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+              ? 'bg-red-600/25 border-red-500/70 text-white'
+              : 'bg-surface-950 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
           );
         });
 
@@ -1353,8 +1389,8 @@
           const active = btn.getAttribute('data-status-filter') === state.statusFilter;
           btn.className = 'status-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ' + (
             active
-              ? 'bg-slate-700/90 border-slate-500 text-white'
-              : 'bg-surface-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+              ? 'bg-red-600/25 border-red-500/70 text-white'
+              : 'bg-surface-950 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
           );
         });
 
@@ -1362,8 +1398,8 @@
           const active = btn.getAttribute('data-type-filter') === state.typeFilter;
           btn.className = 'type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ' + (
             active
-              ? 'bg-slate-700/90 border-slate-500 text-white'
-              : 'bg-surface-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+              ? 'bg-red-600/25 border-red-500/70 text-white'
+              : 'bg-surface-950 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
           );
         });
       }
@@ -1398,34 +1434,34 @@
           const hasAcad = allDayEvents.some(function (e) { return e.roster === 'academy'; });
           const hasOverlap = hasMain && hasAcad;
 
-          const cellBg = isCurrentMonth ? 'bg-surface-900' : 'bg-surface-950/85 opacity-55';
+          const cellBg = isCurrentMonth ? 'bg-surface-900' : 'bg-surface-950/90 opacity-50';
           const managerHover = state.role === 'manager' ? 'hover:bg-surface-850/90 cursor-pointer group' : '';
 
-          html += '<div class="min-h-[108px] sm:min-h-[132px] p-1.5 sm:p-2 flex flex-col gap-1.5 transition-colors ' + cellBg + ' ' + managerHover + '" data-day-cell="' + dateStr + '">';
+          html += '<div class="min-h-[110px] sm:min-h-[134px] p-1.5 sm:p-2 flex flex-col gap-1.5 transition-colors ' + cellBg + ' ' + managerHover + '" data-day-cell="' + dateStr + '">';
           html += '<div class="flex items-center justify-between gap-1">';
-          html += '<span class="text-xs font-semibold w-6 h-6 rounded-full flex items-center justify-center ' + (isToday ? 'bg-cyan-500 text-slate-950 font-bold' : (isCurrentMonth ? 'text-slate-300' : 'text-slate-500')) + '">' + cd + '</span>';
+          html += '<span class="text-xs font-semibold w-6 h-6 rounded-full flex items-center justify-center ' + (isToday ? 'bg-red-600 text-white font-bold shadow-sm shadow-red-600/40' : (isCurrentMonth ? 'text-zinc-300' : 'text-zinc-500')) + '">' + cd + '</span>';
 
           html += '<div class="flex items-center gap-1">';
           if (hasOverlap) {
             html += '<span title="В этот день играют оба состава" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">⚡2</span>';
           }
           if (state.role === 'manager') {
-            html += '<button type="button" data-quick-add="' + dateStr + '" title="Добавить турнир на ' + dateStr + '" class="opacity-0 group-hover:opacity-100 focus:opacity-100 w-5 h-5 rounded bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-slate-300 flex items-center justify-center text-xs font-bold transition-all">+</button>';
+            html += '<button type="button" data-quick-add="' + dateStr + '" title="Добавить турнир на ' + dateStr + '" class="opacity-0 group-hover:opacity-100 focus:opacity-100 w-5 h-5 rounded bg-zinc-800 hover:bg-red-600 hover:text-white text-zinc-300 flex items-center justify-center text-xs font-bold transition-all">+</button>';
           }
           html += '</div></div>';
 
-          html += '<div class="flex flex-col gap-1 overflow-y-auto custom-scroll max-h-[92px]">';
+          html += '<div class="flex flex-col gap-1 overflow-y-auto custom-scroll max-h-[94px]">';
           dayEvents.forEach(function (ev) {
             const st = getStatusMeta(ev.status);
             const ro = getRosterMeta(ev.roster);
             const gt = getGameTypeMeta(ev.gameType);
-            const strike = ev.status === 'cannot' ? 'line-through decoration-rose-400/70' : '';
+            const strike = ev.status === 'cannot' ? 'line-through decoration-red-400/70' : '';
             const borderStyle = gt.dashed ? 'border-dashed' : 'border-solid';
             const payout = getEventPayout(ev);
 
             html += '<button type="button" data-open-event="' + escapeHtml(ev.id) + '" class="w-full text-left px-1.5 py-1 rounded-md border ' + borderStyle + ' border-l-[3px] ' + ro.barCls + ' ' + st.chipBg + ' transition-all text-[11px] leading-tight">';
             html += '<div class="flex items-center justify-between gap-1">';
-            html += '<span class="font-semibold truncate ' + strike + '">' + (gt.dashed ? gt.shortTag + ' ' : '') + escapeHtml(ev.title) + '</span>';
+            html += '<span class="inline-flex items-center gap-1 min-w-0">' + ro.iconSvg + '<span class="font-semibold truncate ' + strike + '">' + (gt.dashed ? gt.shortTag + ' ' : '') + escapeHtml(ev.title) + '</span></span>';
             html += '<span class="shrink-0 font-bold text-[10px]">' + st.icon + '</span>';
             html += '</div>';
             html += '<div class="flex items-center justify-between gap-1 mt-0.5 text-[10px] opacity-85">';
@@ -1452,7 +1488,7 @@
         const events = getFilteredEventsForMonth();
 
         if (!events.length) {
-          container.innerHTML = '<div class="bg-surface-900 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">В этом месяце нет турниров по выбранным фильтрам.</div>';
+          container.innerHTML = '<div class="bg-surface-900 border border-zinc-800 rounded-2xl p-8 text-center text-sm text-zinc-400">В этом месяце нет турниров по выбранным фильтрам.</div>';
           return;
         }
 
@@ -1464,32 +1500,32 @@
           const tf = TARIFFS[ev.tariff] || TARIFFS.none;
           const payout = getEventPayout(ev);
 
-          html += '<div class="bg-surface-900 border ' + (gt.dashed ? 'border-dashed border-slate-700' : 'border-slate-800/90') + ' hover:border-slate-600 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 transition-colors">';
+          html += '<div class="bg-surface-900 border ' + (gt.dashed ? 'border-dashed border-zinc-700' : 'border-zinc-800/90') + ' hover:border-red-500/40 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 transition-colors">';
           html += '<div class="space-y-1.5 min-w-0 flex-1">';
           html += '<div class="flex items-center gap-1.5 flex-wrap">';
-          html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + ro.badgeCls + '">' + ro.fullLabel + '</span>';
+          html += '<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + ro.badgeCls + '">' + ro.iconSvg + ro.fullLabel + '</span>';
           html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + st.badgeCls + '">' + st.icon + ' ' + st.fullLabel + '</span>';
           html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + gt.badgeCls + '">' + gt.shortTag + ' ' + gt.label + '</span>';
           if (state.showFinance && ev.tariff !== 'none') {
             html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + tf.badgeCls + '">' + tf.shortLabel + (ev.gamesCount > 1 ? ' ×' + ev.gamesCount : '') + (payout > 0 ? ' = ' + formatRub(payout) : '') + '</span>';
           }
-          html += '<span class="text-xs text-slate-400 font-medium">' + formatDateRange(ev.startDate, ev.endDate) + (ev.time ? ' · ' + escapeHtml(ev.time) : '') + '</span>';
+          html += '<span class="text-xs text-zinc-400 font-medium">' + formatDateRange(ev.startDate, ev.endDate) + (ev.time ? ' · ' + escapeHtml(ev.time) : '') + '</span>';
           html += '</div>';
 
           html += '<div class="flex items-center gap-2.5 flex-wrap">';
-          html += '<button type="button" data-open-event="' + escapeHtml(ev.id) + '" class="text-left text-base font-bold text-white hover:text-cyan-300 transition-colors">' + escapeHtml(ev.title) + '</button>';
+          html += '<button type="button" data-open-event="' + escapeHtml(ev.id) + '" class="text-left text-base font-bold text-white hover:text-red-400 transition-colors">' + escapeHtml(ev.title) + '</button>';
           if (ev.link) {
-            html += '<a href="' + escapeHtml(ev.link) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-cyan-400 hover:text-cyan-300 underline underline-offset-2">Ссылка ↗</a>';
+            html += '<a href="' + escapeHtml(ev.link) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-red-400 hover:text-red-300 underline underline-offset-2">Ссылка ↗</a>';
           }
           html += '</div>';
 
           if (ev.managerNote || ev.casterNote || (state.showFinance && ev.tariffReason)) {
             html += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">';
             if (ev.managerNote) {
-              html += '<p class="text-xs text-indigo-200/90 bg-indigo-500/10 border border-indigo-500/20 rounded-lg px-2.5 py-1.5"><span class="text-indigo-300 font-semibold">Менеджер:</span> ' + escapeHtml(ev.managerNote) + '</p>';
+              html += '<p class="text-xs text-red-200/90 bg-red-950/35 border border-red-800/35 rounded-lg px-2.5 py-1.5"><span class="text-red-400 font-semibold">Менеджер:</span> ' + escapeHtml(ev.managerNote) + '</p>';
             }
             if (ev.casterNote) {
-              html += '<p class="text-xs text-cyan-200/90 bg-cyan-500/10 border border-cyan-500/20 rounded-lg px-2.5 py-1.5"><span class="text-cyan-300 font-semibold">Кастер:</span> ' + escapeHtml(ev.casterNote) + '</p>';
+              html += '<p class="text-xs text-zinc-200 bg-zinc-800/70 border border-zinc-700/70 rounded-lg px-2.5 py-1.5"><span class="text-white font-semibold">Кастер:</span> ' + escapeHtml(ev.casterNote) + '</p>';
             }
             if (state.showFinance && ev.tariffReason) {
               html += '<p class="sm:col-span-2 text-xs text-amber-200/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5"><span class="text-amber-300 font-semibold">Пометка по тарифу (CEO):</span> ' + escapeHtml(ev.tariffReason) + '</p>';
@@ -1498,15 +1534,14 @@
           }
           html += '</div>';
 
-          // Quick status + tariff controls
           html += '<div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2 shrink-0">';
           html += '<div class="flex items-center gap-1.5">';
-          html += '<button type="button" data-quick-status="can" data-event-id="' + escapeHtml(ev.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'can' ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-surface-950 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15') + '">✓ Откащу</button>';
-          html += '<button type="button" data-quick-status="cannot" data-event-id="' + escapeHtml(ev.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'cannot' ? 'bg-rose-500 text-white border-rose-400' : 'bg-surface-950 text-rose-300 border-rose-500/30 hover:bg-rose-500/15') + '">✕ Не смогу</button>';
-          html += '<button type="button" data-quick-status="pending" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'pending' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-surface-950 text-amber-300 border-amber-500/30 hover:bg-amber-500/15') + '">?</button>';
+          html += '<button type="button" data-quick-status="can" data-event-id="' + escapeHtml(ev.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'can' ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-surface-950 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15') + '">✓ Откащу</button>';
+          html += '<button type="button" data-quick-status="cannot" data-event-id="' + escapeHtml(ev.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'cannot' ? 'bg-red-600 text-white border-red-500' : 'bg-surface-950 text-red-300 border-red-500/35 hover:bg-red-600/15') + '">✕ Не смогу</button>';
+          html += '<button type="button" data-quick-status="pending" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'pending' ? 'bg-amber-500 text-zinc-950 border-amber-400' : 'bg-surface-950 text-amber-300 border-amber-500/30 hover:bg-amber-500/15') + '">?</button>';
           html += '</div>';
           if (state.showFinance) {
-            html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф матча" class="bg-surface-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">';
+            html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф матча" class="bg-surface-950 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-red-500">';
             html += '<option value="none"' + (ev.tariff === 'none' ? ' selected' : '') + '>Тариф: не задан</option>';
             html += '<option value="bo1"' + (ev.tariff === 'bo1' ? ' selected' : '') + '>BO1 · 300 ₽</option>';
             html += '<option value="bo3_easy"' + (ev.tariff === 'bo3_easy' ? ' selected' : '') + '>BO3 лёгкий · 1 000 ₽</option>';
@@ -1525,7 +1560,7 @@
         const events = getFilteredEventsForMonth();
 
         if (!events.length) {
-          container.innerHTML = '<p class="text-xs text-slate-500 py-2">Нет турниров в текущем месяце по выбранным фильтрам.</p>';
+          container.innerHTML = '<p class="text-xs text-zinc-500 py-2">Нет турниров в текущем месяце по выбранным фильтрам.</p>';
           return;
         }
 
@@ -1535,14 +1570,14 @@
           const gt = getGameTypeMeta(ev.gameType);
           const payout = getEventPayout(ev);
 
-          html += '<div class="bg-surface-950/75 border border-slate-800/80 rounded-xl px-3.5 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">';
+          html += '<div class="bg-surface-950/80 border border-zinc-800/80 rounded-xl px-3.5 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">';
           html += '<div class="flex items-start gap-2.5 min-w-0">';
-          html += '<span class="w-2.5 h-2.5 rounded-full shrink-0 mt-1.5 ' + ro.dotCls + '" title="' + ro.fullLabel + '"></span>';
+          html += '<span class="mt-0.5 shrink-0" title="' + ro.fullLabel + '">' + ro.iconSvg + '</span>';
           html += '<div class="min-w-0">';
           html += '<div class="flex items-center gap-1.5 flex-wrap">';
-          html += '<button type="button" data-open-event="' + escapeHtml(ev.id) + '" class="text-xs sm:text-sm font-semibold text-white hover:text-cyan-300 truncate text-left">' + escapeHtml(ev.title) + '</button>';
+          html += '<button type="button" data-open-event="' + escapeHtml(ev.id) + '" class="text-xs sm:text-sm font-semibold text-white hover:text-red-400 truncate text-left">' + escapeHtml(ev.title) + '</button>';
           html += '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ' + gt.badgeCls + '">' + gt.shortTag + ' ' + gt.label + '</span>';
-          html += '<span class="text-[11px] text-slate-400 shrink-0">' + formatDateRange(ev.startDate, ev.endDate) + '</span>';
+          html += '<span class="text-[11px] text-zinc-400 shrink-0">' + formatDateRange(ev.startDate, ev.endDate) + '</span>';
           if (state.showFinance && payout > 0) {
             html += '<span class="text-[11px] font-bold text-emerald-400 shrink-0">· ' + formatRub(payout) + '</span>';
           }
@@ -1550,10 +1585,10 @@
           if (ev.managerNote || ev.casterNote) {
             html += '<div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5 text-[11px]">';
             if (ev.managerNote) {
-              html += '<span class="text-indigo-300/90 truncate max-w-md">📋 Менеджер: ' + escapeHtml(ev.managerNote) + '</span>';
+              html += '<span class="text-red-300/90 truncate max-w-md">📋 Менеджер: ' + escapeHtml(ev.managerNote) + '</span>';
             }
             if (ev.casterNote) {
-              html += '<span class="text-cyan-300/90 truncate max-w-md">🎙 Кастер: ' + escapeHtml(ev.casterNote) + '</span>';
+              html += '<span class="text-zinc-300 truncate max-w-md">🎙 Кастер: ' + escapeHtml(ev.casterNote) + '</span>';
             }
             html += '</div>';
           }
@@ -1561,16 +1596,16 @@
 
           html += '<div class="flex items-center gap-1.5 shrink-0 flex-wrap">';
           if (state.showFinance) {
-            html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф" class="bg-surface-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-emerald-500">';
+            html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф" class="bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-red-500">';
             html += '<option value="none"' + (ev.tariff === 'none' ? ' selected' : '') + '>Тариф —</option>';
             html += '<option value="bo1"' + (ev.tariff === 'bo1' ? ' selected' : '') + '>BO1 (300₽)</option>';
             html += '<option value="bo3_easy"' + (ev.tariff === 'bo3_easy' ? ' selected' : '') + '>BO3 (1000₽)</option>';
             html += '<option value="bo3_hard"' + (ev.tariff === 'bo3_hard' ? ' selected' : '') + '>BO3+ (1500₽)</option>';
             html += '</select>';
           }
-          html += '<button type="button" data-quick-status="can" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'can' ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-surface-900 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15') + '">✓ Откащу</button>';
-          html += '<button type="button" data-quick-status="cannot" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'cannot' ? 'bg-rose-500 text-white border-rose-400' : 'bg-surface-900 text-rose-300 border-rose-500/30 hover:bg-rose-500/15') + '">✕ Не смогу</button>';
-          html += '<button type="button" data-quick-status="pending" data-event-id="' + escapeHtml(ev.id) + '" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'pending' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-surface-900 text-amber-300 border-amber-500/30 hover:bg-amber-500/15') + '">?</button>';
+          html += '<button type="button" data-quick-status="can" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'can' ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-surface-900 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15') + '">✓ Откащу</button>';
+          html += '<button type="button" data-quick-status="cannot" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'cannot' ? 'bg-red-600 text-white border-red-500' : 'bg-surface-900 text-red-300 border-red-500/35 hover:bg-red-600/15') + '">✕ Не смогу</button>';
+          html += '<button type="button" data-quick-status="pending" data-event-id="' + escapeHtml(ev.id) + '" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'pending' ? 'bg-amber-500 text-zinc-950 border-amber-400' : 'bg-surface-900 text-amber-300 border-amber-500/30 hover:bg-amber-500/15') + '">?</button>';
           html += '</div>';
           html += '</div>';
         });
@@ -1602,8 +1637,8 @@
         document.getElementById('detailHeaderAccent').className = 'h-1.5 w-full ' + ro.accentBg;
 
         const roBadge = document.getElementById('detailRosterBadge');
-        roBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full border ' + ro.badgeCls;
-        roBadge.textContent = ro.fullLabel;
+        roBadge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full border ' + ro.badgeCls;
+        roBadge.innerHTML = ro.iconSvg + '<span>' + escapeHtml(ro.fullLabel) + '</span>';
 
         const stBadge = document.getElementById('detailStatusBadge');
         stBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full border ' + st.badgeCls;
@@ -1630,20 +1665,18 @@
           noLinkEl.classList.remove('hidden');
         }
 
-        // Status buttons
         document.querySelectorAll('.detail-status-btn').forEach(function (btn) {
           const val = btn.getAttribute('data-set-status');
           const active = val === ev.status;
           if (val === 'can') {
-            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ' + (active ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md shadow-emerald-500/20' : 'bg-surface-950 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15');
+            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ' + (active ? 'bg-emerald-500 text-zinc-950 border-emerald-400 shadow-md shadow-emerald-500/20' : 'bg-surface-950 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15');
           } else if (val === 'cannot') {
-            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ' + (active ? 'bg-rose-500 text-white border-rose-400 shadow-md shadow-rose-500/20' : 'bg-surface-950 text-rose-300 border-rose-500/30 hover:bg-rose-500/15');
+            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ' + (active ? 'bg-red-600 text-white border-red-500 shadow-md shadow-red-600/25' : 'bg-surface-950 text-red-300 border-red-500/35 hover:bg-red-600/15');
           } else {
-            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ' + (active ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md shadow-amber-500/20' : 'bg-surface-950 text-amber-300 border-amber-500/30 hover:bg-amber-500/15');
+            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ' + (active ? 'bg-amber-500 text-zinc-950 border-amber-400 shadow-md shadow-amber-500/20' : 'bg-surface-950 text-amber-300 border-amber-500/30 hover:bg-amber-500/15');
           }
         });
 
-        // Finance & Tariff block
         const detailFinBlock = document.getElementById('detailFinanceBlock');
         if (state.showFinance) {
           detailFinBlock.classList.remove('hidden');
@@ -1659,23 +1692,23 @@
           previewEl.className = 'text-xs font-bold text-emerald-400';
         } else if (rawPotential > 0) {
           previewEl.textContent = formatRub(rawPotential) + ' (потенциально)';
-          previewEl.className = 'text-xs font-semibold text-slate-400';
+          previewEl.className = 'text-xs font-semibold text-zinc-400';
         } else {
           previewEl.textContent = '0 ₽';
-          previewEl.className = 'text-xs font-semibold text-slate-500';
+          previewEl.className = 'text-xs font-semibold text-zinc-500';
         }
 
         document.querySelectorAll('.detail-tariff-btn').forEach(function (btn) {
           const val = btn.getAttribute('data-set-tariff');
           const active = val === ev.tariff;
           if (val === 'bo3_hard') {
-            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-surface-900 text-amber-300 border-amber-500/30 hover:bg-amber-500/15');
+            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-red-600 text-white border-red-500' : 'bg-surface-900 text-red-300 border-red-500/35 hover:bg-red-600/15');
           } else if (val === 'bo3_easy') {
-            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-cyan-500 text-slate-950 border-cyan-400' : 'bg-surface-900 text-cyan-300 border-cyan-500/30 hover:bg-cyan-500/15');
+            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-zinc-200 text-zinc-950 border-white' : 'bg-surface-900 text-zinc-200 border-zinc-700 hover:bg-zinc-800');
           } else if (val === 'bo1') {
-            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-surface-900 text-slate-200 border-slate-700 hover:bg-slate-800');
+            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-surface-900 text-zinc-200 border-zinc-700 hover:bg-zinc-800');
           } else {
-            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-slate-700 text-white border-slate-500' : 'bg-surface-900 text-slate-400 border-slate-800 hover:bg-slate-800');
+            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-zinc-700 text-white border-zinc-500' : 'bg-surface-900 text-zinc-400 border-zinc-800 hover:bg-zinc-800');
           }
         });
 
@@ -1691,7 +1724,6 @@
           hardPresets.classList.remove('flex');
         }
 
-        // Separated notes with role-aware edit state
         const mgrInput = document.getElementById('detailManagerNote');
         const mgrSaveBtn = document.getElementById('saveManagerNoteBtn');
         const mgrModeBadge = document.getElementById('managerNoteModeBadge');
@@ -1912,7 +1944,6 @@
           });
         });
 
-        // Delegated clicks & quick selects
         document.addEventListener('click', function (e) {
           const quickStatusBtn = e.target.closest('[data-quick-status]');
           if (quickStatusBtn) {
@@ -1969,7 +2000,6 @@
           }
         });
 
-        // Detail modal listeners
         document.getElementById('closeDetailModalBtn').addEventListener('click', closeDetailModal);
         document.getElementById('detailModal').addEventListener('click', function (e) {
           if (e.target === this) closeDetailModal();
@@ -2045,7 +2075,6 @@
           showToast('Турнир удален из календаря');
         });
 
-        // Tariff Guide modal listeners
         document.getElementById('tariffGuideBtn').addEventListener('click', openTariffGuideModal);
         document.getElementById('closeTariffGuideBtn').addEventListener('click', closeTariffGuideModal);
         document.getElementById('tariffGuideModal').addEventListener('click', function (e) {
@@ -2054,7 +2083,7 @@
 
         document.getElementById('copyTariffPolicyBtn').addEventListener('click', function () {
           const policyText = [
-            '📋 Регламент тарификации кастов (для Менеджера и CEO):',
+            '📋 Регламент тарификации кастов — Eclipse Enforces (для Менеджера и CEO):',
             '• 300 ₽ — BO1 (одна карта)',
             '• 1 000 ₽ — BO3 лёгкий (стандартная серия без затяжных пауз и тяжёлых допов)',
             '• 1 500 ₽ — BO3 тяжёлый: плохое расписание (ожидание растягивается на весь день) ИЛИ близкие напряжённые игры, даже если было сыграно 2 карты.',
@@ -2063,7 +2092,6 @@
           copyTextToClipboard(policyText, 'Памятка по тарифам скопирована');
         });
 
-        // Copy Payout Report for Manager & CEO
         document.getElementById('copyPayoutReportBtn').addEventListener('click', function () {
           const monthEvents = state.events
             .filter(function (ev) {
@@ -2081,14 +2109,14 @@
           let total = 0;
           let mainSum = 0;
           let acadSum = 0;
-          const lines = ['💰 Предварительный отчёт по выплатам кастера — ' + MONTHS_RU[state.month] + ' ' + state.year + ':'];
+          const lines = ['💰 Eclipse Enforces · Отчёт по выплатам кастера — ' + MONTHS_RU[state.month] + ' ' + state.year + ':'];
 
           monthEvents.forEach(function (ev) {
             const sum = getEventPayout(ev);
             total += sum;
             if (ev.roster === 'main') mainSum += sum;
             else acadSum += sum;
-            const roName = ev.roster === 'academy' ? '[Академия]' : '[Основной]';
+            const roName = ev.roster === 'academy' ? '[Eclipse Academy]' : '[Eclipse Enforces]';
             const tf = TARIFFS[ev.tariff];
             const cntLabel = ev.gamesCount > 1 ? ' ×' + ev.gamesCount : '';
             let line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' ' + ev.title + ' — ' + tf.label + cntLabel + ' = ' + formatRub(sum);
@@ -2097,7 +2125,7 @@
           });
 
           lines.push('');
-          lines.push('Итого по составам: Основной — ' + formatRub(mainSum) + ' · Академия — ' + formatRub(acadSum));
+          lines.push('Итого по составам: Eclipse Enforces — ' + formatRub(mainSum) + ' · Eclipse Academy — ' + formatRub(acadSum));
           lines.push('ИТОГО К ВЫПЛАТЕ: ' + formatRub(total));
           lines.push('');
           lines.push('Справка по тарифам: BO1 = 300 ₽ | BO3 лёгкий = 1 000 ₽ | BO3 тяжёлый = 1 500 ₽ (растянутое на весь день расписание или близкие игры даже на 2 картах).');
@@ -2105,7 +2133,6 @@
           copyTextToClipboard(lines.join('\n'), 'Отчёт по выплатам скопирован для Менеджера / CEO');
         });
 
-        // Form modal listeners
         document.getElementById('closeFormModalBtn').addEventListener('click', closeFormModal);
         document.getElementById('cancelFormBtn').addEventListener('click', closeFormModal);
         document.getElementById('formModal').addEventListener('click', function (e) {
@@ -2180,17 +2207,16 @@
           renderAll();
         });
 
-        // Copy summary for Telegram / Discord (no financial figures exposed)
         document.getElementById('copySummaryBtn').addEventListener('click', function () {
           const events = getFilteredEventsForMonth();
           if (!events.length) {
             showToast('Нет турниров для сводки в этом месяце', 'error');
             return;
           }
-          const lines = ['📅 Расписание каста — ' + MONTHS_RU[state.month] + ' ' + state.year + ':'];
+          const lines = ['📅 Eclipse Enforces · Расписание каста — ' + MONTHS_RU[state.month] + ' ' + state.year + ':'];
           events.forEach(function (ev) {
             const stIcon = ev.status === 'can' ? '✅ Откащу' : (ev.status === 'cannot' ? '❌ Не смогу' : '⏳ Ждет ответа');
-            const roName = ev.roster === 'academy' ? '[Академия]' : '[Основной]';
+            const roName = ev.roster === 'academy' ? '[Eclipse Academy]' : '[Eclipse Enforces]';
             const gt = getGameTypeMeta(ev.gameType);
             let line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' [' + gt.label + '] ' + ev.title + ' — ' + stIcon;
             if (ev.casterNote) line += ' (Кастер: ' + ev.casterNote + ')';
@@ -2200,7 +2226,6 @@
           copyTextToClipboard(lines.join('\n'), 'Сводка скопирована для Discord / Telegram');
         });
 
-        // Data modal listeners
         document.getElementById('dataModalBtn').addEventListener('click', openDataModal);
         document.getElementById('closeDataModalBtn').addEventListener('click', closeDataModal);
         document.getElementById('dataModal').addEventListener('click', function (e) {
@@ -2238,7 +2263,6 @@
           showToast('Демо-данные восстановлены');
         });
 
-        // Escape key closes modals
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
             closeDetailModal();
