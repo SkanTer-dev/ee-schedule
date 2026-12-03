@@ -213,7 +213,8 @@
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-sm sm:text-base font-bold text-white">Предварительные выплаты за месяц</h2>
+              <h2 id="financeHeading" class="text-sm sm:text-base font-bold text-white">Предварительные выплаты</h2>
+              <span id="financePeriodPill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-600/20 text-red-200 border border-red-500/40"></span>
               <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-300 border border-zinc-700">
                 <i data-lucide="lock" class="w-3 h-3 text-red-400"></i>
                 Кастер · Менеджер · CEO
@@ -235,8 +236,29 @@
         </div>
       </div>
 
+      <!-- Billing Period Selector -->
+      <div class="mt-3.5 p-2.5 sm:p-3 rounded-xl bg-surface-950/85 border border-zinc-800/90 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-semibold text-zinc-400">Расчётный период:</span>
+          <div class="inline-flex bg-surface-900 p-0.5 rounded-lg border border-zinc-800">
+            <button id="periodModeMonthBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-all">Месяц календаря</button>
+            <button id="periodModeCustomBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-all">Свой период</button>
+          </div>
+          <button id="preset10to10Btn" type="button" title="Выставить период с 10-го по 10-е" class="px-2.5 py-1 rounded-lg bg-red-600/15 hover:bg-red-600/25 border border-red-500/35 text-[11px] font-semibold text-red-200 transition-colors">
+            10 → 10
+          </button>
+        </div>
+
+        <div id="customPeriodInputs" class="hidden flex-wrap items-center gap-2 text-xs">
+          <label for="payoutFromDate" class="text-zinc-400">С:</label>
+          <input id="payoutFromDate" type="date" class="bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-red-500" />
+          <label for="payoutToDate" class="text-zinc-400">По:</label>
+          <input id="payoutToDate" type="date" class="bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-red-500" />
+        </div>
+      </div>
+
       <!-- Payout Metrics Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3.5">
         <div class="bg-surface-950/90 border border-emerald-500/30 rounded-xl p-3.5">
           <p class="text-[11px] font-medium text-emerald-300/90 uppercase tracking-wider">Итого к выплате</p>
           <p id="payoutTotal" class="text-2xl font-extrabold text-emerald-400 mt-1">0 ₽</p>
@@ -1234,9 +1256,80 @@
         statusFilter: 'all',
         typeFilter: 'all',
         showFinance: true,
+        payoutPeriodMode: 'month', // 'month' | 'custom'
+        payoutFrom: '',
+        payoutTo: '',
         events: [],
         selectedEventId: null
       };
+
+      const PAYOUT_PERIOD_KEY = 'eclipse_enforces_payout_period_v1';
+
+      function getDefault10to10Range(refYear, refMonth) {
+        // Default 10th of previous month -> 10th of selected month
+        let prevY = refYear;
+        let prevM = refMonth - 1;
+        if (prevM < 0) {
+          prevM = 11;
+          prevY -= 1;
+        }
+        return {
+          from: prevY + '-' + pad2(prevM + 1) + '-10',
+          to: refYear + '-' + pad2(refMonth + 1) + '-10'
+        };
+      }
+
+      function loadPayoutPeriodPrefs() {
+        const def = getDefault10to10Range(state.year, state.month);
+        state.payoutFrom = def.from;
+        state.payoutTo = def.to;
+        try {
+          const raw = localStorage.getItem(PAYOUT_PERIOD_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && (parsed.mode === 'month' || parsed.mode === 'custom')) {
+              state.payoutPeriodMode = parsed.mode;
+            }
+            if (parsed && parsed.from) state.payoutFrom = parsed.from;
+            if (parsed && parsed.to) state.payoutTo = parsed.to;
+          }
+        } catch (e) {}
+      }
+
+      function savePayoutPeriodPrefs() {
+        try {
+          localStorage.setItem(PAYOUT_PERIOD_KEY, JSON.stringify({
+            mode: state.payoutPeriodMode,
+            from: state.payoutFrom,
+            to: state.payoutTo
+          }));
+        } catch (e) {}
+      }
+
+      function getPayoutPeriodBounds() {
+        if (state.payoutPeriodMode === 'custom' && state.payoutFrom && state.payoutTo) {
+          const from = state.payoutFrom <= state.payoutTo ? state.payoutFrom : state.payoutTo;
+          const to = state.payoutTo >= state.payoutFrom ? state.payoutTo : state.payoutFrom;
+          return {
+            from: from,
+            to: to,
+            label: formatDateRange(from, to)
+          };
+        }
+        const monthStart = toDateStr(state.year, state.month, 1);
+        const lastDay = new Date(state.year, state.month + 1, 0).getDate();
+        const monthEnd = toDateStr(state.year, state.month, lastDay);
+        return {
+          from: monthStart,
+          to: monthEnd,
+          label: MONTHS_RU[state.month] + ' ' + state.year
+        };
+      }
+
+      function eventInPayoutPeriod(ev, bounds) {
+        const end = ev.endDate && ev.endDate >= ev.startDate ? ev.endDate : ev.startDate;
+        return ev.startDate <= bounds.to && end >= bounds.from;
+      }
 
       function sanitizeEmailKey(email) {
         return String(email || '').trim().toLowerCase().replace(/[.#$\[\]\/]/g, ',');
@@ -2039,6 +2132,33 @@
         document.getElementById('statNo').textContent = noCount;
         document.getElementById('statPending').textContent = pendingCount;
 
+        const bounds = getPayoutPeriodBounds();
+        const payoutEvents = state.events.filter(function (ev) {
+          return eventInPayoutPeriod(ev, bounds);
+        });
+
+        // Update period UI controls
+        const periodPill = document.getElementById('financePeriodPill');
+        if (periodPill) periodPill.textContent = bounds.label;
+        const mBtn = document.getElementById('periodModeMonthBtn');
+        const cBtn = document.getElementById('periodModeCustomBtn');
+        const cWrap = document.getElementById('customPeriodInputs');
+        if (state.payoutPeriodMode === 'custom') {
+          mBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold transition-all text-zinc-400 hover:text-white';
+          cBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold transition-all bg-red-600 text-white';
+          cWrap.classList.remove('hidden');
+          cWrap.classList.add('flex');
+        } else {
+          mBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold transition-all bg-red-600 text-white';
+          cBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold transition-all text-zinc-400 hover:text-white';
+          cWrap.classList.add('hidden');
+          cWrap.classList.remove('flex');
+        }
+        const fromEl = document.getElementById('payoutFromDate');
+        const toEl = document.getElementById('payoutToDate');
+        if (fromEl && fromEl.value !== state.payoutFrom) fromEl.value = state.payoutFrom;
+        if (toEl && toEl.value !== state.payoutTo) toEl.value = state.payoutTo;
+
         let totalSum = 0;
         let totalMatches = 0;
         let mainSum = 0;
@@ -2049,7 +2169,7 @@
         let bo3EasyCount = 0;
         let bo3HardCount = 0;
 
-        monthEvents.forEach(function (ev) {
+        payoutEvents.forEach(function (ev) {
           const sum = getEventPayout(ev);
           if (sum > 0) {
             const cnt = Math.max(1, parseInt(ev.gamesCount, 10) || 1);
@@ -2069,7 +2189,7 @@
         });
 
         document.getElementById('payoutTotal').textContent = formatRub(totalSum);
-        document.getElementById('payoutCastsCount').textContent = totalMatches + ' оплачиваемых матчей в месяце';
+        document.getElementById('payoutCastsCount').textContent = totalMatches + ' оплачиваемых матчей за период';
         document.getElementById('payoutMain').textContent = formatRub(mainSum) + ' (' + mainMatches + ')';
         document.getElementById('payoutAcademy').textContent = formatRub(acadSum) + ' (' + acadMatches + ')';
         document.getElementById('payoutBo1').textContent = bo1Count + ' шт · ' + formatRub(bo1Count * 300);
@@ -2786,6 +2906,53 @@
           showToast(state.showFinance ? 'Блок финансов показан' : 'Суммы выплат скрыты');
         });
 
+        document.getElementById('periodModeMonthBtn').addEventListener('click', function () {
+          state.payoutPeriodMode = 'month';
+          savePayoutPeriodPrefs();
+          renderAll();
+        });
+
+        document.getElementById('periodModeCustomBtn').addEventListener('click', function () {
+          state.payoutPeriodMode = 'custom';
+          if (!state.payoutFrom || !state.payoutTo) {
+            const def = getDefault10to10Range(state.year, state.month);
+            state.payoutFrom = def.from;
+            state.payoutTo = def.to;
+          }
+          savePayoutPeriodPrefs();
+          renderAll();
+        });
+
+        document.getElementById('preset10to10Btn').addEventListener('click', function () {
+          const def = getDefault10to10Range(state.year, state.month);
+          state.payoutPeriodMode = 'custom';
+          state.payoutFrom = def.from;
+          state.payoutTo = def.to;
+          savePayoutPeriodPrefs();
+          renderAll();
+          showToast('Расчётный период: ' + formatDateRange(def.from, def.to));
+        });
+
+        document.getElementById('payoutFromDate').addEventListener('change', function () {
+          state.payoutFrom = this.value;
+          if (state.payoutTo && state.payoutTo < state.payoutFrom) {
+            state.payoutTo = state.payoutFrom;
+          }
+          state.payoutPeriodMode = 'custom';
+          savePayoutPeriodPrefs();
+          renderAll();
+        });
+
+        document.getElementById('payoutToDate').addEventListener('change', function () {
+          state.payoutTo = this.value;
+          if (state.payoutFrom && state.payoutTo < state.payoutFrom) {
+            state.payoutFrom = state.payoutTo;
+          }
+          state.payoutPeriodMode = 'custom';
+          savePayoutPeriodPrefs();
+          renderAll();
+        });
+
         document.getElementById('addEventHeaderBtn').addEventListener('click', function () {
           if (!canManageEvents()) return;
           openFormModal(TODAY_STR);
@@ -3011,23 +3178,24 @@
         });
 
         document.getElementById('copyPayoutReportBtn').addEventListener('click', function () {
+          const bounds = getPayoutPeriodBounds();
           const monthEvents = state.events
             .filter(function (ev) {
-              return eventInMonth(ev, state.year, state.month) && getEventPayout(ev) > 0;
+              return eventInPayoutPeriod(ev, bounds) && getEventPayout(ev) > 0;
             })
             .sort(function (a, b) {
               return a.startDate.localeCompare(b.startDate);
             });
 
           if (!monthEvents.length) {
-            showToast('Нет оплачиваемых кастов в этом месяце', 'error');
+            showToast('Нет оплачиваемых кастов за выбранный период', 'error');
             return;
           }
 
           let total = 0;
           let mainSum = 0;
           let acadSum = 0;
-          const lines = ['💰 Eclipse Enforces · Отчёт по выплатам кастера — ' + MONTHS_RU[state.month] + ' ' + state.year + ':'];
+          const lines = ['💰 Eclipse Enforces · Отчёт по выплатам кастера (' + bounds.label + '):'];
 
           monthEvents.forEach(function (ev) {
             const sum = getEventPayout(ev);
@@ -3232,6 +3400,7 @@
         applyStaticTeamIcons();
       })();
 
+      loadPayoutPeriodPrefs();
       bindEvents();
       renderAll();
       preloadRepoLogos();
