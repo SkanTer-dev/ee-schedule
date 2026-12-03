@@ -71,6 +71,9 @@
     .pulse-soft {
       animation: pulseSoft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
+    .logo-acad-bw {
+      filter: grayscale(100%) contrast(1.1);
+    }
   </style>
 </head>
 <body class="min-h-screen bg-surface-950 text-zinc-100 antialiased selection:bg-red-600/35 selection:text-red-100">
@@ -81,8 +84,8 @@
       <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-red-600 to-transparent"></div>
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-center gap-3.5">
-          <!-- Eclipse Enforces Crest Logo -->
-          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-red-600 via-red-700 to-zinc-950 border border-red-500/50 flex items-center justify-center shadow-lg shadow-red-600/25 shrink-0">
+          <!-- Eclipse Enforces Crest Logo (uses logo-main.png from repo if available) -->
+          <div id="headerLogoWrap" class="w-12 h-12 rounded-xl bg-gradient-to-br from-red-600 via-red-700 to-zinc-950 border border-red-500/50 flex items-center justify-center shadow-lg shadow-red-600/25 shrink-0 overflow-hidden p-1">
             <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <circle cx="18" cy="18" r="12" stroke="#fca5a5" stroke-width="1.6" stroke-opacity="0.45" />
               <path d="M22.5 8.2A10.5 10.5 0 1 0 26.8 24.4A8.4 8.4 0 1 1 22.5 8.2Z" fill="#ffffff" />
@@ -245,7 +248,7 @@
           <div class="mt-1.5 space-y-1.5 text-xs">
             <div class="flex items-center justify-between">
               <span class="text-red-300 inline-flex items-center gap-1.5 font-medium">
-                <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-red-600/25 border border-red-500/50">
+                <span data-team-icon="main" class="inline-flex items-center justify-center w-4 h-4 rounded bg-red-600/25 border border-red-500/50 overflow-hidden">
                   <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>
                 </span>
                 Основной
@@ -254,7 +257,7 @@
             </div>
             <div class="flex items-center justify-between">
               <span class="text-zinc-200 inline-flex items-center gap-1.5 font-medium">
-                <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-zinc-800 border border-zinc-500/60">
+                <span data-team-icon="academy" class="inline-flex items-center justify-center w-4 h-4 rounded bg-zinc-800 border border-zinc-500/60 overflow-hidden">
                   <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>
                 </span>
                 Академия
@@ -330,11 +333,15 @@
           <span class="text-xs font-medium text-zinc-400 mr-0.5">Состав:</span>
           <button data-roster-filter="all" type="button" class="roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">Все</button>
           <button data-roster-filter="main" type="button" class="roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1.5">
-            <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>
+            <span data-team-icon="main" class="inline-flex items-center justify-center w-3.5 h-3.5 shrink-0">
+              <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>
+            </span>
             <span>Основной</span>
           </button>
           <button data-roster-filter="academy" type="button" class="roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1.5">
-            <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>
+            <span data-team-icon="academy" class="inline-flex items-center justify-center w-3.5 h-3.5 shrink-0">
+              <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>
+            </span>
             <span>Академия</span>
           </button>
 
@@ -350,11 +357,15 @@
         <!-- Compact Legend with Team Icons -->
         <div class="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400">
           <span class="inline-flex items-center gap-1">
-            <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>
+            <span data-team-icon="main" class="inline-flex items-center justify-center w-3.5 h-3.5 shrink-0">
+              <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>
+            </span>
             Основной
           </span>
           <span class="inline-flex items-center gap-1">
-            <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>
+            <span data-team-icon="academy" class="inline-flex items-center justify-center w-3.5 h-3.5 shrink-0">
+              <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>
+            </span>
             Академия
           </span>
           <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm border border-dashed border-zinc-400"></span>Условная дата</span>
@@ -1250,52 +1261,198 @@
         return state.assignedRole === 'caster';
       }
 
-      // Normalize both new and legacy RTDB records cleanly
-      function normalizeEvent(ev, fallbackKey) {
-        const raw = ev && typeof ev === 'object' ? ev : {};
-        const rawRoster = String(raw.roster || raw.team || raw.squad || 'main').toLowerCase();
-        const roster = (rawRoster.includes('acad') || rawRoster.includes('акад')) ? 'academy' : 'main';
-
-        const rawStatus = String(raw.status || raw.casterStatus || raw.availability || 'pending').toLowerCase();
-        let status = 'pending';
-        if (rawStatus === 'can' || rawStatus === 'yes' || rawStatus === 'ok' || rawStatus === 'confirmed' || rawStatus === 'available') {
-          status = 'can';
-        } else if (rawStatus === 'cannot' || rawStatus === 'no' || rawStatus === 'busy' || rawStatus === 'declined' || rawStatus === 'unavailable') {
-          status = 'cannot';
+      function parseFlexibleDate(val) {
+        if (val === null || val === undefined || val === '') return null;
+        if (typeof val === 'number' && val > 100000000) {
+          const ms = val < 100000000000 ? val * 1000 : val;
+          const dt = new Date(ms);
+          if (!isNaN(dt.getTime())) {
+            return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate());
+          }
         }
+        const s = String(val).trim();
+        // YYYY-MM-DD or YYYY-M-D (with optional time)
+        let m = s.match(/^(\d{4})[-\/\.](\d{1,2})[-\/\.](\d{1,2})/);
+        if (m) {
+          return m[1] + '-' + pad2(parseInt(m[2], 10)) + '-' + pad2(parseInt(m[3], 10));
+        }
+        // DD.MM.YYYY or DD/MM/YYYY or DD-MM-YYYY
+        m = s.match(/^(\d{1,2})[\.\/-](\d{1,2})[\.\/-](\d{4})/);
+        if (m) {
+          return m[3] + '-' + pad2(parseInt(m[2], 10)) + '-' + pad2(parseInt(m[1], 10));
+        }
+        // Embedded YYYY-MM-DD anywhere in string/key
+        m = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+        if (m) {
+          return m[1] + '-' + m[2] + '-' + m[3];
+        }
+        return null;
+      }
 
-        const startDate = raw.startDate || raw.date || raw.start_date || TODAY_STR;
-        const endDate = raw.endDate || raw.end_date || startDate;
+      function parseFlexibleStatus(raw) {
+        const candidates = [
+          raw.status,
+          raw.casterStatus,
+          raw.caster_status,
+          raw.castStatus,
+          raw.availability,
+          raw.state,
+          raw.decision,
+          raw.response,
+          raw.canCast,
+          raw.isAvailable,
+          raw.accepted
+        ];
+        for (let i = 0; i < candidates.length; i++) {
+          const v = candidates[i];
+          if (v === undefined || v === null || v === '') continue;
+          if (v === true || v === 1) return 'can';
+          if (v === false || v === 0) return 'cannot';
+          const s = String(v).trim().toLowerCase();
+          if (
+            s === 'can' || s === 'yes' || s === 'true' || s === 'ok' || s === '1' ||
+            s === 'confirmed' || s === 'available' || s === 'accept' || s === 'accepted' ||
+            s === 'ready' || s === 'cast' || s === 'done' || s === 'green' ||
+            s === 'да' || s === 'смогу' || s === 'могу' || s === 'откащу' ||
+            s === 'готов' || s === 'буду' || s === 'ок' || s === 'подтверждено' ||
+            s.indexOf('могу') === 0 || s.indexOf('откащ') === 0 || s.indexOf('подтвержд') === 0
+          ) {
+            return 'can';
+          }
+          if (
+            s === 'cannot' || s === 'cant' || s === "can't" || s === 'no' || s === 'false' || s === '0' ||
+            s === 'busy' || s === 'declined' || s === 'decline' || s === 'rejected' || s === 'reject' ||
+            s === 'unavailable' || s === 'skip' || s === 'red' ||
+            s === 'нет' || s === 'не смогу' || s === 'не могу' || s === 'занят' ||
+            s === 'отказ' || s === 'пропуск' || s.indexOf('не смо') !== -1 || s.indexOf('не мог') !== -1
+          ) {
+            return 'cannot';
+          }
+          if (s === 'pending' || s === 'wait' || s === 'waiting' || s === 'tba' || s === 'unknown' || s === '?') {
+            return 'pending';
+          }
+        }
+        return 'pending';
+      }
 
-        return Object.assign({}, raw, {
+      // Normalize both new and legacy RTDB records cleanly without losing dates or statuses
+      function normalizeEvent(ev, fallbackKey, parentDateKey, rtdbPath) {
+        const raw = ev && typeof ev === 'object' ? ev : {};
+        const rawRoster = String(raw.roster || raw.team || raw.squad || raw.division || raw.composition || 'main').toLowerCase();
+        const roster = (
+          rawRoster.includes('acad') || rawRoster.includes('акад') ||
+          rawRoster === '2' || rawRoster.includes('junior') || rawRoster.includes('jr')
+        ) ? 'academy' : 'main';
+
+        const status = parseFlexibleStatus(raw);
+
+        const dateCandidates = [
+          raw.startDate,
+          raw.date,
+          raw.start_date,
+          raw.start,
+          raw.day,
+          raw.dateStr,
+          raw.matchDate,
+          raw.eventDate,
+          raw.from,
+          raw.dateFrom,
+          parentDateKey,
+          fallbackKey,
+          raw.timestamp
+        ];
+        let startDate = null;
+        for (let i = 0; i < dateCandidates.length; i++) {
+          const parsed = parseFlexibleDate(dateCandidates[i]);
+          if (parsed) {
+            startDate = parsed;
+            break;
+          }
+        }
+        if (!startDate) startDate = TODAY_STR;
+
+        const endCandidates = [raw.endDate, raw.end_date, raw.end, raw.to, raw.dateTo];
+        let endDate = null;
+        for (let i = 0; i < endCandidates.length; i++) {
+          const parsed = parseFlexibleDate(endCandidates[i]);
+          if (parsed) {
+            endDate = parsed;
+            break;
+          }
+        }
+        if (!endDate || endDate < startDate) endDate = startDate;
+
+        const normalized = Object.assign({}, raw, {
           id: String(raw.id || fallbackKey || ('ev-' + Date.now() + '-' + Math.floor(Math.random() * 1000))),
-          title: raw.title || raw.name || raw.tournament || 'Без названия',
+          title: raw.title || raw.name || raw.tournament || raw.match || raw.event || 'Без названия',
           roster: roster,
           gameType: GAME_TYPES[raw.gameType] ? raw.gameType : 'confirmed',
           startDate: startDate,
-          endDate: endDate >= startDate ? endDate : startDate,
-          time: raw.time || raw.startTime || '',
-          link: raw.link || raw.url || '',
-          managerNote: raw.managerNote || raw.note || raw.description || '',
-          casterNote: raw.casterNote || raw.comment || '',
+          endDate: endDate,
+          time: raw.time || raw.startTime || raw.slot || '',
+          link: raw.link || raw.url || raw.href || '',
+          managerNote: raw.managerNote || raw.manager_note || raw.note || raw.description || '',
+          casterNote: raw.casterNote || raw.caster_note || raw.comment || '',
           status: status,
           tariff: TARIFFS[raw.tariff] ? raw.tariff : 'none',
           gamesCount: Math.max(1, parseInt(raw.gamesCount, 10) || 1),
           tariffReason: raw.tariffReason || ''
         });
+        if (rtdbPath) {
+          normalized._rtdbPath = rtdbPath;
+        }
+        return normalized;
       }
 
-      function parseRtdbSnapshotToEvents(val) {
+      function isLikelyEventObject(obj) {
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+        return Boolean(
+          obj.title || obj.name || obj.tournament || obj.match || obj.event ||
+          obj.startDate || obj.date || obj.start_date || obj.start || obj.day ||
+          obj.link || obj.url || obj.roster || obj.team || obj.status !== undefined
+        );
+      }
+
+      function parseRtdbSnapshotToEvents(val, baseNode) {
         if (!val) return [];
+        const prefix = baseNode ? (baseNode + '/') : '';
         if (Array.isArray(val)) {
-          return val.filter(Boolean).map(function (item, idx) {
-            return normalizeEvent(item, 'idx-' + idx);
-          });
+          return val
+            .map(function (item, idx) {
+              return item && typeof item === 'object' ? normalizeEvent(item, 'idx-' + idx, null, prefix + idx) : null;
+            })
+            .filter(Boolean);
         }
         if (typeof val === 'object') {
-          return Object.keys(val)
-            .filter(function (k) { return val[k] && typeof val[k] === 'object'; })
-            .map(function (k) { return normalizeEvent(val[k], k); });
+          const result = [];
+          Object.keys(val).forEach(function (k) {
+            const entry = val[k];
+            if (!entry || typeof entry !== 'object') return;
+            // Case 1: Entry is a date-bucket (e.g. "2026-11-28": { "-Oabc": { title: ... } } or array)
+            const keyAsDate = parseFlexibleDate(k);
+            if (keyAsDate && !isLikelyEventObject(entry)) {
+              if (Array.isArray(entry)) {
+                entry.forEach(function (child, idx) {
+                  if (child && typeof child === 'object') {
+                    result.push(normalizeEvent(child, k + '-' + idx, keyAsDate, prefix + k + '/' + idx));
+                  }
+                });
+              } else {
+                Object.keys(entry).forEach(function (childKey) {
+                  const child = entry[childKey];
+                  if (child && typeof child === 'object') {
+                    result.push(normalizeEvent(child, childKey, keyAsDate, prefix + k + '/' + childKey));
+                  }
+                });
+              }
+              return;
+            }
+            // Case 2: Standard flat map of event objects
+            if (isLikelyEventObject(entry)) {
+              result.push(normalizeEvent(entry, k, keyAsDate, prefix + k));
+            }
+          });
+          return result;
         }
         return [];
       }
@@ -1324,18 +1481,22 @@
         saveLocalFallbackEvents();
         if (fbDb && state.authUser && state.firebaseConnected) {
           try {
-            fbDb.ref(state.rtdbNode + '/' + ev.id).set(ev).catch(function (err) {
+            const targetPath = ev._rtdbPath || (state.rtdbNode + '/' + ev.id);
+            const cleanPayload = Object.assign({}, ev);
+            delete cleanPayload._rtdbPath;
+            fbDb.ref(targetPath).set(cleanPayload).catch(function (err) {
               showToast('Ошибка записи в Firebase: ' + (err && err.message ? err.message : 'нет прав'), 'error');
             });
           } catch (e) {}
         }
       }
 
-      function deleteEventFromBackend(eventId) {
+      function deleteEventFromBackend(eventId, rtdbPath) {
         saveLocalFallbackEvents();
         if (fbDb && state.authUser && state.firebaseConnected) {
           try {
-            fbDb.ref(state.rtdbNode + '/' + eventId).remove().catch(function (err) {
+            const targetPath = rtdbPath || (state.rtdbNode + '/' + eventId);
+            fbDb.ref(targetPath).remove().catch(function (err) {
               showToast('Ошибка удаления в Firebase: ' + (err && err.message ? err.message : 'нет прав'), 'error');
             });
           } catch (e) {}
@@ -1391,7 +1552,7 @@
           state.firebaseConnected = true;
           updateDbStatusBadge('live', 'Firebase RTDB · /' + state.rtdbNode);
           if (val) {
-            state.events = parseRtdbSnapshotToEvents(val);
+            state.events = parseRtdbSnapshotToEvents(val, state.rtdbNode);
             saveLocalFallbackEvents();
             renderAll();
           } else {
@@ -1423,7 +1584,7 @@
           for (let i = 0; i < candidates.length; i++) {
             const key = candidates[i];
             if (rootVal[key] && typeof rootVal[key] === 'object') {
-              const found = parseRtdbSnapshotToEvents(rootVal[key]);
+              const found = parseRtdbSnapshotToEvents(rootVal[key], key);
               if (found.length > 0) {
                 showToast('Найдены старые данные в /' + key + ' (' + found.length + ' шт.)');
                 subscribeToRtdbNode(key);
@@ -2717,8 +2878,9 @@
         document.getElementById('deleteEventBtn').addEventListener('click', function () {
           if (!state.selectedEventId || !canManageEvents()) return;
           const targetId = state.selectedEventId;
+          const targetEv = state.events.find(function (e) { return e.id === targetId; });
           state.events = state.events.filter(function (e) { return e.id !== targetId; });
-          deleteEventFromBackend(targetId);
+          deleteEventFromBackend(targetId, targetEv && targetEv._rtdbPath);
           closeDetailModal();
           renderAll();
           showToast('Турнир удален из календаря');
@@ -2928,9 +3090,42 @@
         });
       }
 
+      function applyStaticTeamIcons() {
+        document.querySelectorAll('[data-team-icon="main"]').forEach(function (el) {
+          el.innerHTML = TEAM_ICONS.main;
+        });
+        document.querySelectorAll('[data-team-icon="academy"]').forEach(function (el) {
+          el.innerHTML = TEAM_ICONS.academy;
+        });
+      }
+
+      function preloadRepoLogos() {
+        // Load local repo logos (logo-main.png and logo-acad.png with B&W grayscale filter) when deployed alongside index.html
+        const mainImg = new Image();
+        mainImg.onload = function () {
+          TEAM_ICONS.main = '<img src="logo-main.png" alt="Eclipse Enforces" class="w-4 h-4 object-contain shrink-0 inline-block rounded-sm" />';
+          const hdr = document.getElementById('headerLogoWrap');
+          if (hdr) {
+            hdr.innerHTML = '<img src="logo-main.png" alt="Eclipse Enforces" class="w-full h-full object-contain" />';
+          }
+          applyStaticTeamIcons();
+          renderAll();
+        };
+        mainImg.src = 'logo-main.png';
+
+        const acadImg = new Image();
+        acadImg.onload = function () {
+          TEAM_ICONS.academy = '<img src="logo-acad.png" alt="Eclipse Academy" class="w-4 h-4 object-contain shrink-0 inline-block rounded-sm logo-acad-bw" />';
+          applyStaticTeamIcons();
+          renderAll();
+        };
+        acadImg.src = 'logo-acad.png';
+      }
+
       loadLocalFallbackEvents();
       bindEvents();
       renderAll();
+      preloadRepoLogos();
       initFirebase();
     })();
   </script>
