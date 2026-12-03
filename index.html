@@ -528,6 +528,12 @@
             </button>
           </div>
           <p class="text-[11px] text-zinc-500">Если старые игры лежали под другим ключом (например, <code class="text-zinc-300">tournaments</code> или <code class="text-zinc-300">matches</code>), укажите его здесь — календарь подхватит данные автоматически.</p>
+          <div class="pt-2 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-zinc-400">Починить рассинхрон старых полей (<code class="text-zinc-300">dt/end/ros/st</code>) в базе:</span>
+            <button id="repairLegacyDbBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-semibold text-emerald-200 transition-colors shrink-0">
+              Починить базу
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -857,7 +863,7 @@
         <textarea id="jsonTextarea" rows="7" class="w-full bg-surface-950 border border-zinc-700 rounded-xl p-3 text-xs font-mono text-zinc-300 focus:outline-none focus:border-red-500 custom-scroll"></textarea>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <button id="resetDemoBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-colors">
-            Сбросить демо-данные
+            Обновить из Firebase
           </button>
           <div class="flex items-center gap-2">
             <button id="copyJsonBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-zinc-700 transition-colors">
@@ -891,6 +897,9 @@
         messagingSenderId: "116987079851",
         appId: "1:116987079851:web:f17fc61c798f0d43029bee"
       };
+      const FIREBASE_DB_BASE = "https://ee-caster-calendar-default-rtdb.europe-west1.firebasedatabase.app";
+      const FALLBACK_LOGO_MAIN = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAD1ElEQVR4nO2dQU7lMBBEzWhWMHMBxG723P8c7NgjLoD+emZlEaIwPz9xu6u66i2RQHbXSzt2UHJ3f//rbzOy/MgegMnFAohjAcSxAOJYAHEsgDgWQBwLII4FEMcCiGMBxLEA4lgAcSyAOBZAnJ/ZA5jFy9Pjzb/z/PYeMBIs7ir+Q8iRsPdSTYoSAkQGfg12IagFyAx+DasIdAIghf4dTDLQCMAQ/BoGEeAFYAx+DbII0OcAFcJvDXsekB0AuWBnQesGcB2gcvit4c0PSgC04kSBNE+IJQCpILPJXhLSBZgV/pFCI49tFKkCsJ3Zs413D2kCRBRzZhHZx99JEWB08TJbKPtcpgswsmDZN1BLWOc1VYBRRUIKfg3bHKHOAfaAHH5r+ONbM60DnL0y2ArbGsecp3QAhkJEcHbcM84hwgVQDb9zdPx/Xl9ba/ESQP9XMHv4nee39y9B9nARCBXgjL2s4V8uH8P/5svTY1g9wgSoGH5EuHuJkgBuCcgKPzPcTNKfBs7mcvloDw+/N3+OxtY4RwPXAc6AGCI6NAI43BggBHC4eYQL4HC3mbG+72GoAJH7VTYiAx5Z5/BdAGIHOLsLQLl6R0D3ONiMxQKIA7ELGEml9jwDOgEc8FigBFAO97sj6migBKgG4g5ojQU4AEOwe/EuQBwLIE55ASq16wgo7wEc6jigBHCw8ym/BJj/A9UBKoJ+uGUBDoAe6i14CRDHAohjAcShvQeotA5nAiWAQ/1k1uNhKAFUQDrwsgABIAV8DQtwAKaAr+FdgDhyAlS6ekdQaglwuLdDJYADHg+UAA54PlACKIFy6GUBAkAJdw8W4EaYwt2DBVhQLdw9DD0HYP76F1P4I+tc7g0hTEEiQLUEONzxwAjgcHOYIoDDxUXuXcHmK3Cvi1d4zyBSbeAeBzNvJfeANr8wAc7YilakUSB+RCO0A1iCTxDDbw1wCVhSRQLkeYQLwPDtvEjQP5s3pQOoSoAefmuEH49m2CYyzRP6HmAL9G6APr41008CRxYIqRuwzivlKHj0VZIpAvtc0p4FRLTKmcVjH38n9WFQ5HoZUUy28e4h/WngrJumIwVGHtso0gVoje/OeSTZN7IQAnSURMgOvgN1DoBSlGiQ5gklQGtYxYkAbX5QS8CaSksCWvAduA6wBLVot4I8D+gOsISxGyAH36ERoMMgAkPwHToBliDJwBT6EmoBOpkisAbfKSHAmopn9lGUFGCLI1JUC3sLGQHMNtDnACYeCyCOBRDHAohjAcSxAOJYAHEsgDgWQBwLII4FEMcCiGMBxLEA4vwDoKxgEvSWJWwAAAAASUVORK5CYII=";
+      const FALLBACK_LOGO_ACAD = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAD7UlEQVR4nO2du07kQBBFm9VGsPsDiIyAbP7/O8gmIBvND6CJdyMLY3mMH1Vdt+reEyIE3X2Pqx+27IfHxz//mqDlV3QDRCwSgBwJQI4EIEcCkCMByJEA5EgAciQAORKAHAlADr0A7y/P0U0I5YHxZtBS6KfLtWNL4qESYOvVziBDeQEsS3xFIcoK4D23V5GhlABRC7rMMqQXAG0Vn02GtAKgBT9HBhlSCZAh9CUQhYAXIHvo90CRAVaAqsHPESnD77D/PINC7w+EAAo+jrApgCn0KUgSdBWAOfQpKBJ0EUDB3ydaBDcBFPp6IiVQBQAhSgL6J4K2crpcXcKKukhUAVawFLh133pXAgmwwJYwsj54IgEmHB18q772kgDiJDAay8E+Xa6phE9TAYaQMpXao23tUQVSCGC5COu9yEKXwF2AngOA+rz/njF4PZ/bx9tba8237dBrgK0dH//++8tz+DHrwHRd8Ho+B7bmO64V4MjVjxLeVm63T7O/NVSA1vzGw60CVAzfMtyteFU0uCkgKvzIcCOBfSbQi9vtsz09/Z39ORpz7bQGrgIcATFEdNIIoHB9gBBA4cbhLoDCnafH/L4GUwGQDl+i8QzYcpzddwGIFeDoLgDl6rVAj4SRIwHIgdgFWFKpPPcgnQAK2BYoAZjDvXdE7Q2UANVA3AFNkQA7yBDsWrQLIEcCkFNegErl2oOUawCFageUAAq2P+WnALEMVAWoCPrhlgTYAXqoW9AUQI4EIEcCkJN2DVBpHo4ESgCF+kWv28NQArCAdOAlARxACvgnJMAOMgX8E9oFkEMnQKWr14JSU4DC3U4qARSwPVACKOD+QAnABMqhlwRwACXcNUiAjWQKdw0SYES1cNdgeg6Q6TXpUzKFbznO5d4QkilIBFJNAQrXHhgBFG4MXQRQuLjQvStYfAfudfEM7xlEGhu428GZt5JrQOufmwBHbEUbJCsQP6LhWgEkwReI4bcGOAWMqSIBcj/cBUD5FGsU6N8N7FIBWCVAD7+1zucAlp+QRSZTP6HXAHOgVwP09k3pfhKY6ePPW8jar5CjYOurJNt3gZfo3ZewewEepbLn4GVv/0DozSDP+dJjMLO1dw3hdwN7LZr2DDBy26wIF6C1fCtnS6IXshACDDCJEB38ANQ5AMqgeIPUTygBWsMaHA/Q+gc1BUypNCWgBT8AVwHGoA7aVpD7AV0BxmSsBsjBD6QRYCCDCBmCH0gnwBgkGTKFPia1AAORImQNfqCEAFMqntl7UVKAOfZIUS3sOWgEEPNAnwMIfyQAORKAHAlAjgQgRwKQIwHIkQDkSAByJAA5EoAcCUCOBCBHApDzH8OvfgQX4q0ZAAAAAElFTkSuQmCC";
 
       let fbAuth = null;
       let fbDb = null;
@@ -908,8 +917,8 @@
       ];
 
       const TEAM_ICONS = {
-        main: '<svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0 inline-block" fill="none" aria-hidden="true"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>',
-        academy: '<svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0 inline-block" fill="none" aria-hidden="true"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>'
+        main: '<img src="' + FALLBACK_LOGO_MAIN + '" alt="EE" class="w-4 h-4 object-contain shrink-0 inline-block rounded-sm" />',
+        academy: '<img src="' + FALLBACK_LOGO_ACAD + '" alt="EE Academy" class="w-4 h-4 object-contain shrink-0 inline-block rounded-sm logo-acad-bw" />'
       };
 
       const TARIFFS = {
@@ -1207,18 +1216,20 @@
         }
       ];
 
-      const TODAY_STR = '2026-12-03';
+      const nowInit = new Date();
+      const TODAY_STR = nowInit.getFullYear() + '-' + String(nowInit.getMonth() + 1).padStart(2, '0') + '-' + String(nowInit.getDate()).padStart(2, '0');
 
       let state = {
         role: 'caster', // active UI role: 'manager' | 'caster' | 'ceo'
-        authUser: null, // { email, uid } or null (demo mode)
+        authUser: null, // { email, uid } or null (guest read-only mode)
         assignedRole: null, // 'admin' | 'manager' | 'caster' | 'ceo' | null
         userRolesMap: {}, // { sanitizedEmail: { email, role } }
         firebaseConnected: false,
+        initialLoadDone: false,
         rtdbNode: 'events',
         view: 'calendar',
-        year: 2026,
-        month: 11,
+        year: nowInit.getFullYear(),
+        month: nowInit.getMonth(),
         rosterFilter: 'all',
         statusFilter: 'all',
         typeFilter: 'all',
@@ -1239,14 +1250,18 @@
         return isSuperAdmin() || state.assignedRole === 'admin';
       }
 
+      function canSeeFinance() {
+        return Boolean(state.authUser) && state.showFinance;
+      }
+
       function canManageEvents() {
-        if (!state.authUser) return state.role === 'manager'; // Demo mode allows testing both
+        if (!state.authUser) return false;
         if (isAdminUser()) return state.role === 'manager';
         return state.assignedRole === 'manager';
       }
 
       function canMarkCasterStatus() {
-        if (!state.authUser) return true;
+        if (!state.authUser) return false;
         if (isAdminUser()) return true;
         return state.assignedRole === 'caster' || state.assignedRole === 'manager';
       }
@@ -1256,7 +1271,7 @@
       }
 
       function canEditCasterNote() {
-        if (!state.authUser) return state.role === 'caster';
+        if (!state.authUser) return false;
         if (isAdminUser()) return state.role === 'caster';
         return state.assignedRole === 'caster';
       }
@@ -1291,6 +1306,7 @@
 
       function parseFlexibleStatus(raw) {
         const candidates = [
+          raw.st,
           raw.status,
           raw.casterStatus,
           raw.caster_status,
@@ -1328,17 +1344,17 @@
           ) {
             return 'cannot';
           }
-          if (s === 'pending' || s === 'wait' || s === 'waiting' || s === 'tba' || s === 'unknown' || s === '?') {
+          if (s === 'pend' || s === 'pending' || s === 'wait' || s === 'waiting' || s === 'tba' || s === 'unknown' || s === '?') {
             return 'pending';
           }
         }
         return 'pending';
       }
 
-      // Normalize both new and legacy RTDB records cleanly without losing dates or statuses
+      // Normalize both new and legacy EE Broadcast Hub RTDB records cleanly (dt, end, mode, ros, st, fmt, diff, stage, casted, note)
       function normalizeEvent(ev, fallbackKey, parentDateKey, rtdbPath) {
         const raw = ev && typeof ev === 'object' ? ev : {};
-        const rawRoster = String(raw.roster || raw.team || raw.squad || raw.division || raw.composition || 'main').toLowerCase();
+        const rawRoster = String(raw.ros || raw.roster || raw.team || raw.squad || raw.division || raw.composition || 'main').toLowerCase();
         const roster = (
           rawRoster.includes('acad') || rawRoster.includes('акад') ||
           rawRoster === '2' || rawRoster.includes('junior') || rawRoster.includes('jr')
@@ -1346,7 +1362,9 @@
 
         const status = parseFlexibleStatus(raw);
 
+        // Extract date from legacy `dt` first (e.g. "2026-11-28T19:00" or "2026-11-28"), then new `startDate`, etc.
         const dateCandidates = [
+          raw.dt,
           raw.startDate,
           raw.date,
           raw.start_date,
@@ -1371,30 +1389,60 @@
         }
         if (!startDate) startDate = TODAY_STR;
 
-        const endCandidates = [raw.endDate, raw.end_date, raw.end, raw.to, raw.dateTo];
-        let endDate = null;
-        for (let i = 0; i < endCandidates.length; i++) {
-          const parsed = parseFlexibleDate(endCandidates[i]);
-          if (parsed) {
-            endDate = parsed;
-            break;
+        let endDate = startDate;
+        if (raw.mode !== 'match') {
+          const endCandidates = [raw.end, raw.endDate, raw.end_date, raw.to, raw.dateTo];
+          for (let i = 0; i < endCandidates.length; i++) {
+            const parsed = parseFlexibleDate(endCandidates[i]);
+            if (parsed && parsed >= startDate) {
+              endDate = parsed;
+              break;
+            }
           }
         }
-        if (!endDate || endDate < startDate) endDate = startDate;
+
+        // Extract time from legacy `dt` (HH:MM) + optional `fmt` / `stage`
+        let extractedTime = raw.time || raw.startTime || raw.slot || '';
+        if (!extractedTime && raw.dt && String(raw.dt).indexOf('T') !== -1) {
+          const tPart = String(raw.dt).split('T')[1] || '';
+          const hhmm = tPart.slice(0, 5);
+          if (hhmm && hhmm !== '00:00') {
+            extractedTime = hhmm + (raw.fmt ? ' · ' + raw.fmt : '');
+          }
+        }
+        if (!extractedTime && raw.fmt) {
+          extractedTime = raw.fmt + (raw.stage ? ' · ' + raw.stage : '');
+        }
+
+        // Map legacy fmt + diff -> tariff automatically if tariff not explicitly set
+        let tariff = TARIFFS[raw.tariff] ? raw.tariff : 'none';
+        if (tariff === 'none' && raw.fmt) {
+          const f = String(raw.fmt).toUpperCase();
+          if (f === 'BO1') tariff = 'bo1';
+          else if (f === 'BO3' || f === 'BO5') tariff = (raw.diff === 'hard') ? 'bo3_hard' : 'bo3_easy';
+        }
+
+        // Map legacy mode === 'range' -> tentative if gameType not explicitly set
+        let gameType = GAME_TYPES[raw.gameType] ? raw.gameType : (raw.mode === 'range' ? 'tentative' : 'confirmed');
+
+        // Keep exact RTDB key as id so edits update the original node in place
+        const stableId = String(fallbackKey || raw._key || raw.id || ('ev_' + Date.now() + '_' + Math.floor(Math.random() * 1000)));
 
         const normalized = Object.assign({}, raw, {
-          id: String(raw.id || fallbackKey || ('ev-' + Date.now() + '-' + Math.floor(Math.random() * 1000))),
+          id: stableId,
           title: raw.title || raw.name || raw.tournament || raw.match || raw.event || 'Без названия',
           roster: roster,
-          gameType: GAME_TYPES[raw.gameType] ? raw.gameType : 'confirmed',
+          gameType: gameType,
           startDate: startDate,
           endDate: endDate,
-          time: raw.time || raw.startTime || raw.slot || '',
-          link: raw.link || raw.url || raw.href || '',
+          time: extractedTime,
+          link: (function () { const l = String(raw.link || raw.url || raw.href || '').trim(); return (l === '-' || l === '—') ? '' : l; })(),
           managerNote: raw.managerNote || raw.manager_note || raw.note || raw.description || '',
           casterNote: raw.casterNote || raw.caster_note || raw.comment || '',
           status: status,
-          tariff: TARIFFS[raw.tariff] ? raw.tariff : 'none',
+          casted: Boolean(raw.casted),
+          stage: raw.stage || '',
+          tariff: tariff,
           gamesCount: Math.max(1, parseInt(raw.gamesCount, 10) || 1),
           tariffReason: raw.tariffReason || ''
         });
@@ -1408,8 +1456,9 @@
         if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
         return Boolean(
           obj.title || obj.name || obj.tournament || obj.match || obj.event ||
-          obj.startDate || obj.date || obj.start_date || obj.start || obj.day ||
-          obj.link || obj.url || obj.roster || obj.team || obj.status !== undefined
+          obj.dt || obj.startDate || obj.date || obj.start_date || obj.start || obj.day ||
+          obj.link || obj.url || obj.ros || obj.roster || obj.team ||
+          obj.st !== undefined || obj.status !== undefined
         );
       }
 
@@ -1477,13 +1526,29 @@
         } catch (e) {}
       }
 
+      function buildCompatiblePayload(ev) {
+        const clean = Object.assign({}, ev);
+        delete clean._rtdbPath;
+        // Keep legacy EE Broadcast Hub fields synchronized alongside new fields
+        const timeMatch = String(ev.time || '').match(/(\d{1,2}:\d{2})/);
+        const hhmm = timeMatch ? timeMatch[1].padStart(5, '0') : '';
+        clean.ros = ev.roster === 'academy' ? 'ACAD' : 'MAIN';
+        clean.st = ev.status === 'can' ? 'yes' : (ev.status === 'cannot' ? 'no' : 'pend');
+        clean.mode = (ev.endDate && ev.endDate > ev.startDate) ? 'range' : (ev.mode || 'match');
+        clean.dt = clean.mode === 'range' ? ev.startDate : (ev.startDate + (hhmm ? 'T' + hhmm : (ev.dt && String(ev.dt).includes('T') ? 'T' + String(ev.dt).split('T')[1].slice(0, 5) : 'T19:00')));
+        clean.end = clean.mode === 'range' ? ev.endDate : '';
+        clean.fmt = ev.tariff === 'bo1' ? 'BO1' : ((ev.fmt === 'BO5') ? 'BO5' : 'BO3');
+        clean.diff = ev.tariff === 'bo3_hard' ? 'hard' : 'easy';
+        clean.note = ev.managerNote || ev.note || '';
+        return clean;
+      }
+
       function persistEventToBackend(ev) {
         saveLocalFallbackEvents();
-        if (fbDb && state.authUser && state.firebaseConnected) {
+        if (fbDb && state.authUser) {
           try {
             const targetPath = ev._rtdbPath || (state.rtdbNode + '/' + ev.id);
-            const cleanPayload = Object.assign({}, ev);
-            delete cleanPayload._rtdbPath;
+            const cleanPayload = buildCompatiblePayload(ev);
             fbDb.ref(targetPath).set(cleanPayload).catch(function (err) {
               showToast('Ошибка записи в Firebase: ' + (err && err.message ? err.message : 'нет прав'), 'error');
             });
@@ -1508,7 +1573,7 @@
         if (fbDb && state.authUser && state.firebaseConnected) {
           const payload = {};
           state.events.forEach(function (ev) {
-            payload[ev.id] = ev;
+            payload[ev.id] = buildCompatiblePayload(ev);
           });
           try {
             fbDb.ref(state.rtdbNode).set(payload).catch(function (err) {
@@ -1651,14 +1716,34 @@
         }
       }
 
+      async function fetchPublicRtdbEvents() {
+        const node = state.rtdbNode || 'events';
+        try {
+          const res = await fetch(FIREBASE_DB_BASE + '/' + encodeURIComponent(node) + '.json');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          state.firebaseConnected = true;
+          state.initialLoadDone = true;
+          state.events = parseRtdbSnapshotToEvents(data, node);
+          updateDbStatusBadge('live', state.authUser ? ('Firebase · /' + node) : 'Firebase · Гость (чтение)');
+          renderAll();
+        } catch (err) {
+          state.initialLoadDone = true;
+          updateDbStatusBadge('error', 'Нет связи с Firebase');
+          renderAll();
+        }
+      }
+
       function initFirebase() {
         try {
           const savedNode = localStorage.getItem(NODE_STORAGE_KEY);
           if (savedNode) state.rtdbNode = savedNode;
         } catch (e) {}
 
+        // Always read live events from Firebase immediately (even without login, zero phantom events)
+        fetchPublicRtdbEvents();
+
         if (typeof window.firebase === 'undefined') {
-          updateDbStatusBadge('demo', 'Локальный демо-режим');
           return;
         }
 
@@ -1668,6 +1753,9 @@
           }
           fbAuth = firebase.auth();
           fbDb = firebase.database();
+
+          // Subscribe live to RTDB right away (public read)
+          subscribeToRtdbNode(state.rtdbNode);
 
           fbAuth.onAuthStateChanged(function (user) {
             if (user) {
@@ -1679,11 +1767,8 @@
             } else {
               state.authUser = null;
               state.assignedRole = null;
-              state.firebaseConnected = false;
-              if (fbEventsRef) fbEventsRef.off();
               if (fbRolesRef) fbRolesRef.off();
-              updateDbStatusBadge('demo', 'Демо · Войдите в Firebase');
-              loadLocalFallbackEvents();
+              updateDbStatusBadge(state.firebaseConnected ? 'live' : 'demo', state.firebaseConnected ? 'Firebase · Гость (чтение)' : 'Подключение...');
               renderAll();
             }
           });
@@ -1706,7 +1791,7 @@
       }
 
       function getEventPayout(ev) {
-        if (!ev || ev.status !== 'can') return 0;
+        if (!ev || (ev.status !== 'can' && !ev.casted)) return 0;
         const t = TARIFFS[ev.tariff] || TARIFFS.none;
         const count = Math.max(1, parseInt(ev.gamesCount, 10) || 1);
         return t.price * count;
@@ -1892,10 +1977,11 @@
         } else {
           authLabel.textContent = 'Войти (Firebase)';
           adminBtn.classList.add('hidden');
-          switcherWrap.classList.remove('hidden');
+          switcherWrap.classList.add('hidden');
         }
+        finBtn.classList.toggle('hidden', !state.authUser);
 
-        if (state.showFinance) {
+        if (canSeeFinance()) {
           finSec.classList.remove('hidden');
           finLabel.textContent = 'Финансы: вкл';
           finBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/35 text-xs sm:text-sm font-medium transition-colors';
@@ -1903,6 +1989,9 @@
           finSec.classList.add('hidden');
           finLabel.textContent = 'Финансы: скрыты';
           finBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-zinc-400 border border-zinc-700/80 text-xs sm:text-sm font-medium transition-colors';
+        }
+        if (!state.authUser) {
+          finBtn.classList.add('hidden');
         }
 
         if (canManageEvents()) {
@@ -1925,9 +2014,12 @@
         } else if (canManageEvents()) {
           banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-red-600/10 border-red-500/30 text-red-100';
           banner.innerHTML = '<span><strong class="text-white">' + (isAdminUser() ? 'Админ · Режим Менеджера:' : 'Режим Менеджера:') + '</strong> кликните на день календаря, чтобы внести турнир, классификацию дат и заметку менеджера. ' + (!state.authUser ? 'Войдите в Firebase для синхронизации с базой.' : 'Изменения сохраняются в Realtime Database.') + '</span>';
+        } else if (!state.authUser) {
+          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-zinc-900/90 border-zinc-700/80 text-zinc-300';
+          banner.innerHTML = '<span><strong class="text-white">Гостевой просмотр:</strong> расписание загружается напрямую из Firebase Realtime Database. Чтобы отмечать касты, редактировать турниры и видеть блок выплат — нажмите <strong class="text-red-400">«Войти (Firebase)»</strong>.</span>';
         } else {
           banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-zinc-900/90 border-zinc-700/80 text-zinc-200';
-          banner.innerHTML = '<span><strong class="text-red-400">' + (isAdminUser() ? 'Админ · Режим Кастера:' : 'Режим Кастера:') + '</strong> отмечайте доступность, выбирайте тариф после каста и ведите заметку кастера. ' + (!state.authUser ? 'Войдите через кнопку «Войти (Firebase)» для загрузки данных вашей базы.' : 'Синхронизировано с Realtime Database.') + '</span>';
+          banner.innerHTML = '<span><strong class="text-red-400">' + (isAdminUser() ? 'Админ · Режим Кастера:' : 'Режим Кастера:') + '</strong> отмечайте доступность, выбирайте тариф после каста и ведите заметку кастера. Синхронизировано с Realtime Database.</span>';
         }
       }
 
@@ -2097,7 +2189,7 @@
             html += '<div class="flex items-center justify-between gap-1 mt-0.5 text-[10px] opacity-85">';
             html += '<span class="truncate">' + ro.label + (ev.time ? ' · ' + escapeHtml(ev.time.split(' ')[0]) : '') + '</span>';
             html += '<span class="shrink-0 flex items-center gap-1">';
-            if (state.showFinance && payout > 0) {
+            if (canSeeFinance() && payout > 0) {
               html += '<span class="font-bold text-emerald-300">' + formatRub(payout) + '</span>';
             }
             if (ev.link) {
@@ -2137,7 +2229,7 @@
           html += '<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + ro.badgeCls + '">' + ro.iconSvg + ro.fullLabel + '</span>';
           html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + st.badgeCls + '">' + st.icon + ' ' + st.fullLabel + '</span>';
           html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + gt.badgeCls + '">' + gt.shortTag + ' ' + gt.label + '</span>';
-          if (state.showFinance && ev.tariff !== 'none') {
+          if (canSeeFinance() && ev.tariff !== 'none') {
             html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + tf.badgeCls + '">' + tf.shortLabel + (ev.gamesCount > 1 ? ' ×' + ev.gamesCount : '') + (payout > 0 ? ' = ' + formatRub(payout) : '') + '</span>';
           }
           html += '<span class="text-xs text-zinc-400 font-medium">' + formatDateRange(ev.startDate, ev.endDate) + (ev.time ? ' · ' + escapeHtml(ev.time) : '') + '</span>';
@@ -2158,7 +2250,7 @@
             if (ev.casterNote) {
               html += '<p class="text-xs text-zinc-200 bg-zinc-800/70 border border-zinc-700/70 rounded-lg px-2.5 py-1.5"><span class="text-white font-semibold">Кастер:</span> ' + escapeHtml(ev.casterNote) + '</p>';
             }
-            if (state.showFinance && ev.tariffReason) {
+            if (canSeeFinance() && ev.tariffReason) {
               html += '<p class="sm:col-span-2 text-xs text-amber-200/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5"><span class="text-amber-300 font-semibold">Пометка по тарифу (CEO):</span> ' + escapeHtml(ev.tariffReason) + '</p>';
             }
             html += '</div>';
@@ -2172,7 +2264,7 @@
             html += '<button type="button" data-quick-status="cannot" data-event-id="' + escapeHtml(ev.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'cannot' ? 'bg-red-600 text-white border-red-500' : 'bg-surface-950 text-red-300 border-red-500/35 hover:bg-red-600/15') + '">✕ Не смогу</button>';
             html += '<button type="button" data-quick-status="pending" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'pending' ? 'bg-amber-500 text-zinc-950 border-amber-400' : 'bg-surface-950 text-amber-300 border-amber-500/30 hover:bg-amber-500/15') + '">?</button>';
             html += '</div>';
-            if (state.showFinance) {
+            if (canSeeFinance()) {
               html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф матча" class="bg-surface-950 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-red-500">';
               html += '<option value="none"' + (ev.tariff === 'none' ? ' selected' : '') + '>Тариф: не задан</option>';
               html += '<option value="bo1"' + (ev.tariff === 'bo1' ? ' selected' : '') + '>BO1 · 300 ₽</option>';
@@ -2194,7 +2286,7 @@
         const canMark = canMarkCasterStatus();
 
         if (!events.length) {
-          container.innerHTML = '<p class="text-xs text-zinc-500 py-2">Нет турниров в текущем месяце по выбранным фильтрам.</p>';
+          container.innerHTML = '<p class="text-xs text-zinc-500 py-2">' + (state.initialLoadDone ? 'Нет турниров в текущем месяце по выбранным фильтрам.' : 'Загрузка событий из Firebase Realtime Database...') + '</p>';
           return;
         }
 
@@ -2212,7 +2304,7 @@
           html += '<button type="button" data-open-event="' + escapeHtml(ev.id) + '" class="text-xs sm:text-sm font-semibold text-white hover:text-red-400 truncate text-left">' + escapeHtml(ev.title) + '</button>';
           html += '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ' + gt.badgeCls + '">' + gt.shortTag + ' ' + gt.label + '</span>';
           html += '<span class="text-[11px] text-zinc-400 shrink-0">' + formatDateRange(ev.startDate, ev.endDate) + '</span>';
-          if (state.showFinance && payout > 0) {
+          if (canSeeFinance() && payout > 0) {
             html += '<span class="text-[11px] font-bold text-emerald-400 shrink-0">· ' + formatRub(payout) + '</span>';
           }
           html += '</div>';
@@ -2230,7 +2322,7 @@
 
           if (canMark) {
             html += '<div class="flex items-center gap-1.5 shrink-0 flex-wrap">';
-            if (state.showFinance) {
+            if (canSeeFinance()) {
               html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф" class="bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-red-500">';
               html += '<option value="none"' + (ev.tariff === 'none' ? ' selected' : '') + '>Тариф —</option>';
               html += '<option value="bo1"' + (ev.tariff === 'bo1' ? ' selected' : '') + '>BO1 (300₽)</option>';
@@ -2394,7 +2486,7 @@
         });
 
         const detailFinBlock = document.getElementById('detailFinanceBlock');
-        if (state.showFinance) detailFinBlock.classList.remove('hidden');
+        if (canSeeFinance()) detailFinBlock.classList.remove('hidden');
         else detailFinBlock.classList.add('hidden');
 
         const payout = getEventPayout(ev);
@@ -2662,6 +2754,20 @@
           showToast('Подключён узел RTDB: /' + val);
         });
 
+        document.getElementById('repairLegacyDbBtn').addEventListener('click', function () {
+          if (!isAdminUser() || !fbDb || !state.events.length) return;
+          const updates = {};
+          state.events.forEach(function (ev) {
+            const path = ev._rtdbPath || (state.rtdbNode + '/' + ev.id);
+            updates[path] = buildCompatiblePayload(ev);
+          });
+          fbDb.ref().update(updates).then(function () {
+            showToast('Все записи (' + state.events.length + ' шт.) приведены к единому формату');
+          }).catch(function (err) {
+            showToast('Ошибка обновления базы: ' + (err && err.message ? err.message : ''), 'error');
+          });
+        });
+
         document.getElementById('roleManagerBtn').addEventListener('click', function () {
           state.role = 'manager';
           renderAll();
@@ -2704,8 +2810,9 @@
         });
 
         document.getElementById('todayBtn').addEventListener('click', function () {
-          state.year = 2026;
-          state.month = 11;
+          const now = new Date();
+          state.year = now.getFullYear();
+          state.month = now.getMonth();
           renderAll();
         });
 
@@ -3066,16 +3173,12 @@
         });
 
         document.getElementById('resetDemoBtn').addEventListener('click', function () {
-          state.events = JSON.parse(JSON.stringify(DEFAULT_EVENTS)).map(function (e) { return normalizeEvent(e); });
-          state.year = 2026;
-          state.month = 11;
           state.rosterFilter = 'all';
           state.statusFilter = 'all';
           state.typeFilter = 'all';
-          syncAllEventsToBackend();
           closeDataModal();
-          renderAll();
-          showToast('Демо-данные восстановлены');
+          fetchPublicRtdbEvents();
+          showToast('Данные перечитаны из Firebase');
         });
 
         document.addEventListener('keydown', function (e) {
@@ -3122,7 +3225,13 @@
         acadImg.src = 'logo-acad.png';
       }
 
-      loadLocalFallbackEvents();
+      // Apply embedded EE logos immediately, then upgrade to repo logo-main.png / logo-acad.png when hosted in Git
+      (function () {
+        const hdr = document.getElementById('headerLogoWrap');
+        if (hdr) hdr.innerHTML = '<img src="' + FALLBACK_LOGO_MAIN + '" alt="Eclipse Enforces" class="w-full h-full object-contain" />';
+        applyStaticTeamIcons();
+      })();
+
       bindEvents();
       renderAll();
       preloadRepoLogos();
