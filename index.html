@@ -6,6 +6,9 @@
   <title>Eclipse Enforces — Календарь кастера</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -90,14 +93,31 @@
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white uppercase">Eclipse Enforces</h1>
               <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-red-600/20 text-red-300 border border-red-500/40">Cast Hub</span>
+              <span id="dbStatusBadge" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-700">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                <span>Подключение...</span>
+              </span>
             </div>
             <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Календарь кастера · Основной и Академический составы</p>
           </div>
         </div>
 
-        <!-- Role Switcher & Primary Actions -->
+        <!-- Auth, Role Switcher & Primary Actions -->
         <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex items-center bg-surface-950 p-1 rounded-xl border border-zinc-800" role="group" aria-label="Переключатель роли">
+          <!-- Auth Account Pill -->
+          <button id="openAuthModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-950 hover:bg-surface-800 text-zinc-200 border border-red-500/40 text-xs font-semibold transition-colors">
+            <i data-lucide="log-in" class="w-3.5 h-3.5 text-red-400"></i>
+            <span id="authBtnLabel">Войти (Firebase)</span>
+          </button>
+
+          <!-- Admin Role Management Button (visible only for Admin) -->
+          <button id="adminRolesBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 text-xs font-semibold transition-colors">
+            <i data-lucide="shield" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Роли (Админ)</span>
+          </button>
+
+          <!-- Role Switcher (Active for Admin or Demo mode; locked display for assigned non-admin users) -->
+          <div id="roleSwitcherWrap" class="inline-flex items-center bg-surface-950 p-1 rounded-xl border border-zinc-800" role="group" aria-label="Переключатель роли">
             <button id="roleManagerBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
               <i data-lucide="briefcase" class="w-4 h-4"></i>
               <span>Менеджер</span>
@@ -130,7 +150,7 @@
         </div>
       </div>
 
-      <!-- Active Role Banner -->
+      <!-- Active Role & Auth Banner -->
       <div id="roleBanner" class="mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap"></div>
     </header>
 
@@ -181,7 +201,7 @@
       </div>
     </section>
 
-    <!-- Finance & Payouts Panel (Visible to Caster & Manager, toggleable for privacy) -->
+    <!-- Finance & Payouts Panel -->
     <section id="financeSection" class="bg-surface-900 border border-red-900/45 rounded-2xl p-4 sm:p-5 shadow-lg shadow-black/30">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-start gap-3">
@@ -388,6 +408,120 @@
     </section>
   </div>
 
+  <!-- Firebase Auth Modal -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-surface-900 border border-red-600/45 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="h-1.5 w-full bg-gradient-to-r from-red-700 via-red-500 to-red-700"></div>
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-red-400"></i>
+          <h3 class="text-base sm:text-lg font-bold text-white">Авторизация · Eclipse Enforces</h3>
+        </div>
+        <button id="closeAuthModalBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Logged-in State View -->
+      <div id="authSignedInBox" class="hidden p-5 space-y-4">
+        <div class="bg-surface-950 border border-zinc-800 rounded-xl p-4 space-y-2">
+          <div class="text-xs text-zinc-400">Текущий аккаунт</div>
+          <div id="authUserEmail" class="text-sm font-bold text-white break-all"></div>
+          <div class="flex items-center gap-2 pt-1">
+            <span class="text-xs text-zinc-400">Назначенная роль:</span>
+            <span id="authUserRoleBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full border"></span>
+          </div>
+          <div id="authDbPathInfo" class="text-[11px] text-zinc-500 pt-1 border-t border-zinc-800/80"></div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <button id="authOpenAdminBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-semibold text-amber-200 transition-colors">
+            Назначить роли
+          </button>
+          <button id="logoutBtn" type="button" class="ml-auto px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-colors">
+            Выйти из аккаунта
+          </button>
+        </div>
+      </div>
+
+      <!-- Login Form View -->
+      <form id="authLoginForm" class="p-5 space-y-3.5">
+        <p class="text-xs text-zinc-400 leading-relaxed">
+          Вход по Email и паролю из Firebase Authentication (пользователи добавляются вручную в Firebase Console). Админ: <strong class="text-red-300">semagromow@gmail.com</strong>.
+        </p>
+
+        <div id="authErrorBox" class="hidden px-3 py-2 rounded-xl bg-red-950/80 border border-red-500/50 text-xs text-red-200"></div>
+
+        <div>
+          <label for="authEmailInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">Email</label>
+          <input id="authEmailInput" type="email" required placeholder="name@example.com" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+        </div>
+
+        <div>
+          <label for="authPasswordInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">Пароль</label>
+          <input id="authPasswordInput" type="password" required placeholder="••••••••" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button id="continueDemoBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors">
+            Остаться в демо
+          </button>
+          <button id="authSubmitBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-bold transition-colors shadow-md shadow-red-600/25">
+            Войти
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Role Management Modal (semagromow@gmail.com) -->
+  <div id="adminRolesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-surface-900 border border-amber-500/45 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between bg-amber-500/10 shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield" class="w-5 h-5 text-amber-400"></i>
+          <h3 class="text-base sm:text-lg font-bold text-white">Управление ролями (Админ)</h3>
+        </div>
+        <button id="closeAdminRolesBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <p class="text-xs text-zinc-300 leading-relaxed">
+          Назначайте роли пользователям по их email из Firebase Authentication. Роли сохраняются в Realtime Database (<code class="text-amber-300">/userRoles</code>) и применяются сразу при входе.
+        </p>
+
+        <form id="assignRoleForm" class="flex flex-col sm:flex-row gap-2">
+          <input id="assignRoleEmail" type="email" required placeholder="user@gmail.com" class="flex-1 bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+          <select id="assignRoleSelect" class="bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
+            <option value="caster">Кастер</option>
+            <option value="manager">Менеджер</option>
+            <option value="ceo">CEO (просмотр + финансы)</option>
+            <option value="admin">Администратор</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition-colors shrink-0">
+            Назначить
+          </button>
+        </form>
+
+        <div class="space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Назначенные пользователи</div>
+          <div id="rolesListContainer" class="space-y-1.5"></div>
+        </div>
+
+        <div class="bg-surface-950/80 border border-zinc-800 rounded-xl p-3 space-y-2">
+          <div class="text-xs font-semibold text-zinc-300">Узел турниров в Realtime Database</div>
+          <div class="flex gap-2">
+            <input id="rtdbNodeInput" type="text" placeholder="events" class="flex-1 bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-red-500" />
+            <button id="switchRtdbNodeBtn" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs font-semibold text-white transition-colors">
+              Переподключить
+            </button>
+          </div>
+          <p class="text-[11px] text-zinc-500">Если старые игры лежали под другим ключом (например, <code class="text-zinc-300">tournaments</code> или <code class="text-zinc-300">matches</code>), укажите его здесь — календарь подхватит данные автоматически.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Event Detail & Caster Marking Modal -->
   <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
     <div class="bg-surface-900 border border-zinc-700/90 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
@@ -494,7 +628,6 @@
 
         <!-- Separated Notes Section: Manager Note vs Caster Note -->
         <div class="grid grid-cols-1 gap-3 pt-1">
-          <!-- Manager Note Field -->
           <div id="detailManagerNoteWrap" class="bg-red-950/25 border border-red-800/40 rounded-xl p-3 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <label for="detailManagerNote" class="text-xs font-semibold text-red-300 flex items-center gap-1.5">
@@ -511,7 +644,6 @@
             </div>
           </div>
 
-          <!-- Caster Note Field -->
           <div class="bg-zinc-900/90 border border-zinc-700/80 rounded-xl p-3 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <label for="detailCasterNote" class="text-xs font-semibold text-zinc-200 flex items-center gap-1.5">
@@ -709,7 +841,7 @@
       </div>
       <div class="p-5 space-y-4">
         <p class="text-xs sm:text-sm text-zinc-400">
-          Все изменения сохраняются локально в браузере. Вы можете выгрузить расписание в JSON, чтобы передать менеджеру, или загрузить обновленный файл.
+          При входе через Firebase данные синхронизируются с Realtime Database автоматически. Здесь можно сделать резервную копию JSON или импортировать список турниров.
         </p>
         <textarea id="jsonTextarea" rows="7" class="w-full bg-surface-950 border border-zinc-700 rounded-xl p-3 text-xs font-mono text-zinc-300 focus:outline-none focus:border-red-500 custom-scroll"></textarea>
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -735,6 +867,24 @@
   <script>
     (function () {
       const STORAGE_KEY = 'eclipse_enforces_calendar_v2';
+      const NODE_STORAGE_KEY = 'eclipse_enforces_rtdb_node';
+      const SUPER_ADMIN_EMAIL = 'semagromow@gmail.com';
+
+      // Firebase project configuration
+      const firebaseConfig = {
+        apiKey: "AIzaSyCadNGo9U7BnliTz9YB_1ipDOUrjzVmbRc",
+        authDomain: "ee-caster-calendar.firebaseapp.com",
+        databaseURL: "https://ee-caster-calendar-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "ee-caster-calendar",
+        storageBucket: "ee-caster-calendar.firebasestorage.app",
+        messagingSenderId: "116987079851",
+        appId: "1:116987079851:web:f17fc61c798f0d43029bee"
+      };
+
+      let fbAuth = null;
+      let fbDb = null;
+      let fbEventsRef = null;
+      let fbRolesRef = null;
 
       const MONTHS_RU = [
         'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
@@ -746,7 +896,6 @@
         'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
       ];
 
-      // Custom inline SVG team emblems for Main & Academy rosters
       const TEAM_ICONS = {
         main: '<svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0 inline-block" fill="none" aria-hidden="true"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>',
         academy: '<svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0 inline-block" fill="none" aria-hidden="true"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>'
@@ -795,6 +944,13 @@
           dashed: true,
           hint: 'Организаторы выдают расписание в день матча (TBA).'
         }
+      };
+
+      const ROLE_LABELS = {
+        admin: { label: 'Администратор', badgeCls: 'bg-amber-500/20 text-amber-300 border-amber-500/45' },
+        manager: { label: 'Менеджер', badgeCls: 'bg-red-600/20 text-red-200 border-red-500/45' },
+        caster: { label: 'Кастер', badgeCls: 'bg-zinc-800 text-zinc-100 border-zinc-600' },
+        ceo: { label: 'CEO', badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' }
       };
 
       const DEFAULT_EVENTS = [
@@ -1043,10 +1199,15 @@
       const TODAY_STR = '2026-12-03';
 
       let state = {
-        role: 'caster', // 'manager' | 'caster'
-        view: 'calendar', // 'calendar' | 'list'
+        role: 'caster', // active UI role: 'manager' | 'caster' | 'ceo'
+        authUser: null, // { email, uid } or null (demo mode)
+        assignedRole: null, // 'admin' | 'manager' | 'caster' | 'ceo' | null
+        userRolesMap: {}, // { sanitizedEmail: { email, role } }
+        firebaseConnected: false,
+        rtdbNode: 'events',
+        view: 'calendar',
         year: 2026,
-        month: 11, // 0-indexed -> 11 = December 2026
+        month: 11,
         rosterFilter: 'all',
         statusFilter: 'all',
         typeFilter: 'all',
@@ -1055,43 +1216,319 @@
         selectedEventId: null
       };
 
-      function normalizeEvent(ev) {
-        return {
-          id: ev.id || ('ev-' + Date.now() + Math.random()),
-          title: ev.title || 'Без названия',
-          roster: ev.roster === 'academy' ? 'academy' : 'main',
-          gameType: GAME_TYPES[ev.gameType] ? ev.gameType : 'confirmed',
-          startDate: ev.startDate || TODAY_STR,
-          endDate: ev.endDate || ev.startDate || TODAY_STR,
-          time: ev.time || '',
-          link: ev.link || '',
-          managerNote: ev.managerNote || '',
-          casterNote: ev.casterNote || '',
-          status: ['can', 'cannot', 'pending'].includes(ev.status) ? ev.status : 'pending',
-          tariff: TARIFFS[ev.tariff] ? ev.tariff : 'none',
-          gamesCount: Math.max(1, parseInt(ev.gamesCount, 10) || 1),
-          tariffReason: ev.tariffReason || ''
-        };
+      function sanitizeEmailKey(email) {
+        return String(email || '').trim().toLowerCase().replace(/[.#$\[\]\/]/g, ',');
       }
 
-      function loadEvents() {
+      function isSuperAdmin() {
+        return !!(state.authUser && state.authUser.email && state.authUser.email.toLowerCase() === SUPER_ADMIN_EMAIL);
+      }
+
+      function isAdminUser() {
+        return isSuperAdmin() || state.assignedRole === 'admin';
+      }
+
+      function canManageEvents() {
+        if (!state.authUser) return state.role === 'manager'; // Demo mode allows testing both
+        if (isAdminUser()) return state.role === 'manager';
+        return state.assignedRole === 'manager';
+      }
+
+      function canMarkCasterStatus() {
+        if (!state.authUser) return true;
+        if (isAdminUser()) return true;
+        return state.assignedRole === 'caster' || state.assignedRole === 'manager';
+      }
+
+      function canEditManagerNote() {
+        return canManageEvents();
+      }
+
+      function canEditCasterNote() {
+        if (!state.authUser) return state.role === 'caster';
+        if (isAdminUser()) return state.role === 'caster';
+        return state.assignedRole === 'caster';
+      }
+
+      // Normalize both new and legacy RTDB records cleanly
+      function normalizeEvent(ev, fallbackKey) {
+        const raw = ev && typeof ev === 'object' ? ev : {};
+        const rawRoster = String(raw.roster || raw.team || raw.squad || 'main').toLowerCase();
+        const roster = (rawRoster.includes('acad') || rawRoster.includes('акад')) ? 'academy' : 'main';
+
+        const rawStatus = String(raw.status || raw.casterStatus || raw.availability || 'pending').toLowerCase();
+        let status = 'pending';
+        if (rawStatus === 'can' || rawStatus === 'yes' || rawStatus === 'ok' || rawStatus === 'confirmed' || rawStatus === 'available') {
+          status = 'can';
+        } else if (rawStatus === 'cannot' || rawStatus === 'no' || rawStatus === 'busy' || rawStatus === 'declined' || rawStatus === 'unavailable') {
+          status = 'cannot';
+        }
+
+        const startDate = raw.startDate || raw.date || raw.start_date || TODAY_STR;
+        const endDate = raw.endDate || raw.end_date || startDate;
+
+        return Object.assign({}, raw, {
+          id: String(raw.id || fallbackKey || ('ev-' + Date.now() + '-' + Math.floor(Math.random() * 1000))),
+          title: raw.title || raw.name || raw.tournament || 'Без названия',
+          roster: roster,
+          gameType: GAME_TYPES[raw.gameType] ? raw.gameType : 'confirmed',
+          startDate: startDate,
+          endDate: endDate >= startDate ? endDate : startDate,
+          time: raw.time || raw.startTime || '',
+          link: raw.link || raw.url || '',
+          managerNote: raw.managerNote || raw.note || raw.description || '',
+          casterNote: raw.casterNote || raw.comment || '',
+          status: status,
+          tariff: TARIFFS[raw.tariff] ? raw.tariff : 'none',
+          gamesCount: Math.max(1, parseInt(raw.gamesCount, 10) || 1),
+          tariffReason: raw.tariffReason || ''
+        });
+      }
+
+      function parseRtdbSnapshotToEvents(val) {
+        if (!val) return [];
+        if (Array.isArray(val)) {
+          return val.filter(Boolean).map(function (item, idx) {
+            return normalizeEvent(item, 'idx-' + idx);
+          });
+        }
+        if (typeof val === 'object') {
+          return Object.keys(val)
+            .filter(function (k) { return val[k] && typeof val[k] === 'object'; })
+            .map(function (k) { return normalizeEvent(val[k], k); });
+        }
+        return [];
+      }
+
+      function loadLocalFallbackEvents() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
-              state.events = parsed.map(normalizeEvent);
+              state.events = parsed.map(function (e, i) { return normalizeEvent(e, 'loc-' + i); });
               return;
             }
           }
         } catch (e) {}
-        state.events = JSON.parse(JSON.stringify(DEFAULT_EVENTS)).map(normalizeEvent);
+        state.events = JSON.parse(JSON.stringify(DEFAULT_EVENTS)).map(function (e) { return normalizeEvent(e); });
       }
 
-      function saveEvents() {
+      function saveLocalFallbackEvents() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.events));
         } catch (e) {}
+      }
+
+      function persistEventToBackend(ev) {
+        saveLocalFallbackEvents();
+        if (fbDb && state.authUser && state.firebaseConnected) {
+          try {
+            fbDb.ref(state.rtdbNode + '/' + ev.id).set(ev).catch(function (err) {
+              showToast('Ошибка записи в Firebase: ' + (err && err.message ? err.message : 'нет прав'), 'error');
+            });
+          } catch (e) {}
+        }
+      }
+
+      function deleteEventFromBackend(eventId) {
+        saveLocalFallbackEvents();
+        if (fbDb && state.authUser && state.firebaseConnected) {
+          try {
+            fbDb.ref(state.rtdbNode + '/' + eventId).remove().catch(function (err) {
+              showToast('Ошибка удаления в Firebase: ' + (err && err.message ? err.message : 'нет прав'), 'error');
+            });
+          } catch (e) {}
+        }
+      }
+
+      function syncAllEventsToBackend() {
+        saveLocalFallbackEvents();
+        if (fbDb && state.authUser && state.firebaseConnected) {
+          const payload = {};
+          state.events.forEach(function (ev) {
+            payload[ev.id] = ev;
+          });
+          try {
+            fbDb.ref(state.rtdbNode).set(payload).catch(function (err) {
+              showToast('Ошибка синхронизации с Firebase: ' + (err && err.message ? err.message : 'нет прав'), 'error');
+            });
+          } catch (e) {}
+        }
+      }
+
+      function updateDbStatusBadge(mode, text) {
+        const el = document.getElementById('dbStatusBadge');
+        if (!el) return;
+        let dot = 'bg-amber-400';
+        let cls = 'bg-zinc-900 text-zinc-400 border-zinc-700';
+        if (mode === 'live') {
+          dot = 'bg-emerald-400';
+          cls = 'bg-emerald-500/10 text-emerald-300 border-emerald-500/35';
+        } else if (mode === 'error') {
+          dot = 'bg-red-500';
+          cls = 'bg-red-500/10 text-red-300 border-red-500/35';
+        }
+        el.className = 'inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full border ' + cls;
+        el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full ' + dot + '"></span><span>' + escapeHtml(text) + '</span>';
+      }
+
+      function subscribeToRtdbNode(nodeName) {
+        if (!fbDb) return;
+        if (fbEventsRef) {
+          fbEventsRef.off();
+        }
+        state.rtdbNode = nodeName || 'events';
+        try {
+          localStorage.setItem(NODE_STORAGE_KEY, state.rtdbNode);
+        } catch (e) {}
+        const nodeInput = document.getElementById('rtdbNodeInput');
+        if (nodeInput) nodeInput.value = state.rtdbNode;
+
+        fbEventsRef = fbDb.ref(state.rtdbNode);
+        fbEventsRef.on('value', function (snapshot) {
+          const val = snapshot.val();
+          state.firebaseConnected = true;
+          updateDbStatusBadge('live', 'Firebase RTDB · /' + state.rtdbNode);
+          if (val) {
+            state.events = parseRtdbSnapshotToEvents(val);
+            saveLocalFallbackEvents();
+            renderAll();
+          } else {
+            // Auto-probe common legacy nodes once if /events is empty
+            autoDetectLegacyRtdbNode(nodeName);
+          }
+        }, function (err) {
+          state.firebaseConnected = false;
+          updateDbStatusBadge('error', 'RTDB: нужен вход / права');
+          if (err && err.code === 'PERMISSION_DENIED') {
+            showToast('Войдите в аккаунт Firebase, чтобы загрузить данные базы', 'error');
+          }
+        });
+      }
+
+      function autoDetectLegacyRtdbNode(currentNode) {
+        if (!fbDb || currentNode !== 'events') {
+          renderAll();
+          return;
+        }
+        const candidates = ['tournaments', 'matches', 'calendar', 'schedule', 'games'];
+        fbDb.ref('/').once('value').then(function (rootSnap) {
+          const rootVal = rootSnap.val();
+          if (!rootVal || typeof rootVal !== 'object') {
+            renderAll();
+            return;
+          }
+          // Check known candidate keys first
+          for (let i = 0; i < candidates.length; i++) {
+            const key = candidates[i];
+            if (rootVal[key] && typeof rootVal[key] === 'object') {
+              const found = parseRtdbSnapshotToEvents(rootVal[key]);
+              if (found.length > 0) {
+                showToast('Найдены старые данные в /' + key + ' (' + found.length + ' шт.)');
+                subscribeToRtdbNode(key);
+                return;
+              }
+            }
+          }
+          // Fallback: check if root itself stores event objects directly (ignoring userRoles)
+          const rootEvents = [];
+          Object.keys(rootVal).forEach(function (k) {
+            if (k === 'userRoles' || k === 'roles' || k === 'users') return;
+            const item = rootVal[k];
+            if (item && typeof item === 'object' && (item.title || item.name || item.tournament || item.date || item.startDate)) {
+              rootEvents.push(normalizeEvent(item, k));
+            }
+          });
+          if (rootEvents.length > 0) {
+            state.events = rootEvents;
+            saveLocalFallbackEvents();
+            showToast('Загружены данные из корня Firebase (' + rootEvents.length + ' шт.)');
+          }
+          renderAll();
+        }).catch(function () {
+          renderAll();
+        });
+      }
+
+      function subscribeToUserRoles() {
+        if (!fbDb) return;
+        if (fbRolesRef) fbRolesRef.off();
+        fbRolesRef = fbDb.ref('userRoles');
+        fbRolesRef.on('value', function (snap) {
+          const val = snap.val() || {};
+          state.userRolesMap = val;
+          resolveCurrentUserRole();
+          renderRolesList();
+          renderAll();
+        }, function () {
+          resolveCurrentUserRole();
+          renderAll();
+        });
+      }
+
+      function resolveCurrentUserRole() {
+        if (!state.authUser || !state.authUser.email) {
+          state.assignedRole = null;
+          return;
+        }
+        const emailLower = state.authUser.email.toLowerCase();
+        if (emailLower === SUPER_ADMIN_EMAIL) {
+          state.assignedRole = 'admin';
+          return;
+        }
+        const key = sanitizeEmailKey(emailLower);
+        const rec = state.userRolesMap[key];
+        if (rec && rec.role && ROLE_LABELS[rec.role]) {
+          state.assignedRole = rec.role;
+          if (rec.role === 'manager' || rec.role === 'caster' || rec.role === 'ceo') {
+            state.role = rec.role;
+          }
+        } else {
+          state.assignedRole = 'caster';
+          state.role = 'caster';
+        }
+      }
+
+      function initFirebase() {
+        try {
+          const savedNode = localStorage.getItem(NODE_STORAGE_KEY);
+          if (savedNode) state.rtdbNode = savedNode;
+        } catch (e) {}
+
+        if (typeof window.firebase === 'undefined') {
+          updateDbStatusBadge('demo', 'Локальный демо-режим');
+          return;
+        }
+
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          fbAuth = firebase.auth();
+          fbDb = firebase.database();
+
+          fbAuth.onAuthStateChanged(function (user) {
+            if (user) {
+              state.authUser = { email: user.email || '', uid: user.uid };
+              subscribeToUserRoles();
+              subscribeToRtdbNode(state.rtdbNode);
+              closeAuthModal();
+              showToast('Вы вошли как ' + (user.email || 'пользователь'));
+            } else {
+              state.authUser = null;
+              state.assignedRole = null;
+              state.firebaseConnected = false;
+              if (fbEventsRef) fbEventsRef.off();
+              if (fbRolesRef) fbRolesRef.off();
+              updateDbStatusBadge('demo', 'Демо · Войдите в Firebase');
+              loadLocalFallbackEvents();
+              renderAll();
+            }
+          });
+        } catch (err) {
+          updateDbStatusBadge('error', 'Firebase: ошибка init');
+        }
       }
 
       function escapeHtml(str) {
@@ -1271,11 +1708,31 @@
       function renderRoleUI() {
         const mgrBtn = document.getElementById('roleManagerBtn');
         const cstBtn = document.getElementById('roleCasterBtn');
+        const switcherWrap = document.getElementById('roleSwitcherWrap');
         const addBtn = document.getElementById('addEventHeaderBtn');
+        const adminBtn = document.getElementById('adminRolesBtn');
+        const authLabel = document.getElementById('authBtnLabel');
         const banner = document.getElementById('roleBanner');
         const finBtn = document.getElementById('toggleFinanceBtn');
         const finLabel = document.getElementById('toggleFinanceLabel');
         const finSec = document.getElementById('financeSection');
+
+        // Auth button & Admin button
+        if (state.authUser) {
+          const rMeta = ROLE_LABELS[state.assignedRole] || ROLE_LABELS.caster;
+          authLabel.textContent = state.authUser.email.split('@')[0] + ' · ' + rMeta.label;
+          if (isAdminUser()) {
+            adminBtn.classList.remove('hidden');
+            switcherWrap.classList.remove('hidden');
+          } else {
+            adminBtn.classList.add('hidden');
+            switcherWrap.classList.add('hidden');
+          }
+        } else {
+          authLabel.textContent = 'Войти (Firebase)';
+          adminBtn.classList.add('hidden');
+          switcherWrap.classList.remove('hidden');
+        }
 
         if (state.showFinance) {
           finSec.classList.remove('hidden');
@@ -1287,18 +1744,29 @@
           finBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-zinc-400 border border-zinc-700/80 text-xs sm:text-sm font-medium transition-colors';
         }
 
+        if (canManageEvents()) {
+          addBtn.classList.remove('hidden');
+        } else {
+          addBtn.classList.add('hidden');
+        }
+
         if (state.role === 'manager') {
           mgrBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-red-600 text-white shadow-sm shadow-red-600/30';
           cstBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-white';
-          addBtn.classList.remove('hidden');
-          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-red-600/10 border-red-500/30 text-red-100';
-          banner.innerHTML = '<span><strong class="text-white">Режим Менеджера:</strong> кликните на день календаря, чтобы внести турнир, классификацию дат (швейцарка, при победе, примерные) и свою заметку. Финансы и памятка по тарифам доступны для сверки с CEO.</span>';
         } else {
           cstBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-red-600 text-white shadow-sm shadow-red-600/30';
           mgrBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-white';
-          addBtn.classList.add('hidden');
+        }
+
+        if (state.assignedRole === 'ceo') {
+          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-emerald-500/10 border-emerald-500/30 text-emerald-100';
+          banner.innerHTML = '<span><strong class="text-white">Режим CEO:</strong> просмотр расписания, предварительных выплат, обоснований по тяжёлым BO3 и регламента тарификации.</span>';
+        } else if (canManageEvents()) {
+          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-red-600/10 border-red-500/30 text-red-100';
+          banner.innerHTML = '<span><strong class="text-white">' + (isAdminUser() ? 'Админ · Режим Менеджера:' : 'Режим Менеджера:') + '</strong> кликните на день календаря, чтобы внести турнир, классификацию дат и заметку менеджера. ' + (!state.authUser ? 'Войдите в Firebase для синхронизации с базой.' : 'Изменения сохраняются в Realtime Database.') + '</span>';
+        } else {
           banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-zinc-900/90 border-zinc-700/80 text-zinc-200';
-          banner.innerHTML = '<span><strong class="text-red-400">Режим Кастера:</strong> отмечайте доступность, выбирайте тариф после каста (BO1 / BO3 лёгкий / BO3 тяжёлый) и ведите отдельную заметку кастера. Суммы можно скрыть кнопкой «Финансы» перед стримом.</span>';
+          banner.innerHTML = '<span><strong class="text-red-400">' + (isAdminUser() ? 'Админ · Режим Кастера:' : 'Режим Кастера:') + '</strong> отмечайте доступность, выбирайте тариф после каста и ведите заметку кастера. ' + (!state.authUser ? 'Войдите через кнопку «Войти (Firebase)» для загрузки данных вашей базы.' : 'Синхронизировано с Realtime Database.') + '</span>';
         }
       }
 
@@ -1410,6 +1878,7 @@
         const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
         const startOffset = (firstOfMonth.getDay() + 6) % 7;
         const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+        const canAdd = canManageEvents();
 
         const filteredEvents = state.events.filter(matchesFilters);
 
@@ -1435,7 +1904,7 @@
           const hasOverlap = hasMain && hasAcad;
 
           const cellBg = isCurrentMonth ? 'bg-surface-900' : 'bg-surface-950/90 opacity-50';
-          const managerHover = state.role === 'manager' ? 'hover:bg-surface-850/90 cursor-pointer group' : '';
+          const managerHover = canAdd ? 'hover:bg-surface-850/90 cursor-pointer group' : '';
 
           html += '<div class="min-h-[110px] sm:min-h-[134px] p-1.5 sm:p-2 flex flex-col gap-1.5 transition-colors ' + cellBg + ' ' + managerHover + '" data-day-cell="' + dateStr + '">';
           html += '<div class="flex items-center justify-between gap-1">';
@@ -1445,7 +1914,7 @@
           if (hasOverlap) {
             html += '<span title="В этот день играют оба состава" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">⚡2</span>';
           }
-          if (state.role === 'manager') {
+          if (canAdd) {
             html += '<button type="button" data-quick-add="' + dateStr + '" title="Добавить турнир на ' + dateStr + '" class="opacity-0 group-hover:opacity-100 focus:opacity-100 w-5 h-5 rounded bg-zinc-800 hover:bg-red-600 hover:text-white text-zinc-300 flex items-center justify-center text-xs font-bold transition-all">+</button>';
           }
           html += '</div></div>';
@@ -1486,6 +1955,7 @@
       function renderListView() {
         const container = document.getElementById('listSection');
         const events = getFilteredEventsForMonth();
+        const canMark = canMarkCasterStatus();
 
         if (!events.length) {
           container.innerHTML = '<div class="bg-surface-900 border border-zinc-800 rounded-2xl p-8 text-center text-sm text-zinc-400">В этом месяце нет турниров по выбранным фильтрам.</div>';
@@ -1534,21 +2004,23 @@
           }
           html += '</div>';
 
-          html += '<div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2 shrink-0">';
-          html += '<div class="flex items-center gap-1.5">';
-          html += '<button type="button" data-quick-status="can" data-event-id="' + escapeHtml(ev.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'can' ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-surface-950 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15') + '">✓ Откащу</button>';
-          html += '<button type="button" data-quick-status="cannot" data-event-id="' + escapeHtml(ev.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'cannot' ? 'bg-red-600 text-white border-red-500' : 'bg-surface-950 text-red-300 border-red-500/35 hover:bg-red-600/15') + '">✕ Не смогу</button>';
-          html += '<button type="button" data-quick-status="pending" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'pending' ? 'bg-amber-500 text-zinc-950 border-amber-400' : 'bg-surface-950 text-amber-300 border-amber-500/30 hover:bg-amber-500/15') + '">?</button>';
-          html += '</div>';
-          if (state.showFinance) {
-            html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф матча" class="bg-surface-950 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-red-500">';
-            html += '<option value="none"' + (ev.tariff === 'none' ? ' selected' : '') + '>Тариф: не задан</option>';
-            html += '<option value="bo1"' + (ev.tariff === 'bo1' ? ' selected' : '') + '>BO1 · 300 ₽</option>';
-            html += '<option value="bo3_easy"' + (ev.tariff === 'bo3_easy' ? ' selected' : '') + '>BO3 лёгкий · 1 000 ₽</option>';
-            html += '<option value="bo3_hard"' + (ev.tariff === 'bo3_hard' ? ' selected' : '') + '>BO3 тяжёлый · 1 500 ₽</option>';
-            html += '</select>';
+          if (canMark) {
+            html += '<div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2 shrink-0">';
+            html += '<div class="flex items-center gap-1.5">';
+            html += '<button type="button" data-quick-status="can" data-event-id="' + escapeHtml(ev.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'can' ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-surface-950 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15') + '">✓ Откащу</button>';
+            html += '<button type="button" data-quick-status="cannot" data-event-id="' + escapeHtml(ev.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'cannot' ? 'bg-red-600 text-white border-red-500' : 'bg-surface-950 text-red-300 border-red-500/35 hover:bg-red-600/15') + '">✕ Не смогу</button>';
+            html += '<button type="button" data-quick-status="pending" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'pending' ? 'bg-amber-500 text-zinc-950 border-amber-400' : 'bg-surface-950 text-amber-300 border-amber-500/30 hover:bg-amber-500/15') + '">?</button>';
+            html += '</div>';
+            if (state.showFinance) {
+              html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф матча" class="bg-surface-950 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-red-500">';
+              html += '<option value="none"' + (ev.tariff === 'none' ? ' selected' : '') + '>Тариф: не задан</option>';
+              html += '<option value="bo1"' + (ev.tariff === 'bo1' ? ' selected' : '') + '>BO1 · 300 ₽</option>';
+              html += '<option value="bo3_easy"' + (ev.tariff === 'bo3_easy' ? ' selected' : '') + '>BO3 лёгкий · 1 000 ₽</option>';
+              html += '<option value="bo3_hard"' + (ev.tariff === 'bo3_hard' ? ' selected' : '') + '>BO3 тяжёлый · 1 500 ₽</option>';
+              html += '</select>';
+            }
+            html += '</div>';
           }
-          html += '</div>';
           html += '</div>';
         });
 
@@ -1558,6 +2030,7 @@
       function renderQuickPanel() {
         const container = document.getElementById('quickListContainer');
         const events = getFilteredEventsForMonth();
+        const canMark = canMarkCasterStatus();
 
         if (!events.length) {
           container.innerHTML = '<p class="text-xs text-zinc-500 py-2">Нет турниров в текущем месяце по выбранным фильтрам.</p>';
@@ -1594,20 +2067,47 @@
           }
           html += '</div></div>';
 
-          html += '<div class="flex items-center gap-1.5 shrink-0 flex-wrap">';
-          if (state.showFinance) {
-            html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф" class="bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-red-500">';
-            html += '<option value="none"' + (ev.tariff === 'none' ? ' selected' : '') + '>Тариф —</option>';
-            html += '<option value="bo1"' + (ev.tariff === 'bo1' ? ' selected' : '') + '>BO1 (300₽)</option>';
-            html += '<option value="bo3_easy"' + (ev.tariff === 'bo3_easy' ? ' selected' : '') + '>BO3 (1000₽)</option>';
-            html += '<option value="bo3_hard"' + (ev.tariff === 'bo3_hard' ? ' selected' : '') + '>BO3+ (1500₽)</option>';
-            html += '</select>';
+          if (canMark) {
+            html += '<div class="flex items-center gap-1.5 shrink-0 flex-wrap">';
+            if (state.showFinance) {
+              html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф" class="bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-red-500">';
+              html += '<option value="none"' + (ev.tariff === 'none' ? ' selected' : '') + '>Тариф —</option>';
+              html += '<option value="bo1"' + (ev.tariff === 'bo1' ? ' selected' : '') + '>BO1 (300₽)</option>';
+              html += '<option value="bo3_easy"' + (ev.tariff === 'bo3_easy' ? ' selected' : '') + '>BO3 (1000₽)</option>';
+              html += '<option value="bo3_hard"' + (ev.tariff === 'bo3_hard' ? ' selected' : '') + '>BO3+ (1500₽)</option>';
+              html += '</select>';
+            }
+            html += '<button type="button" data-quick-status="can" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'can' ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-surface-900 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15') + '">✓ Откащу</button>';
+            html += '<button type="button" data-quick-status="cannot" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'cannot' ? 'bg-red-600 text-white border-red-500' : 'bg-surface-900 text-red-300 border-red-500/35 hover:bg-red-600/15') + '">✕ Не смогу</button>';
+            html += '<button type="button" data-quick-status="pending" data-event-id="' + escapeHtml(ev.id) + '" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'pending' ? 'bg-amber-500 text-zinc-950 border-amber-400' : 'bg-surface-900 text-amber-300 border-amber-500/30 hover:bg-amber-500/15') + '">?</button>';
+            html += '</div>';
           }
-          html += '<button type="button" data-quick-status="can" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'can' ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-surface-900 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15') + '">✓ Откащу</button>';
-          html += '<button type="button" data-quick-status="cannot" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'cannot' ? 'bg-red-600 text-white border-red-500' : 'bg-surface-900 text-red-300 border-red-500/35 hover:bg-red-600/15') + '">✕ Не смогу</button>';
-          html += '<button type="button" data-quick-status="pending" data-event-id="' + escapeHtml(ev.id) + '" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'pending' ? 'bg-amber-500 text-zinc-950 border-amber-400' : 'bg-surface-900 text-amber-300 border-amber-500/30 hover:bg-amber-500/15') + '">?</button>';
           html += '</div>';
-          html += '</div>';
+        });
+
+        container.innerHTML = html;
+      }
+
+      function renderRolesList() {
+        const container = document.getElementById('rolesListContainer');
+        if (!container) return;
+
+        let html = '<div class="flex items-center justify-between gap-2 bg-surface-950 border border-amber-500/35 rounded-xl px-3 py-2 text-xs">';
+        html += '<span class="font-semibold text-white truncate">' + SUPER_ADMIN_EMAIL + '</span>';
+        html += '<span class="px-2 py-0.5 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/45 font-bold shrink-0">Главный Админ</span>';
+        html += '</div>';
+
+        const keys = Object.keys(state.userRolesMap || {});
+        keys.forEach(function (k) {
+          const item = state.userRolesMap[k];
+          if (!item || !item.email || item.email.toLowerCase() === SUPER_ADMIN_EMAIL) return;
+          const rMeta = ROLE_LABELS[item.role] || ROLE_LABELS.caster;
+          html += '<div class="flex items-center justify-between gap-2 bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs">';
+          html += '<span class="text-zinc-200 truncate">' + escapeHtml(item.email) + '</span>';
+          html += '<div class="flex items-center gap-2 shrink-0">';
+          html += '<span class="px-2 py-0.5 rounded-full border font-semibold ' + rMeta.badgeCls + '">' + rMeta.label + '</span>';
+          html += '<button type="button" data-remove-role="' + escapeHtml(k) + '" class="text-zinc-500 hover:text-red-400 font-bold px-1" title="Удалить роль">✕</button>';
+          html += '</div></div>';
         });
 
         container.innerHTML = html;
@@ -1623,6 +2123,58 @@
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
           window.lucide.createIcons();
         }
+      }
+
+      function openAuthModal() {
+        const modal = document.getElementById('authModal');
+        const signedInBox = document.getElementById('authSignedInBox');
+        const loginForm = document.getElementById('authLoginForm');
+        const errBox = document.getElementById('authErrorBox');
+        errBox.classList.add('hidden');
+
+        if (state.authUser) {
+          signedInBox.classList.remove('hidden');
+          loginForm.classList.add('hidden');
+          document.getElementById('authUserEmail').textContent = state.authUser.email;
+          const rMeta = ROLE_LABELS[state.assignedRole] || ROLE_LABELS.caster;
+          const badge = document.getElementById('authUserRoleBadge');
+          badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full border ' + rMeta.badgeCls;
+          badge.textContent = rMeta.label;
+          document.getElementById('authDbPathInfo').textContent = 'База: ' + firebaseConfig.projectId + ' · узел /' + state.rtdbNode;
+          const openAdm = document.getElementById('authOpenAdminBtn');
+          if (isAdminUser()) openAdm.classList.remove('hidden');
+          else openAdm.classList.add('hidden');
+        } else {
+          signedInBox.classList.add('hidden');
+          loginForm.classList.remove('hidden');
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeAuthModal() {
+        const modal = document.getElementById('authModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openAdminRolesModal() {
+        if (!isAdminUser()) {
+          showToast('Доступно только администратору', 'error');
+          return;
+        }
+        document.getElementById('rtdbNodeInput').value = state.rtdbNode;
+        renderRolesList();
+        const modal = document.getElementById('adminRolesModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeAdminRolesModal() {
+        const modal = document.getElementById('adminRolesModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
       }
 
       function openDetailModal(eventId) {
@@ -1665,24 +2217,24 @@
           noLinkEl.classList.remove('hidden');
         }
 
+        const allowMark = canMarkCasterStatus();
         document.querySelectorAll('.detail-status-btn').forEach(function (btn) {
+          btn.disabled = !allowMark;
           const val = btn.getAttribute('data-set-status');
           const active = val === ev.status;
+          const disCls = allowMark ? '' : ' opacity-60 cursor-not-allowed';
           if (val === 'can') {
-            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ' + (active ? 'bg-emerald-500 text-zinc-950 border-emerald-400 shadow-md shadow-emerald-500/20' : 'bg-surface-950 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15');
+            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all' + disCls + ' ' + (active ? 'bg-emerald-500 text-zinc-950 border-emerald-400 shadow-md shadow-emerald-500/20' : 'bg-surface-950 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15');
           } else if (val === 'cannot') {
-            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ' + (active ? 'bg-red-600 text-white border-red-500 shadow-md shadow-red-600/25' : 'bg-surface-950 text-red-300 border-red-500/35 hover:bg-red-600/15');
+            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all' + disCls + ' ' + (active ? 'bg-red-600 text-white border-red-500 shadow-md shadow-red-600/25' : 'bg-surface-950 text-red-300 border-red-500/35 hover:bg-red-600/15');
           } else {
-            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ' + (active ? 'bg-amber-500 text-zinc-950 border-amber-400 shadow-md shadow-amber-500/20' : 'bg-surface-950 text-amber-300 border-amber-500/30 hover:bg-amber-500/15');
+            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all' + disCls + ' ' + (active ? 'bg-amber-500 text-zinc-950 border-amber-400 shadow-md shadow-amber-500/20' : 'bg-surface-950 text-amber-300 border-amber-500/30 hover:bg-amber-500/15');
           }
         });
 
         const detailFinBlock = document.getElementById('detailFinanceBlock');
-        if (state.showFinance) {
-          detailFinBlock.classList.remove('hidden');
-        } else {
-          detailFinBlock.classList.add('hidden');
-        }
+        if (state.showFinance) detailFinBlock.classList.remove('hidden');
+        else detailFinBlock.classList.add('hidden');
 
         const payout = getEventPayout(ev);
         const rawPotential = (TARIFFS[ev.tariff] ? TARIFFS[ev.tariff].price : 0) * (ev.gamesCount || 1);
@@ -1699,6 +2251,7 @@
         }
 
         document.querySelectorAll('.detail-tariff-btn').forEach(function (btn) {
+          btn.disabled = !allowMark;
           const val = btn.getAttribute('data-set-tariff');
           const active = val === ev.tariff;
           if (val === 'bo3_hard') {
@@ -1713,10 +2266,13 @@
         });
 
         document.getElementById('detailGamesCount').value = String(ev.gamesCount || 1);
+        document.getElementById('detailGamesCount').disabled = !allowMark;
         document.getElementById('detailTariffReason').value = ev.tariffReason || '';
+        document.getElementById('detailTariffReason').disabled = !allowMark;
+        document.getElementById('saveTariffReasonBtn').classList.toggle('hidden', !allowMark);
 
         const hardPresets = document.getElementById('hardReasonPresets');
-        if (ev.tariff === 'bo3_hard') {
+        if (ev.tariff === 'bo3_hard' && allowMark) {
           hardPresets.classList.remove('hidden');
           hardPresets.classList.add('flex');
         } else {
@@ -1734,28 +2290,19 @@
         mgrInput.value = ev.managerNote || '';
         cstInput.value = ev.casterNote || '';
 
-        if (state.role === 'manager') {
-          mgrInput.disabled = false;
-          mgrSaveBtn.classList.remove('hidden');
-          mgrModeBadge.textContent = 'Редактирование доступно';
-          cstInput.disabled = true;
-          cstSaveBtn.classList.add('hidden');
-          cstModeBadge.textContent = 'Поле кастера (только чтение)';
-        } else {
-          mgrInput.disabled = true;
-          mgrSaveBtn.classList.add('hidden');
-          mgrModeBadge.textContent = 'Поле менеджера (только чтение)';
-          cstInput.disabled = false;
-          cstSaveBtn.classList.remove('hidden');
-          cstModeBadge.textContent = 'Редактирование доступно';
-        }
+        const editMgr = canEditManagerNote();
+        const editCst = canEditCasterNote();
+
+        mgrInput.disabled = !editMgr;
+        mgrSaveBtn.classList.toggle('hidden', !editMgr);
+        mgrModeBadge.textContent = editMgr ? 'Редактирование доступно' : 'Поле менеджера (только чтение)';
+
+        cstInput.disabled = !editCst;
+        cstSaveBtn.classList.toggle('hidden', !editCst);
+        cstModeBadge.textContent = editCst ? 'Редактирование доступно' : 'Поле кастера (только чтение)';
 
         const mgrActions = document.getElementById('detailManagerActions');
-        if (state.role === 'manager') {
-          mgrActions.classList.remove('hidden');
-        } else {
-          mgrActions.classList.add('hidden');
-        }
+        mgrActions.classList.toggle('hidden', !canManageEvents());
 
         const modal = document.getElementById('detailModal');
         modal.classList.remove('hidden');
@@ -1842,10 +2389,11 @@
       }
 
       function updateEventStatus(eventId, newStatus) {
+        if (!canMarkCasterStatus()) return;
         const ev = state.events.find(function (e) { return e.id === eventId; });
         if (!ev) return;
         ev.status = newStatus;
-        saveEvents();
+        persistEventToBackend(ev);
         renderAll();
         if (state.selectedEventId === eventId) {
           openDetailModal(eventId);
@@ -1855,10 +2403,11 @@
       }
 
       function updateEventTariff(eventId, newTariff) {
+        if (!canMarkCasterStatus()) return;
         const ev = state.events.find(function (e) { return e.id === eventId; });
         if (!ev) return;
         ev.tariff = TARIFFS[newTariff] ? newTariff : 'none';
-        saveEvents();
+        persistEventToBackend(ev);
         renderAll();
         if (state.selectedEventId === eventId) {
           openDetailModal(eventId);
@@ -1867,6 +2416,91 @@
       }
 
       function bindEvents() {
+        // Auth Modal
+        document.getElementById('openAuthModalBtn').addEventListener('click', openAuthModal);
+        document.getElementById('closeAuthModalBtn').addEventListener('click', closeAuthModal);
+        document.getElementById('continueDemoBtn').addEventListener('click', closeAuthModal);
+        document.getElementById('authModal').addEventListener('click', function (e) {
+          if (e.target === this) closeAuthModal();
+        });
+
+        document.getElementById('authOpenAdminBtn').addEventListener('click', function () {
+          closeAuthModal();
+          openAdminRolesModal();
+        });
+
+        document.getElementById('authLoginForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const email = document.getElementById('authEmailInput').value.trim();
+          const password = document.getElementById('authPasswordInput').value;
+          const errBox = document.getElementById('authErrorBox');
+          const btn = document.getElementById('authSubmitBtn');
+          errBox.classList.add('hidden');
+
+          if (!fbAuth) {
+            errBox.textContent = 'Firebase SDK не загружен. Проверьте подключение к сети.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+
+          btn.disabled = true;
+          btn.textContent = 'Вход...';
+          fbAuth.signInWithEmailAndPassword(email, password)
+            .then(function () {
+              document.getElementById('authPasswordInput').value = '';
+            })
+            .catch(function (err) {
+              errBox.textContent = 'Ошибка входа: ' + (err && err.message ? err.message : 'проверьте email и пароль');
+              errBox.classList.remove('hidden');
+            })
+            .finally(function () {
+              btn.disabled = false;
+              btn.textContent = 'Войти';
+            });
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', function () {
+          if (fbAuth) {
+            fbAuth.signOut().then(function () {
+              closeAuthModal();
+              showToast('Вы вышли из аккаунта');
+            });
+          }
+        });
+
+        // Admin Roles Modal
+        document.getElementById('adminRolesBtn').addEventListener('click', openAdminRolesModal);
+        document.getElementById('closeAdminRolesBtn').addEventListener('click', closeAdminRolesModal);
+        document.getElementById('adminRolesModal').addEventListener('click', function (e) {
+          if (e.target === this) closeAdminRolesModal();
+        });
+
+        document.getElementById('assignRoleForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!isAdminUser()) return;
+          const email = document.getElementById('assignRoleEmail').value.trim().toLowerCase();
+          const role = document.getElementById('assignRoleSelect').value;
+          if (!email) return;
+          const key = sanitizeEmailKey(email);
+          const rec = { email: email, role: role, updatedAt: new Date().toISOString() };
+          state.userRolesMap[key] = rec;
+          if (fbDb) {
+            fbDb.ref('userRoles/' + key).set(rec).then(function () {
+              document.getElementById('assignRoleEmail').value = '';
+              renderRolesList();
+              showToast('Роль для ' + email + ' назначена');
+            }).catch(function (err) {
+              showToast('Ошибка записи роли: ' + (err && err.message ? err.message : ''), 'error');
+            });
+          }
+        });
+
+        document.getElementById('switchRtdbNodeBtn').addEventListener('click', function () {
+          const val = document.getElementById('rtdbNodeInput').value.trim().replace(/^\/+|\/+$/g, '') || 'events';
+          subscribeToRtdbNode(val);
+          showToast('Подключён узел RTDB: /' + val);
+        });
+
         document.getElementById('roleManagerBtn').addEventListener('click', function () {
           state.role = 'manager';
           renderAll();
@@ -1886,6 +2520,7 @@
         });
 
         document.getElementById('addEventHeaderBtn').addEventListener('click', function () {
+          if (!canManageEvents()) return;
           openFormModal(TODAY_STR);
         });
 
@@ -1945,6 +2580,18 @@
         });
 
         document.addEventListener('click', function (e) {
+          const removeRoleBtn = e.target.closest('[data-remove-role]');
+          if (removeRoleBtn && isAdminUser()) {
+            const key = removeRoleBtn.getAttribute('data-remove-role');
+            delete state.userRolesMap[key];
+            if (fbDb) {
+              fbDb.ref('userRoles/' + key).remove();
+            }
+            renderRolesList();
+            showToast('Назначение роли удалено');
+            return;
+          }
+
           const quickStatusBtn = e.target.closest('[data-quick-status]');
           if (quickStatusBtn) {
             e.stopPropagation();
@@ -1964,7 +2611,7 @@
               const ev = state.events.find(function (item) { return item.id === state.selectedEventId; });
               if (ev) {
                 ev.tariffReason = text;
-                saveEvents();
+                persistEventToBackend(ev);
                 renderAll();
                 showToast('Обоснование тарифа сохранено');
               }
@@ -1980,14 +2627,14 @@
           }
 
           const quickAddBtn = e.target.closest('[data-quick-add]');
-          if (quickAddBtn && state.role === 'manager') {
+          if (quickAddBtn && canManageEvents()) {
             e.stopPropagation();
             openFormModal(quickAddBtn.getAttribute('data-quick-add'));
             return;
           }
 
           const dayCell = e.target.closest('[data-day-cell]');
-          if (dayCell && state.role === 'manager') {
+          if (dayCell && canManageEvents()) {
             openFormModal(dayCell.getAttribute('data-day-cell'));
           }
         });
@@ -2020,46 +2667,47 @@
         });
 
         document.getElementById('detailGamesCount').addEventListener('change', function () {
-          if (!state.selectedEventId) return;
+          if (!state.selectedEventId || !canMarkCasterStatus()) return;
           const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
           if (!ev) return;
           ev.gamesCount = Math.max(1, parseInt(this.value, 10) || 1);
-          saveEvents();
+          persistEventToBackend(ev);
           renderAll();
           openDetailModal(ev.id);
         });
 
         document.getElementById('saveTariffReasonBtn').addEventListener('click', function () {
-          if (!state.selectedEventId) return;
+          if (!state.selectedEventId || !canMarkCasterStatus()) return;
           const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
           if (!ev) return;
           ev.tariffReason = document.getElementById('detailTariffReason').value.trim();
-          saveEvents();
+          persistEventToBackend(ev);
           renderAll();
           showToast('Пометка по тарифу сохранена');
         });
 
         document.getElementById('saveManagerNoteBtn').addEventListener('click', function () {
-          if (!state.selectedEventId) return;
+          if (!state.selectedEventId || !canEditManagerNote()) return;
           const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
           if (!ev) return;
           ev.managerNote = document.getElementById('detailManagerNote').value.trim();
-          saveEvents();
+          persistEventToBackend(ev);
           renderAll();
           showToast('Заметка менеджера сохранена');
         });
 
         document.getElementById('saveCasterNoteBtn').addEventListener('click', function () {
-          if (!state.selectedEventId) return;
+          if (!state.selectedEventId || !canEditCasterNote()) return;
           const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
           if (!ev) return;
           ev.casterNote = document.getElementById('detailCasterNote').value.trim();
-          saveEvents();
+          persistEventToBackend(ev);
           renderAll();
           showToast('Заметка кастера сохранена');
         });
 
         document.getElementById('editEventBtn').addEventListener('click', function () {
+          if (!canManageEvents()) return;
           const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
           if (!ev) return;
           closeDetailModal();
@@ -2067,9 +2715,10 @@
         });
 
         document.getElementById('deleteEventBtn').addEventListener('click', function () {
-          if (!state.selectedEventId) return;
-          state.events = state.events.filter(function (e) { return e.id !== state.selectedEventId; });
-          saveEvents();
+          if (!state.selectedEventId || !canManageEvents()) return;
+          const targetId = state.selectedEventId;
+          state.events = state.events.filter(function (e) { return e.id !== targetId; });
+          deleteEventFromBackend(targetId);
           closeDetailModal();
           renderAll();
           showToast('Турнир удален из календаря');
@@ -2148,6 +2797,7 @@
 
         document.getElementById('eventForm').addEventListener('submit', function (e) {
           e.preventDefault();
+          if (!canManageEvents()) return;
           const id = document.getElementById('formEventId').value;
           const title = document.getElementById('formTitle').value.trim();
           const roster = document.getElementById('formRoster').value;
@@ -2163,6 +2813,7 @@
 
           if (!title || !startDate) return;
 
+          let savedEv = null;
           if (id) {
             const existing = state.events.find(function (ev) { return ev.id === id; });
             if (existing) {
@@ -2176,10 +2827,11 @@
               existing.link = link;
               existing.managerNote = managerNote;
               existing.casterNote = casterNote;
+              savedEv = existing;
             }
             showToast('Турнир обновлен');
           } else {
-            state.events.push(normalizeEvent({
+            savedEv = normalizeEvent({
               id: 'ev-' + Date.now(),
               title: title,
               roster: roster,
@@ -2194,7 +2846,8 @@
               status: 'pending',
               gamesCount: 1,
               tariffReason: ''
-            }));
+            });
+            state.events.push(savedEv);
             showToast('Турнир добавлен в календарь');
           }
 
@@ -2202,7 +2855,7 @@
           state.year = parseInt(parts[0], 10);
           state.month = parseInt(parts[1], 10) - 1;
 
-          saveEvents();
+          if (savedEv) persistEventToBackend(savedEv);
           closeFormModal();
           renderAll();
         });
@@ -2240,8 +2893,8 @@
           try {
             const parsed = JSON.parse(document.getElementById('jsonTextarea').value);
             if (!Array.isArray(parsed)) throw new Error('not array');
-            state.events = parsed.map(normalizeEvent);
-            saveEvents();
+            state.events = parsed.map(function (e, i) { return normalizeEvent(e, 'imp-' + i); });
+            syncAllEventsToBackend();
             closeDataModal();
             renderAll();
             showToast('Расписание успешно загружено');
@@ -2251,13 +2904,13 @@
         });
 
         document.getElementById('resetDemoBtn').addEventListener('click', function () {
-          state.events = JSON.parse(JSON.stringify(DEFAULT_EVENTS)).map(normalizeEvent);
+          state.events = JSON.parse(JSON.stringify(DEFAULT_EVENTS)).map(function (e) { return normalizeEvent(e); });
           state.year = 2026;
           state.month = 11;
           state.rosterFilter = 'all';
           state.statusFilter = 'all';
           state.typeFilter = 'all';
-          saveEvents();
+          syncAllEventsToBackend();
           closeDataModal();
           renderAll();
           showToast('Демо-данные восстановлены');
@@ -2265,6 +2918,8 @@
 
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
+            closeAuthModal();
+            closeAdminRolesModal();
             closeDetailModal();
             closeFormModal();
             closeTariffGuideModal();
@@ -2273,9 +2928,10 @@
         });
       }
 
-      loadEvents();
+      loadLocalFallbackEvents();
       bindEvents();
       renderAll();
+      initFirebase();
     })();
   </script>
 </body>
