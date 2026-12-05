@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eclipse Enforces — Финансы и Подписки</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            surface: { 950: '#070709', 900: '#0f0f13', 850: '#15151b', 800: '#1c1c24', 700: '#292933' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #070709;
+      background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(220, 38, 38, 0.16), transparent 65%);
+      color: #f4f4f5;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #0f0f13; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #3f1d22; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen bg-surface-950 text-zinc-100 antialiased selection:bg-red-600/35 selection:text-red-100">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- Header -->
+    <header class="bg-surface-900/95 border border-red-900/45 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/50 relative overflow-hidden">
+      <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-red-600 to-transparent"></div>
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div id="finHeaderLogoWrap" class="w-12 h-12 rounded-xl bg-gradient-to-br from-red-600 via-red-700 to-zinc-950 border border-red-500/50 flex items-center justify-center shadow-lg shadow-red-600/25 shrink-0 overflow-hidden p-1">
+            <span class="font-black text-white text-sm">EE</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white uppercase">Eclipse Enforces</h1>
+              <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Finance &amp; Ops</span>
+              <span id="finSyncBadge" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-700">Подключение...</span>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Учёт расходов, ЗП, подписок, взносов и автоподтяжка выплат кастера</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="backToCalendarBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-zinc-700 text-xs sm:text-sm font-semibold transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4 text-red-400"></i>
+            <span>Календарь</span>
+          </button>
+
+          <button id="finAddExpenseBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-semibold transition-colors shadow-md shadow-red-600/25">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Добавить трату</span>
+          </button>
+
+          <button id="finCopyReportBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/35 text-xs font-semibold transition-colors">
+            <i data-lucide="copy" class="w-4 h-4 text-emerald-400"></i>
+            <span class="hidden sm:inline">Отчёт CEO</span>
+          </button>
+
+          <button id="finExportCsvBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-zinc-700 text-xs font-semibold transition-colors">
+            <i data-lucide="download" class="w-4 h-4 text-zinc-400"></i>
+            <span class="hidden sm:inline">CSV</span>
+          </button>
+
+          <button id="finAuthBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-950 hover:bg-surface-800 text-zinc-200 border border-red-500/40 text-xs font-semibold transition-colors">
+            <i data-lucide="log-in" class="w-3.5 h-3.5 text-red-400"></i>
+            <span id="finAuthLabel">Войти</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Access Gate (Shown when logged out or insufficient role) -->
+    <section id="accessGate" class="bg-surface-900 border border-red-900/45 rounded-2xl p-6 sm:p-8 max-w-md mx-auto space-y-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-red-600/15 border border-red-500/35 flex items-center justify-center text-red-400">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 id="gateTitle" class="text-base font-bold text-white">Закрытый раздел финансов</h2>
+          <p id="gateSubtitle" class="text-xs text-zinc-400">Доступно только для Админа, Менеджера и CEO</p>
+        </div>
+      </div>
+
+      <form id="finLoginForm" class="space-y-3">
+        <div id="finAuthErr" class="hidden px-3 py-2 rounded-xl bg-red-950/80 border border-red-500/50 text-xs text-red-200"></div>
+        <div>
+          <label for="finEmail" class="block text-xs font-semibold text-zinc-300 mb-1">Email</label>
+          <input id="finEmail" type="email" required placeholder="semagromow@gmail.com" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+        </div>
+        <div>
+          <label for="finPass" class="block text-xs font-semibold text-zinc-300 mb-1">Пароль</label>
+          <input id="finPass" type="password" required placeholder="••••••••" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+        </div>
+        <button id="finLoginSubmit" type="submit" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold transition-colors">Войти в финансы</button>
+      </form>
+
+      <div id="gateForbiddenBox" class="hidden space-y-3 text-xs text-zinc-300">
+        <p>Ваш аккаунт не имеет роли <strong>Менеджер</strong>, <strong>CEO</strong> или <strong>Администратор</strong>. Попросите администратора (<code>semagromow@gmail.com</code>) назначить роль в панели календаря.</p>
+        <button id="gateBackBtn" type="button" class="w-full py-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-white font-semibold">Вернуться в календарь</button>
+      </div>
+    </section>
+
+    <!-- Main Finance Dashboard (Visible only to Admin / Manager / CEO) -->
+    <div id="financeMainApp" class="hidden space-y-5">
+
+      <!-- Period & Currency Bar -->
+      <section class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-zinc-400">Период:</span>
+          <div class="inline-flex bg-surface-950 p-0.5 rounded-lg border border-zinc-800">
+            <button id="finPeriodMonthBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-all">Месяц</button>
+            <button id="finPeriodCustomBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-all">Свой период</button>
+          </div>
+          <button id="finPreset10Btn" type="button" class="px-2.5 py-1 rounded-lg bg-red-600/15 hover:bg-red-600/25 border border-red-500/35 text-[11px] font-semibold text-red-200">10 → 10</button>
+
+          <div id="finMonthNav" class="inline-flex items-center gap-1.5 ml-1">
+            <button id="finPrevMonthBtn" type="button" class="p-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-zinc-200"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+            <span id="finMonthLabel" class="text-xs font-bold text-white min-w-[115px] text-center capitalize"></span>
+            <button id="finNextMonthBtn" type="button" class="p-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-zinc-200"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+          </div>
+
+          <div id="finCustomDates" class="hidden flex-wrap items-center gap-1.5 text-xs">
+            <input id="finFromDate" type="date" class="bg-surface-950 border border-zinc-700 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-red-500" />
+            <span class="text-zinc-500">—</span>
+            <input id="finToDate" type="date" class="bg-surface-950 border border-zinc-700 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-red-500" />
+          </div>
+        </div>
+
+        <!-- Editable Currency Conversion Rates -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-zinc-400 font-medium">Курс к ₽:</span>
+          <label class="inline-flex items-center gap-1 bg-surface-950 border border-zinc-800 rounded-lg px-2 py-1">
+            <span class="text-zinc-400">1$ =</span>
+            <input id="rateUsdInput" type="number" step="0.5" min="1" value="95" class="w-14 bg-transparent text-white font-semibold focus:outline-none text-right" />
+          </label>
+          <label class="inline-flex items-center gap-1 bg-surface-950 border border-zinc-800 rounded-lg px-2 py-1">
+            <span class="text-zinc-400">1€ =</span>
+            <input id="rateEurInput" type="number" step="0.5" min="1" value="103" class="w-14 bg-transparent text-white font-semibold focus:outline-none text-right" />
+          </label>
+          <button id="saveRatesBtn" type="button" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-zinc-200 font-semibold">Ок</button>
+        </div>
+      </section>
+
+      <!-- Summary KPIs -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-surface-900 border border-red-500/35 rounded-2xl p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-red-300">Всего расходов (с кастом)</p>
+          <p id="kpiTotalAll" class="text-2xl font-extrabold text-white mt-1">0 ₽</p>
+          <p id="kpiPeriodSub" class="text-[11px] text-zinc-400 mt-0.5">—</p>
+        </div>
+        <div class="bg-surface-900 border border-emerald-500/30 rounded-2xl p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Оплачено</p>
+          <p id="kpiPaid" class="text-2xl font-extrabold text-emerald-400 mt-1">0 ₽</p>
+          <p id="kpiPaidCount" class="text-[11px] text-zinc-400 mt-0.5">0 операций</p>
+        </div>
+        <div class="bg-surface-900 border border-amber-500/30 rounded-2xl p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Запланировано</p>
+          <p id="kpiPlanned" class="text-2xl font-extrabold text-amber-400 mt-1">0 ₽</p>
+          <p id="kpiPlannedCount" class="text-[11px] text-zinc-400 mt-0.5">0 операций</p>
+        </div>
+        <div class="bg-surface-900 border border-zinc-700 rounded-2xl p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">Выплаты кастеру (авто)</p>
+          <p id="kpiCasterAuto" class="text-2xl font-extrabold text-red-400 mt-1">0 ₽</p>
+          <p id="kpiCasterSub" class="text-[11px] text-zinc-400 mt-0.5">Подтянуто из /events</p>
+        </div>
+      </section>
+
+      <!-- Category & Division Breakdown -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-4 space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Разбивка по категориям</h3>
+          <div id="catBreakdown" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+        </div>
+        <div class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-4 space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Разбивка по подразделениям</h3>
+          <div id="divBreakdown" class="grid grid-cols-3 gap-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- Tabs: Expenses Ledger vs Recurring Subscriptions & Fee Deadlines -->
+      <section class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-zinc-800 pb-3">
+          <div class="inline-flex bg-surface-950 p-1 rounded-xl border border-zinc-800 self-start">
+            <button id="tabExpensesBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all">Журнал трат</button>
+            <button id="tabSubsBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all">Подписки и взносы</button>
+          </div>
+
+          <div id="expensesFilterBar" class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="filterCat" class="bg-surface-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200">
+              <option value="all">Все категории</option>
+              <option value="salary">Зарплаты (ЗП)</option>
+              <option value="subscription">Подписки / Сервисы</option>
+              <option value="fee">Взносы на турниры</option>
+              <option value="media">Медиа / Дизайн</option>
+              <option value="other">Доп. траты</option>
+            </select>
+            <select id="filterDiv" class="bg-surface-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200">
+              <option value="all">Все составы</option>
+              <option value="MAIN">Основной</option>
+              <option value="ACAD">Академия</option>
+              <option value="ORG">Орга (общие)</option>
+            </select>
+            <select id="filterStatus" class="bg-surface-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200">
+              <option value="all">Все статусы</option>
+              <option value="paid">Оплачено</option>
+              <option value="planned">Запланировано</option>
+            </select>
+          </div>
+
+          <button id="openSubModalBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-bold text-amber-200">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Добавить подписку / взнос</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: Expenses List -->
+        <div id="expensesTabPanel" class="space-y-2"></div>
+
+        <!-- Tab 2: Subscriptions & Fee Deadlines -->
+        <div id="subsTabPanel" class="hidden space-y-2"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Add / Edit Expense Modal -->
+  <div id="expenseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-surface-900 border border-zinc-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
+        <h3 id="expenseModalTitle" class="text-base font-bold text-white">Добавить трату</h3>
+        <button id="closeExpenseModalBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="expenseForm" class="p-5 space-y-3.5">
+        <input type="hidden" id="expId" />
+        <div>
+          <label for="expTitle" class="block text-xs font-semibold text-zinc-300 mb-1">Назначение / описание *</label>
+          <input id="expTitle" type="text" required placeholder="Например: ЗП тренера, взнос ESEA Main, сервер CS2" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="expDate" class="block text-xs font-semibold text-zinc-300 mb-1">Дата *</label>
+            <input id="expDate" type="date" required class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500" />
+          </div>
+          <div>
+            <label for="expStatus" class="block text-xs font-semibold text-zinc-300 mb-1">Статус</label>
+            <select id="expStatus" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500">
+              <option value="paid">Оплачено</option>
+              <option value="planned">Запланировано</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-2">
+            <label for="expAmount" class="block text-xs font-semibold text-zinc-300 mb-1">Сумма *</label>
+            <input id="expAmount" type="number" step="0.01" min="0" required placeholder="15000" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500" />
+          </div>
+          <div>
+            <label for="expCurrency" class="block text-xs font-semibold text-zinc-300 mb-1">Валюта</label>
+            <select id="expCurrency" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500">
+              <option value="RUB">₽ RUB</option>
+              <option value="USD">$ USD</option>
+              <option value="EUR">€ EUR</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="expCategory" class="block text-xs font-semibold text-zinc-300 mb-1">Категория</label>
+            <select id="expCategory" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500">
+              <option value="salary">Зарплаты (ЗП)</option>
+              <option value="subscription">Подписки / Сервисы</option>
+              <option value="fee">Взносы на турниры</option>
+              <option value="media">Медиа / Дизайн</option>
+              <option value="other">Доп. траты</option>
+            </select>
+          </div>
+          <div>
+            <label for="expDivision" class="block text-xs font-semibold text-zinc-300 mb-1">Подразделение</label>
+            <select id="expDivision" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500">
+              <option value="ORG">Орга (общие)</option>
+              <option value="MAIN">Основной состав</option>
+              <option value="ACAD">Академия</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="expRecipient" class="block text-xs font-semibold text-zinc-300 mb-1">Получатель / Сервис</label>
+            <input id="expRecipient" type="text" placeholder="Ник / ESEA / Hosting" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+          </div>
+          <div>
+            <label for="expNote" class="block text-xs font-semibold text-zinc-300 mb-1">Комментарий</label>
+            <input id="expNote" type="text" placeholder="За ноябрь / чек в ТГ" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800">
+          <button id="cancelExpenseBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-zinc-800">Отмена</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Subscription or Fee Deadline Modal -->
+  <div id="subModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-surface-900 border border-amber-500/40 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between bg-amber-500/10">
+        <h3 class="text-base font-bold text-white">Подписка или дедлайн взноса</h3>
+        <button id="closeSubModalBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="subForm" class="p-5 space-y-3.5">
+        <input type="hidden" id="subId" />
+        <div>
+          <label for="subTitle" class="block text-xs font-semibold text-zinc-300 mb-1">Название *</label>
+          <input id="subTitle" type="text" required placeholder="Например: Сервер CS2 / Взнос ESEA S56" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="subType" class="block text-xs font-semibold text-zinc-300 mb-1">Тип</label>
+            <select id="subType" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+              <option value="recurring">Ежемесячная подписка</option>
+              <option value="deadline">Разовый дедлайн взноса</option>
+            </select>
+          </div>
+          <div id="subDayWrap">
+            <label for="subBillingDay" class="block text-xs font-semibold text-zinc-300 mb-1">День списания (1–31)</label>
+            <input id="subBillingDay" type="number" min="1" max="31" value="10" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div id="subDateWrap" class="hidden">
+            <label for="subDueDate" class="block text-xs font-semibold text-zinc-300 mb-1">Крайняя дата</label>
+            <input id="subDueDate" type="date" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-2">
+            <label for="subAmount" class="block text-xs font-semibold text-zinc-300 mb-1">Сумма *</label>
+            <input id="subAmount" type="number" step="0.01" min="0" required placeholder="2500" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label for="subCurrency" class="block text-xs font-semibold text-zinc-300 mb-1">Валюта</label>
+            <select id="subCurrency" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+              <option value="RUB">₽ RUB</option>
+              <option value="USD">$ USD</option>
+              <option value="EUR">€ EUR</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="subDivision" class="block text-xs font-semibold text-zinc-300 mb-1">Подразделение</label>
+            <select id="subDivision" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+              <option value="ORG">Орга (общие)</option>
+              <option value="MAIN">Основной</option>
+              <option value="ACAD">Академия</option>
+            </select>
+          </div>
+          <div>
+            <label for="subNote" class="block text-xs font-semibold text-zinc-300 mb-1">Заметка</label>
+            <input id="subNote" type="text" placeholder="Автосписание / карта" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <p class="text-[11px] text-zinc-400">Активные подписки и взносы автоматически отображаются в календаре «Задачи и дедлайны» на главной странице.</p>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800">
+          <button id="cancelSubBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-zinc-800">Отмена</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="finToastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const SUPER_ADMIN_EMAIL = 'semagromow@gmail.com';
+      const PAYOUT_PERIOD_KEY = 'eclipse_enforces_payout_period_v1';
+      const RATES_KEY = 'eclipse_enforces_fx_rates_v1';
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyCadNGo9U7BnliTz9YB_1ipDOUrjzVmbRc",
+        authDomain: "ee-caster-calendar.firebaseapp.com",
+        databaseURL: "https://ee-caster-calendar-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "ee-caster-calendar",
+        storageBucket: "ee-caster-calendar.firebasestorage.app",
+        messagingSenderId: "116987079851",
+        appId: "1:116987079851:web:f17fc61c798f0d43029bee"
+      };
+
+      const MONTHS_RU = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+      const MONTHS_GEN = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+      const CAT_META = {
+        salary: { label: 'Зарплаты (ЗП)', cls: 'bg-red-600/20 text-red-200 border-red-500/40' },
+        subscription: { label: 'Подписки', cls: 'bg-amber-500/15 text-amber-200 border-amber-500/35' },
+        fee: { label: 'Взносы', cls: 'bg-emerald-500/15 text-emerald-200 border-emerald-500/35' },
+        media: { label: 'Медиа / PR', cls: 'bg-zinc-700/80 text-zinc-100 border-zinc-500/50' },
+        other: { label: 'Доп. траты', cls: 'bg-zinc-800 text-zinc-300 border-zinc-700' }
+      };
+      const DIV_LABELS = { MAIN: 'Основной', ACAD: 'Академия', ORG: 'Орга' };
+      const TARIFF_PRICES = { bo1: 300, bo3_easy: 1000, bo3_hard: 1500 };
+
+      let fbAuth = null, fbDb = null;
+      const now = new Date();
+      const pad2 = n => (n < 10 ? '0' + n : '' + n);
+      const TODAY_STR = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+
+      let state = {
+        authUser: null,
+        role: null, // 'admin' | 'manager' | 'ceo' | 'caster'
+        tab: 'expenses', // 'expenses' | 'subs'
+        year: now.getFullYear(),
+        month: now.getMonth(),
+        periodMode: 'month',
+        from: '',
+        to: '',
+        rates: { USD: 95, EUR: 103 },
+        filterCat: 'all',
+        filterDiv: 'all',
+        filterStatus: 'all',
+        expenses: [],
+        subscriptions: [],
+        events: []
+      };
+
+      function sanitizeEmailKey(email) {
+        return String(email || '').trim().toLowerCase().replace(/[.#$\[\]\/]/g, ',');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function formatRub(val) {
+        return Math.round(Number(val || 0)).toLocaleString('ru-RU') + ' ₽';
+      }
+
+      function formatOrig(amount, cur) {
+        const n = Number(amount || 0).toLocaleString('ru-RU');
+        if (cur === 'USD') return '$' + n;
+        if (cur === 'EUR') return '€' + n;
+        return n + ' ₽';
+      }
+
+      function toRub(amount, cur) {
+        const val = Number(amount || 0);
+        if (cur === 'USD') return val * (state.rates.USD || 95);
+        if (cur === 'EUR') return val * (state.rates.EUR || 103);
+        return val;
+      }
+
+      function formatShortDate(ds) {
+        if (!ds) return '';
+        const p = ds.split('-');
+        if (p.length !== 3) return ds;
+        return parseInt(p[2], 10) + ' ' + (MONTHS_GEN[parseInt(p[1], 10) - 1] || '');
+      }
+
+      function showToast(msg, type) {
+        const c = document.getElementById('finToastContainer');
+        const t = document.createElement('div');
+        t.className = 'pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium ' + (type === 'error' ? 'bg-red-950 border-red-500/60 text-red-100' : 'bg-surface-800 border-red-500/45 text-zinc-100');
+        t.textContent = msg;
+        c.appendChild(t);
+        setTimeout(() => { if (t.parentNode) t.parentNode.removeChild(t); }, 2500);
+      }
+
+      function copyText(text, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+        } else fallbackCopy(text, msg);
+      }
+
+      function fallbackCopy(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast(msg); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function getDefault10to10(y, m) {
+        let py = y, pm = m - 1;
+        if (pm < 0) { pm = 11; py -= 1; }
+        return { from: py + '-' + pad2(pm + 1) + '-10', to: y + '-' + pad2(m + 1) + '-10' };
+      }
+
+      function loadPrefs() {
+        const def = getDefault10to10(state.year, state.month);
+        state.from = def.from; state.to = def.to;
+        try {
+          const p = JSON.parse(localStorage.getItem(PAYOUT_PERIOD_KEY) || 'null');
+          if (p) {
+            if (p.mode === 'month' || p.mode === 'custom') state.periodMode = p.mode;
+            if (p.from) state.from = p.from;
+            if (p.to) state.to = p.to;
+          }
+          const r = JSON.parse(localStorage.getItem(RATES_KEY) || 'null');
+          if (r && r.USD && r.EUR) state.rates = r;
+        } catch (e) {}
+        document.getElementById('rateUsdInput').value = state.rates.USD;
+        document.getElementById('rateEurInput').value = state.rates.EUR;
+      }
+
+      function savePeriodPrefs() {
+        try { localStorage.setItem(PAYOUT_PERIOD_KEY, JSON.stringify({ mode: state.periodMode, from: state.from, to: state.to })); } catch (e) {}
+      }
+
+      function getBounds() {
+        if (state.periodMode === 'custom' && state.from && state.to) {
+          const f = state.from <= state.to ? state.from : state.to;
+          const t = state.to >= state.from ? state.to : state.from;
+          return { from: f, to: t, label: formatShortDate(f) + ' — ' + formatShortDate(t) };
+        }
+        const last = new Date(state.year, state.month + 1, 0).getDate();
+        return {
+          from: state.year + '-' + pad2(state.month + 1) + '-01',
+          to: state.year + '-' + pad2(state.month + 1) + '-' + pad2(last),
+          label: MONTHS_RU[state.month] + ' ' + state.year
+        };
+      }
+
+      function canAccess() {
+        return state.role === 'admin' || state.role === 'manager' || state.role === 'ceo';
+      }
+
+      function canEdit() {
+        return state.role === 'admin' || state.role === 'manager';
+      }
+
+      function computeCasterPayoutForBounds(bounds) {
+        let total = 0, mainSum = 0, acadSum = 0, count = 0;
+        state.events.forEach(ev => {
+          const dt = String(ev.dt || ev.startDate || '').slice(0, 10);
+          if (!dt || dt < bounds.from || dt > bounds.to) return;
+          const st = String(ev.st || ev.status || '').toLowerCase();
+          const isPaidStatus = st === 'yes' || st === 'can' || Boolean(ev.casted);
+          if (!isPaidStatus) return;
+          let tariff = ev.tariff;
+          if (!TARIFF_PRICES[tariff]) {
+            const f = String(ev.fmt || '').toUpperCase();
+            if (f === 'BO1') tariff = 'bo1';
+            else if (f === 'BO3' || f === 'BO5') tariff = ev.diff === 'hard' ? 'bo3_hard' : 'bo3_easy';
+          }
+          const price = TARIFF_PRICES[tariff] || 0;
+          const cnt = Math.max(1, parseInt(ev.gamesCount, 10) || 1);
+          const sum = price * cnt;
+          if (sum > 0) {
+            total += sum;
+            count += cnt;
+            const ros = String(ev.ros || ev.roster || '').toLowerCase();
+            if (ros.includes('acad')) acadSum += sum;
+            else mainSum += sum;
+          }
+        });
+        return { total, mainSum, acadSum, count };
+      }
+
+      function render() {
+        const gate = document.getElementById('accessGate');
+        const app = document.getElementById('financeMainApp');
+        const loginForm = document.getElementById('finLoginForm');
+        const forbidden = document.getElementById('gateForbiddenBox');
+        const authLabel = document.getElementById('finAuthLabel');
+
+        const authorized = canAccess();
+        document.getElementById('finAddExpenseBtn').classList.toggle('hidden', !canEdit());
+        document.getElementById('finCopyReportBtn').classList.toggle('hidden', !authorized);
+        document.getElementById('finExportCsvBtn').classList.toggle('hidden', !authorized);
+
+        if (!state.authUser) {
+          authLabel.textContent = 'Войти';
+          gate.classList.remove('hidden');
+          app.classList.add('hidden');
+          loginForm.classList.remove('hidden');
+          forbidden.classList.add('hidden');
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+
+        authLabel.textContent = state.authUser.email.split('@')[0] + ' · Выйти';
+        if (!authorized) {
+          gate.classList.remove('hidden');
+          app.classList.add('hidden');
+          loginForm.classList.add('hidden');
+          forbidden.classList.remove('hidden');
+          if (window.lucide) window.lucide.createIcons();
+          return;
+        }
+
+        gate.classList.add('hidden');
+        app.classList.remove('hidden');
+
+        // Period bar UI
+        const bounds = getBounds();
+        document.getElementById('finMonthLabel').textContent = MONTHS_RU[state.month] + ' ' + state.year;
+        document.getElementById('finPeriodMonthBtn').className = 'px-2.5 py-1 rounded-md text-xs font-semibold ' + (state.periodMode === 'month' ? 'bg-red-600 text-white' : 'text-zinc-400 hover:text-white');
+        document.getElementById('finPeriodCustomBtn').className = 'px-2.5 py-1 rounded-md text-xs font-semibold ' + (state.periodMode === 'custom' ? 'bg-red-600 text-white' : 'text-zinc-400 hover:text-white');
+        document.getElementById('finMonthNav').classList.toggle('hidden', state.periodMode !== 'month');
+        const cDates = document.getElementById('finCustomDates');
+        cDates.classList.toggle('hidden', state.periodMode !== 'custom');
+        cDates.classList.toggle('flex', state.periodMode === 'custom');
+        document.getElementById('finFromDate').value = state.from;
+        document.getElementById('finToDate').value = state.to;
+
+        // Filter expenses in period
+        const inPeriod = state.expenses.filter(x => x.date >= bounds.from && x.date <= bounds.to);
+        const caster = computeCasterPayoutForBounds(bounds);
+
+        let paidSum = 0, paidCnt = 0, planSum = 0, planCnt = 0;
+        const catSums = { salary: 0, subscription: 0, fee: 0, media: 0, other: 0 };
+        const divSums = { MAIN: caster.mainSum, ACAD: caster.acadSum, ORG: 0 };
+
+        inPeriod.forEach(x => {
+          const rub = toRub(x.amount, x.currency);
+          if (x.status === 'paid') { paidSum += rub; paidCnt++; }
+          else { planSum += rub; planCnt++; }
+          if (catSums[x.category] !== undefined) catSums[x.category] += rub;
+          else catSums.other += rub;
+          if (divSums[x.division] !== undefined) divSums[x.division] += rub;
+          else divSums.ORG += rub;
+        });
+
+        const grandTotal = paidSum + planSum + caster.total;
+        document.getElementById('kpiTotalAll').textContent = formatRub(grandTotal);
+        document.getElementById('kpiPeriodSub').textContent = 'Период: ' + bounds.label;
+        document.getElementById('kpiPaid').textContent = formatRub(paidSum);
+        document.getElementById('kpiPaidCount').textContent = paidCnt + ' оплаченных записей';
+        document.getElementById('kpiPlanned').textContent = formatRub(planSum);
+        document.getElementById('kpiPlannedCount').textContent = planCnt + ' запланированных';
+        document.getElementById('kpiCasterAuto').textContent = formatRub(caster.total);
+        document.getElementById('kpiCasterSub').textContent = caster.count + ' матчей (Осн: ' + formatRub(caster.mainSum) + ' · Акад: ' + formatRub(caster.acadSum) + ')';
+
+        // Breakdowns
+        document.getElementById('catBreakdown').innerHTML = Object.keys(CAT_META).map(k =>
+          '<div class="bg-surface-950 border border-zinc-800 rounded-xl p-2.5"><div class="text-[10px] text-zinc-400">' + CAT_META[k].label + '</div><div class="font-bold text-white mt-0.5">' + formatRub(catSums[k]) + '</div></div>'
+        ).join('') + '<div class="bg-surface-950 border border-red-500/30 rounded-xl p-2.5"><div class="text-[10px] text-red-300">Кастер (из /events)</div><div class="font-bold text-red-200 mt-0.5">' + formatRub(caster.total) + '</div></div>';
+
+        document.getElementById('divBreakdown').innerHTML = ['MAIN', 'ACAD', 'ORG'].map(d =>
+          '<div class="bg-surface-950 border border-zinc-800 rounded-xl p-2.5"><div class="text-[10px] text-zinc-400">' + DIV_LABELS[d] + '</div><div class="font-bold text-white mt-0.5">' + formatRub(divSums[d]) + '</div></div>'
+        ).join('');
+
+        // Tabs
+        document.getElementById('tabExpensesBtn').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold ' + (state.tab === 'expenses' ? 'bg-red-600 text-white' : 'text-zinc-400 hover:text-white');
+        document.getElementById('tabSubsBtn').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold ' + (state.tab === 'subs' ? 'bg-red-600 text-white' : 'text-zinc-400 hover:text-white');
+        document.getElementById('expensesFilterBar').classList.toggle('hidden', state.tab !== 'expenses');
+        document.getElementById('openSubModalBtn').classList.toggle('hidden', state.tab !== 'subs' || !canEdit());
+        document.getElementById('expensesTabPanel').classList.toggle('hidden', state.tab !== 'expenses');
+        document.getElementById('subsTabPanel').classList.toggle('hidden', state.tab !== 'subs');
+
+        // Render Expenses list
+        const filteredExp = inPeriod.filter(x => {
+          if (state.filterCat !== 'all' && x.category !== state.filterCat) return false;
+          if (state.filterDiv !== 'all' && x.division !== state.filterDiv) return false;
+          if (state.filterStatus !== 'all' && x.status !== state.filterStatus) return false;
+          return true;
+        }).sort((a, b) => b.date.localeCompare(a.date));
+
+        const expPanel = document.getElementById('expensesTabPanel');
+        if (!filteredExp.length) {
+          expPanel.innerHTML = '<div class="text-center text-xs text-zinc-500 py-6">Нет записей о тратах за выбранный период.</div>';
+        } else {
+          expPanel.innerHTML = filteredExp.map(x => {
+            const cm = CAT_META[x.category] || CAT_META.other;
+            const rub = toRub(x.amount, x.currency);
+            const isPaid = x.status === 'paid';
+            return '<div class="bg-surface-950/90 border border-zinc-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">' +
+              '<div class="space-y-1 min-w-0">' +
+                '<div class="flex items-center gap-1.5 flex-wrap">' +
+                  '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ' + cm.cls + '">' + cm.label + '</span>' +
+                  '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700">' + (DIV_LABELS[x.division] || 'Орга') + '</span>' +
+                  '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ' + (isPaid ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' : 'bg-amber-500/15 text-amber-300 border-amber-500/35') + '">' + (isPaid ? '✓ Оплачено' : '⏳ Запланировано') + '</span>' +
+                  '<span class="text-[11px] text-zinc-400">' + formatShortDate(x.date) + '</span>' +
+                '</div>' +
+                '<div class="text-sm font-bold text-white">' + escapeHtml(x.title) + (x.recipient ? ' <span class="text-xs font-normal text-zinc-400">→ ' + escapeHtml(x.recipient) + '</span>' : '') + '</div>' +
+                (x.note ? '<div class="text-[11px] text-zinc-400">' + escapeHtml(x.note) + '</div>' : '') +
+              '</div>' +
+              '<div class="flex items-center gap-2.5 shrink-0">' +
+                '<div class="text-right"><div class="text-sm font-extrabold text-white">' + formatOrig(x.amount, x.currency) + '</div>' + (x.currency !== 'RUB' ? '<div class="text-[10px] text-zinc-400">≈ ' + formatRub(rub) + '</div>' : '') + '</div>' +
+                (canEdit() ? (
+                  '<button type="button" data-toggle-exp-paid="' + escapeHtml(x.id) + '" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border ' + (isPaid ? 'bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-white' : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25') + '">' + (isPaid ? 'В план' : 'Оплачено') + '</button>' +
+                  '<button type="button" data-edit-exp="' + escapeHtml(x.id) + '" class="p-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 text-zinc-300" title="Редактировать">✏️</button>' +
+                  '<button type="button" data-del-exp="' + escapeHtml(x.id) + '" class="p-1.5 rounded-lg bg-surface-800 hover:bg-red-600/25 text-red-400" title="Удалить">✕</button>'
+                ) : '') +
+              '</div></div>';
+          }).join('');
+        }
+
+        // Render Subscriptions & Fee Deadlines
+        const subsPanel = document.getElementById('subsTabPanel');
+        if (!state.subscriptions.length) {
+          subsPanel.innerHTML = '<div class="text-center text-xs text-zinc-500 py-6">Подписки и дедлайны взносов пока не добавлены.</div>';
+        } else {
+          subsPanel.innerHTML = state.subscriptions.map(s => {
+            const when = s.type === 'deadline' ? ('Дедлайн: ' + formatShortDate(s.dueDate)) : ('Ежемесячно ' + s.billingDay + '-го числа');
+            return '<div class="bg-surface-950/90 border border-zinc-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">' +
+              '<div class="space-y-1 min-w-0">' +
+                '<div class="flex items-center gap-1.5 flex-wrap">' +
+                  '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ' + (s.type === 'deadline' ? 'bg-red-600/20 text-red-200 border-red-500/40' : 'bg-amber-500/15 text-amber-200 border-amber-500/35') + '">' + (s.type === 'deadline' ? 'Дедлайн взноса' : 'Подписка') + '</span>' +
+                  '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">' + (DIV_LABELS[s.division] || 'Орга') + '</span>' +
+                  '<span class="text-[11px] text-zinc-400">' + when + '</span>' +
+                '</div>' +
+                '<div class="text-sm font-bold text-white">' + escapeHtml(s.title) + '</div>' +
+                (s.note ? '<div class="text-[11px] text-zinc-400">' + escapeHtml(s.note) + '</div>' : '') +
+              '</div>' +
+              '<div class="flex items-center gap-2 shrink-0">' +
+                '<div class="text-right"><div class="text-sm font-extrabold text-white">' + formatOrig(s.amount, s.currency) + '</div>' + (s.currency !== 'RUB' ? '<div class="text-[10px] text-zinc-400">≈ ' + formatRub(toRub(s.amount, s.currency)) + '</div>' : '') + '</div>' +
+                (canEdit() ? (
+                  '<button type="button" data-log-sub="' + escapeHtml(s.id) + '" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-semibold text-emerald-200">Провести в траты</button>' +
+                  '<button type="button" data-del-sub="' + escapeHtml(s.id) + '" class="p-1.5 rounded-lg bg-surface-800 hover:bg-red-600/25 text-red-400" title="Удалить">✕</button>'
+                ) : '') +
+              '</div></div>';
+          }).join('');
+        }
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function initFirebase() {
+        if (typeof window.firebase === 'undefined') {
+          document.getElementById('finSyncBadge').textContent = 'Нет сети';
+          render();
+          return;
+        }
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        fbAuth = firebase.auth();
+        fbDb = firebase.database();
+
+        fbAuth.onAuthStateChanged(user => {
+          if (!user) {
+            state.authUser = null;
+            state.role = null;
+            document.getElementById('finSyncBadge').textContent = 'Требуется вход';
+            render();
+            return;
+          }
+          state.authUser = { email: user.email || '', uid: user.uid };
+          const emailLower = state.authUser.email.toLowerCase();
+          if (emailLower === SUPER_ADMIN_EMAIL) {
+            state.role = 'admin';
+            startFinanceSubscriptions();
+          } else {
+            fbDb.ref('userRoles/' + sanitizeEmailKey(emailLower)).once('value').then(snap => {
+              const v = snap.val();
+              state.role = (v && v.role) ? v.role : 'caster';
+              if (canAccess()) startFinanceSubscriptions();
+              else render();
+            }).catch(() => { state.role = 'caster'; render(); });
+          }
+        });
+      }
+
+      function startFinanceSubscriptions() {
+        document.getElementById('finSyncBadge').textContent = 'Firebase · Синхронизировано';
+        fbDb.ref('expenses').on('value', snap => {
+          const val = snap.val() || {};
+          state.expenses = Object.keys(val).map(k => Object.assign({ id: k }, val[k], { id: k }));
+          render();
+        });
+        fbDb.ref('subscriptions').on('value', snap => {
+          const val = snap.val() || {};
+          state.subscriptions = Object.keys(val).map(k => Object.assign({ id: k }, val[k], { id: k }));
+          render();
+        });
+        fbDb.ref('events').on('value', snap => {
+          const val = snap.val() || {};
+          state.events = Object.keys(val).map(k => val[k]).filter(Boolean);
+          render();
+        });
+        fbDb.ref('financeSettings/rates').on('value', snap => {
+          const v = snap.val();
+          if (v && v.USD && v.EUR) {
+            state.rates = v;
+            document.getElementById('rateUsdInput').value = v.USD;
+            document.getElementById('rateEurInput').value = v.EUR;
+            render();
+          }
+        });
+        render();
+      }
+
+      function openExpenseModal(exp) {
+        const m = document.getElementById('expenseModal');
+        if (exp) {
+          document.getElementById('expenseModalTitle').textContent = 'Редактировать трату';
+          document.getElementById('expId').value = exp.id;
+          document.getElementById('expTitle').value = exp.title || '';
+          document.getElementById('expDate').value = exp.date || TODAY_STR;
+          document.getElementById('expStatus').value = exp.status || 'paid';
+          document.getElementById('expAmount').value = exp.amount || '';
+          document.getElementById('expCurrency').value = exp.currency || 'RUB';
+          document.getElementById('expCategory').value = exp.category || 'other';
+          document.getElementById('expDivision').value = exp.division || 'ORG';
+          document.getElementById('expRecipient').value = exp.recipient || '';
+          document.getElementById('expNote').value = exp.note || '';
+        } else {
+          document.getElementById('expenseModalTitle').textContent = 'Добавить трату';
+          document.getElementById('expId').value = '';
+          document.getElementById('expTitle').value = '';
+          document.getElementById('expDate').value = TODAY_STR;
+          document.getElementById('expStatus').value = 'paid';
+          document.getElementById('expAmount').value = '';
+          document.getElementById('expCurrency').value = 'RUB';
+          document.getElementById('expCategory').value = 'salary';
+          document.getElementById('expDivision').value = 'ORG';
+          document.getElementById('expRecipient').value = '';
+          document.getElementById('expNote').value = '';
+        }
+        m.classList.remove('hidden'); m.classList.add('flex');
+      }
+
+      function closeExpenseModal() {
+        const m = document.getElementById('expenseModal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+      }
+
+      function openSubModal() {
+        document.getElementById('subId').value = '';
+        document.getElementById('subTitle').value = '';
+        document.getElementById('subType').value = 'recurring';
+        document.getElementById('subBillingDay').value = '10';
+        document.getElementById('subDueDate').value = TODAY_STR;
+        document.getElementById('subAmount').value = '';
+        document.getElementById('subCurrency').value = 'RUB';
+        document.getElementById('subDivision').value = 'ORG';
+        document.getElementById('subNote').value = '';
+        document.getElementById('subDayWrap').classList.remove('hidden');
+        document.getElementById('subDateWrap').classList.add('hidden');
+        const m = document.getElementById('subModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      }
+
+      function closeSubModal() {
+        const m = document.getElementById('subModal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+      }
+
+      // Bindings
+      document.getElementById('backToCalendarBtn').addEventListener('click', () => { window.location.href = 'index.html'; });
+      document.getElementById('gateBackBtn').addEventListener('click', () => { window.location.href = 'index.html'; });
+      document.getElementById('finAuthBtn').addEventListener('click', () => {
+        if (state.authUser && fbAuth) fbAuth.signOut().then(() => showToast('Вы вышли'));
+      });
+      document.getElementById('finLoginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const err = document.getElementById('finAuthErr');
+        err.classList.add('hidden');
+        if (!fbAuth) return;
+        fbAuth.signInWithEmailAndPassword(document.getElementById('finEmail').value.trim(), document.getElementById('finPass').value)
+          .catch(ex => { err.textContent = ex.message || 'Ошибка входа'; err.classList.remove('hidden'); });
+      });
+
+      document.getElementById('finPeriodMonthBtn').addEventListener('click', () => { state.periodMode = 'month'; savePeriodPrefs(); render(); });
+      document.getElementById('finPeriodCustomBtn').addEventListener('click', () => { state.periodMode = 'custom'; savePeriodPrefs(); render(); });
+      document.getElementById('finPreset10Btn').addEventListener('click', () => {
+        const d = getDefault10to10(state.year, state.month);
+        state.periodMode = 'custom'; state.from = d.from; state.to = d.to;
+        savePeriodPrefs(); render();
+        showToast('Период: ' + formatShortDate(d.from) + ' — ' + formatShortDate(d.to));
+      });
+      document.getElementById('finPrevMonthBtn').addEventListener('click', () => { state.month--; if (state.month < 0) { state.month = 11; state.year--; } render(); });
+      document.getElementById('finNextMonthBtn').addEventListener('click', () => { state.month++; if (state.month > 11) { state.month = 0; state.year++; } render(); });
+      document.getElementById('finFromDate').addEventListener('change', function () { state.from = this.value; state.periodMode = 'custom'; savePeriodPrefs(); render(); });
+      document.getElementById('finToDate').addEventListener('change', function () { state.to = this.value; state.periodMode = 'custom'; savePeriodPrefs(); render(); });
+
+      document.getElementById('saveRatesBtn').addEventListener('click', () => {
+        const usd = parseFloat(document.getElementById('rateUsdInput').value) || 95;
+        const eur = parseFloat(document.getElementById('rateEurInput').value) || 103;
+        state.rates = { USD: usd, EUR: eur };
+        try { localStorage.setItem(RATES_KEY, JSON.stringify(state.rates)); } catch (e) {}
+        if (fbDb && canEdit()) fbDb.ref('financeSettings/rates').set(state.rates);
+        render(); showToast('Курсы обновлены');
+      });
+
+      document.getElementById('tabExpensesBtn').addEventListener('click', () => { state.tab = 'expenses'; render(); });
+      document.getElementById('tabSubsBtn').addEventListener('click', () => { state.tab = 'subs'; render(); });
+      document.getElementById('filterCat').addEventListener('change', function () { state.filterCat = this.value; render(); });
+      document.getElementById('filterDiv').addEventListener('change', function () { state.filterDiv = this.value; render(); });
+      document.getElementById('filterStatus').addEventListener('change', function () { state.filterStatus = this.value; render(); });
+
+      document.getElementById('finAddExpenseBtn').addEventListener('click', () => openExpenseModal(null));
+      document.getElementById('closeExpenseModalBtn').addEventListener('click', closeExpenseModal);
+      document.getElementById('cancelExpenseBtn').addEventListener('click', closeExpenseModal);
+      document.getElementById('expenseForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!canEdit() || !fbDb) return;
+        const id = document.getElementById('expId').value || ('exp_' + Date.now());
+        const rec = {
+          id,
+          title: document.getElementById('expTitle').value.trim(),
+          date: document.getElementById('expDate').value || TODAY_STR,
+          status: document.getElementById('expStatus').value,
+          amount: parseFloat(document.getElementById('expAmount').value) || 0,
+          currency: document.getElementById('expCurrency').value,
+          category: document.getElementById('expCategory').value,
+          division: document.getElementById('expDivision').value,
+          recipient: document.getElementById('expRecipient').value.trim(),
+          note: document.getElementById('expNote').value.trim()
+        };
+        fbDb.ref('expenses/' + id).set(rec).then(() => { closeExpenseModal(); showToast('Трата сохранена'); });
+      });
+
+      document.getElementById('openSubModalBtn').addEventListener('click', openSubModal);
+      document.getElementById('closeSubModalBtn').addEventListener('click', closeSubModal);
+      document.getElementById('cancelSubBtn').addEventListener('click', closeSubModal);
+      document.getElementById('subType').addEventListener('change', function () {
+        document.getElementById('subDayWrap').classList.toggle('hidden', this.value !== 'recurring');
+        document.getElementById('subDateWrap').classList.toggle('hidden', this.value !== 'deadline');
+      });
+      document.getElementById('subForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!canEdit() || !fbDb) return;
+        const id = document.getElementById('subId').value || ('sub_' + Date.now());
+        const rec = {
+          id,
+          title: document.getElementById('subTitle').value.trim(),
+          type: document.getElementById('subType').value,
+          billingDay: parseInt(document.getElementById('subBillingDay').value, 10) || 10,
+          dueDate: document.getElementById('subDueDate').value || TODAY_STR,
+          amount: parseFloat(document.getElementById('subAmount').value) || 0,
+          currency: document.getElementById('subCurrency').value,
+          division: document.getElementById('subDivision').value,
+          note: document.getElementById('subNote').value.trim(),
+          active: true
+        };
+        fbDb.ref('subscriptions/' + id).set(rec).then(() => { closeSubModal(); showToast('Подписка/взнос сохранены'); });
+      });
+
+      document.addEventListener('click', e => {
+        const tPaid = e.target.closest('[data-toggle-exp-paid]');
+        if (tPaid && canEdit() && fbDb) {
+          const x = state.expenses.find(i => i.id === tPaid.getAttribute('data-toggle-exp-paid'));
+          if (x) fbDb.ref('expenses/' + x.id + '/status').set(x.status === 'paid' ? 'planned' : 'paid');
+          return;
+        }
+        const editExp = e.target.closest('[data-edit-exp]');
+        if (editExp && canEdit()) {
+          const x = state.expenses.find(i => i.id === editExp.getAttribute('data-edit-exp'));
+          if (x) openExpenseModal(x);
+          return;
+        }
+        const delExp = e.target.closest('[data-del-exp]');
+        if (delExp && canEdit() && fbDb) {
+          fbDb.ref('expenses/' + delExp.getAttribute('data-del-exp')).remove();
+          showToast('Трата удалена');
+          return;
+        }
+        const delSub = e.target.closest('[data-del-sub]');
+        if (delSub && canEdit() && fbDb) {
+          fbDb.ref('subscriptions/' + delSub.getAttribute('data-del-sub')).remove();
+          showToast('Подписка удалена');
+          return;
+        }
+        const logSub = e.target.closest('[data-log-sub]');
+        if (logSub && canEdit() && fbDb) {
+          const s = state.subscriptions.find(i => i.id === logSub.getAttribute('data-log-sub'));
+          if (!s) return;
+          const id = 'exp_' + Date.now();
+          fbDb.ref('expenses/' + id).set({
+            id, title: s.title, date: TODAY_STR, status: 'paid',
+            amount: s.amount, currency: s.currency || 'RUB',
+            category: s.type === 'deadline' ? 'fee' : 'subscription',
+            division: s.division || 'ORG', recipient: s.title, note: s.note || 'Проведено из подписок'
+          }).then(() => showToast('Проведено в журнал трат'));
+        }
+      });
+
+      document.getElementById('finCopyReportBtn').addEventListener('click', () => {
+        const bounds = getBounds();
+        const inPeriod = state.expenses.filter(x => x.date >= bounds.from && x.date <= bounds.to).sort((a, b) => a.date.localeCompare(b.date));
+        const caster = computeCasterPayoutForBounds(bounds);
+        let sumExp = 0;
+        const lines = ['ECLIPSE ENFORCES // ФИНАНСОВЫЙ ОТЧЕТ (' + bounds.label + '):'];
+        inPeriod.forEach(x => {
+          const rub = toRub(x.amount, x.currency);
+          sumExp += rub;
+          lines.push('- ' + x.date + ' [' + (CAT_META[x.category] ? CAT_META[x.category].label : 'Трата') + ' | ' + (DIV_LABELS[x.division] || 'Орга') + '] ' + x.title + ': ' + formatOrig(x.amount, x.currency) + (x.currency !== 'RUB' ? ' (~' + formatRub(rub) + ')' : '') + ' (' + (x.status === 'paid' ? 'Оплачено' : 'План') + ')');
+        });
+        lines.push('- Выплаты кастеру (авто из /events): ' + formatRub(caster.total) + ' (' + caster.count + ' матчей)');
+        lines.push('');
+        lines.push('ИТОГО ЗА ПЕРИОД: ' + formatRub(sumExp + caster.total));
+        copyText(lines.join('\n'), 'Финансовый отчёт скопирован для CEO / Telegram');
+      });
+
+      document.getElementById('finExportCsvBtn').addEventListener('click', () => {
+        const bounds = getBounds();
+        const inPeriod = state.expenses.filter(x => x.date >= bounds.from && x.date <= bounds.to);
+        const rows = [['Дата','Категория','Подразделение','Название','Получатель','Сумма','Валюта','В рублях','Статус','Комментарий']];
+        inPeriod.forEach(x => {
+          rows.push([x.date, (CAT_META[x.category] ? CAT_META[x.category].label : x.category), (DIV_LABELS[x.division] || x.division), x.title, x.recipient || '', x.amount, x.currency, Math.round(toRub(x.amount, x.currency)), x.status === 'paid' ? 'Оплачено' : 'План', x.note || '']);
+        });
+        const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'eclipse_finance_' + bounds.from + '_' + bounds.to + '.csv';
+        a.click();
+        showToast('CSV-файл сформирован');
+      });
+
+      // Preload repo logo-main.png if present
+      (function () {
+        const img = new Image();
+        img.onload = function () {
+          const w = document.getElementById('finHeaderLogoWrap');
+          if (w) w.innerHTML = '<img src="logo-main.png" alt="Eclipse Enforces" class="w-full h-full object-contain" />';
+        };
+        img.src = 'logo-main.png';
+      })();
+
+      loadPrefs();
+      initFirebase();
+      if (window.lucide) window.lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>

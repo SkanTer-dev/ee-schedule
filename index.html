@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Eclipse Enforces — Календарь кастера</title>
+  <title>Eclipse Enforces — Org & Cast Hub</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
@@ -74,6 +74,15 @@
     .logo-acad-bw {
       filter: grayscale(100%) contrast(1.1);
     }
+    .drop-target-active {
+      outline: 2px dashed #ef4444 !important;
+      outline-offset: -2px;
+      background-color: rgba(220, 38, 38, 0.14) !important;
+    }
+    .dragging-chip {
+      opacity: 0.45;
+      transform: scale(0.97);
+    }
   </style>
 </head>
 <body class="min-h-screen bg-surface-950 text-zinc-100 antialiased selection:bg-red-600/35 selection:text-red-100">
@@ -95,13 +104,13 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white uppercase">Eclipse Enforces</h1>
-              <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-red-600/20 text-red-300 border border-red-500/40">Cast Hub</span>
+              <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-red-600/20 text-red-300 border border-red-500/40">Org Hub</span>
               <span id="dbStatusBadge" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-700">
                 <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
                 <span>Подключение...</span>
               </span>
             </div>
-            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Календарь кастера · Основной и Академический составы</p>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Операционный календарь · Матчи, задачи, дни рождения и выплаты</p>
           </div>
         </div>
 
@@ -119,8 +128,18 @@
             <span>Роли (Админ)</span>
           </button>
 
-          <!-- Role Switcher (Active for Admin or Demo mode; locked display for assigned non-admin users) -->
+          <!-- Org Finance Page Navigation (Manager / CEO / Admin) -->
+          <button id="openFinancePageBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/40 text-xs font-semibold transition-colors">
+            <i data-lucide="landmark" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Финансы орги</span>
+          </button>
+
+          <!-- Role Switcher (Visible for Admin: Админ [all rights] / Менеджер / Кастер) -->
           <div id="roleSwitcherWrap" class="inline-flex items-center bg-surface-950 p-1 rounded-xl border border-zinc-800" role="group" aria-label="Переключатель роли">
+            <button id="roleAdminAllBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all" title="Все права одновременно: Менеджер + Кастер">
+              <i data-lucide="crown" class="w-4 h-4"></i>
+              <span>Админ</span>
+            </button>
             <button id="roleManagerBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
               <i data-lucide="briefcase" class="w-4 h-4"></i>
               <span>Менеджер</span>
@@ -134,6 +153,11 @@
           <button id="addEventHeaderBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-xs sm:text-sm transition-colors shadow-md shadow-red-600/30">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Добавить турнир</span>
+          </button>
+
+          <button id="addTaskHeaderBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-amber-200 border border-amber-500/40 font-semibold text-xs sm:text-sm transition-colors">
+            <i data-lucide="check-square" class="w-4 h-4 text-amber-400"></i>
+            <span>+ Задача</span>
           </button>
 
           <button id="toggleFinanceBtn" type="button" title="Скрыть или показать суммы выплат (удобно при демонстрации экрана)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-zinc-700/80 text-xs sm:text-sm font-medium transition-colors">
@@ -201,6 +225,28 @@
         <div class="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-400">
           <i data-lucide="clock" class="w-5 h-5"></i>
         </div>
+      </div>
+    </section>
+
+    <!-- Upcoming Birthdays Widget (Visible when logged in) -->
+    <section id="birthdaysWidget" class="hidden bg-surface-900 border border-amber-500/30 rounded-2xl p-3.5 sm:p-4 shadow-lg shadow-black/25">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-300 shrink-0">
+            <i data-lucide="cake" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-xs sm:text-sm font-bold text-white">Ближайшие дни рождения</h2>
+              <span id="birthdaysCountPill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">0</span>
+            </div>
+            <div id="upcomingBirthdaysList" class="flex flex-wrap items-center gap-2 mt-1 text-xs text-zinc-300"></div>
+          </div>
+        </div>
+        <button id="openBirthdaysModalBtn" type="button" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-xs font-semibold text-zinc-200 transition-colors shrink-0">
+          <i data-lucide="users" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>Все ДР</span>
+        </button>
       </div>
     </section>
 
@@ -334,8 +380,19 @@
           </button>
         </div>
 
-        <!-- View Mode Toggle -->
-        <div class="flex items-center justify-between md:justify-end gap-2">
+        <!-- Calendar Layer Mode + View Toggle -->
+        <div class="flex flex-wrap items-center justify-between md:justify-end gap-2">
+          <div id="calModeWrap" class="hidden inline-flex bg-surface-950 p-1 rounded-xl border border-zinc-800">
+            <button id="calModeMatchesBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all">Матчи</button>
+            <button id="calModeTasksBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all">Задачи</button>
+            <button id="calModeAllBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all">Всё</button>
+          </div>
+
+          <button id="toggleBirthdaysLayerBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors">
+            <i data-lucide="cake" class="w-3.5 h-3.5"></i>
+            <span>ДР</span>
+          </button>
+
           <div class="inline-flex bg-surface-950 p-1 rounded-xl border border-zinc-800">
             <button id="viewCalendarBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
               <i data-lucide="grid" class="w-3.5 h-3.5"></i>
@@ -900,6 +957,114 @@
     </div>
   </div>
 
+  <!-- Add / Edit Task & Deadline Modal -->
+  <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-surface-900 border border-amber-500/40 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between bg-amber-500/10">
+        <h3 id="taskModalTitle" class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="check-square" class="w-4 h-4 text-amber-400"></i>
+          <span>Новая задача / дедлайн</span>
+        </h3>
+        <button id="closeTaskModalBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="taskForm" class="p-5 space-y-3.5">
+        <input type="hidden" id="taskFormId" />
+        <div>
+          <label for="taskTitle" class="block text-xs font-semibold text-zinc-300 mb-1">Название задачи / дедлайна *</label>
+          <input id="taskTitle" type="text" required placeholder="Например: Оплатить взнос ESEA или пост к ДР капитана" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="taskDueDate" class="block text-xs font-semibold text-zinc-300 mb-1">Дедлайн *</label>
+            <input id="taskDueDate" type="date" required class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label for="taskCategory" class="block text-xs font-semibold text-zinc-300 mb-1">Категория</label>
+            <select id="taskCategory" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+              <option value="org">Орга / Менеджмент</option>
+              <option value="fee">Взнос / Подписка</option>
+              <option value="media">Медиа / Контент</option>
+              <option value="roster">Составы</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="taskAssignee" class="block text-xs font-semibold text-zinc-300 mb-1">Ответственный</label>
+            <input id="taskAssignee" type="text" placeholder="Менеджер / SMM / Кастер" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label for="taskPriority" class="block text-xs font-semibold text-zinc-300 mb-1">Приоритет</label>
+            <select id="taskPriority" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+              <option value="normal">Обычный</option>
+              <option value="high">Высокий (срочно)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="taskNote" class="block text-xs font-semibold text-zinc-300 mb-1">Заметка</label>
+          <input id="taskNote" type="text" placeholder="Детали, ссылка, сумма взноса..." class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800">
+          <div class="flex items-center gap-2">
+            <button id="toggleTaskDoneBtn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35">Готово</button>
+            <button id="deleteTaskBtn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-red-400 hover:bg-red-500/15 border border-red-500/30">Удалить</button>
+          </div>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="cancelTaskBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-zinc-800">Отмена</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold">Сохранить</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Birthdays Management Modal -->
+  <div id="birthdaysModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-surface-900 border border-amber-500/40 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between bg-amber-500/10 shrink-0">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="cake" class="w-4 h-4 text-amber-400"></i>
+          <span>Дни рождения стаффа и игроков</span>
+        </h3>
+        <button id="closeBirthdaysModalBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <form id="birthdayForm" class="hidden bg-surface-950 border border-zinc-800 rounded-xl p-3.5 space-y-2.5">
+          <div class="text-xs font-semibold text-amber-300">Добавить день рождения</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="bdayName" type="text" required placeholder="Ник / Имя (напр. Sema / Капитан)" class="bg-surface-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+            <select id="bdayGroup" class="bg-surface-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
+              <option value="main">Основной состав</option>
+              <option value="academy">Академия</option>
+              <option value="staff">Стафф / Менеджмент</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="bdayDay" type="number" min="1" max="31" required placeholder="День (1-31)" class="bg-surface-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+            <select id="bdayMonth" class="bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
+              <option value="1">Январь</option><option value="2">Февраль</option><option value="3">Март</option>
+              <option value="4">Апрель</option><option value="5">Май</option><option value="6">Июнь</option>
+              <option value="7">Июль</option><option value="8">Август</option><option value="9">Сентябрь</option>
+              <option value="10">Октябрь</option><option value="11">Ноябрь</option><option value="12">Декабрь</option>
+            </select>
+            <input id="bdayYear" type="number" min="1970" max="2020" placeholder="Год (опц.)" class="bg-surface-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+          </div>
+          <div class="flex gap-2">
+            <input id="bdayNote" type="text" placeholder="Заметка (пост, подарок, роль...)" class="flex-1 bg-surface-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold shrink-0">Добавить</button>
+          </div>
+        </form>
+
+        <div id="birthdaysFullList" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -927,6 +1092,9 @@
       let fbDb = null;
       let fbEventsRef = null;
       let fbRolesRef = null;
+      let fbTasksRef = null;
+      let fbBirthdaysRef = null;
+      let fbSubsRef = null;
 
       const MONTHS_RU = [
         'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
@@ -1259,8 +1427,14 @@
         payoutPeriodMode: 'month', // 'month' | 'custom'
         payoutFrom: '',
         payoutTo: '',
+        calMode: 'matches', // 'matches' | 'tasks' | 'all'
+        showBirthdaysLayer: true,
         events: [],
-        selectedEventId: null
+        tasks: [],
+        birthdays: [],
+        subscriptions: [],
+        selectedEventId: null,
+        dragPayload: null
       };
 
       const PAYOUT_PERIOD_KEY = 'eclipse_enforces_payout_period_v1';
@@ -1347,9 +1521,14 @@
         return Boolean(state.authUser) && state.showFinance;
       }
 
+      function canAccessOrgFinance() {
+        if (!state.authUser) return false;
+        return isAdminUser() || state.assignedRole === 'manager' || state.assignedRole === 'ceo';
+      }
+
       function canManageEvents() {
         if (!state.authUser) return false;
-        if (isAdminUser()) return state.role === 'manager';
+        if (isAdminUser()) return state.role === 'admin_all' || state.role === 'manager';
         return state.assignedRole === 'manager';
       }
 
@@ -1365,7 +1544,7 @@
 
       function canEditCasterNote() {
         if (!state.authUser) return false;
-        if (isAdminUser()) return state.role === 'caster';
+        if (isAdminUser()) return state.role === 'admin_all' || state.role === 'caster';
         return state.assignedRole === 'caster';
       }
 
@@ -1786,6 +1965,50 @@
         });
       }
 
+      function subscribeToOrgData() {
+        if (!fbDb || !state.authUser) return;
+        if (fbTasksRef) fbTasksRef.off();
+        if (fbBirthdaysRef) fbBirthdaysRef.off();
+        if (fbSubsRef) fbSubsRef.off();
+
+        fbTasksRef = fbDb.ref('tasks');
+        fbTasksRef.on('value', function (snap) {
+          const val = snap.val() || {};
+          state.tasks = Object.keys(val).map(function (k) {
+            return Object.assign({ id: k, title: '', dueDate: TODAY_STR, category: 'org', assignee: '', priority: 'normal', done: false, note: '' }, val[k], { id: k });
+          });
+          renderAll();
+        }, function () {});
+
+        fbBirthdaysRef = fbDb.ref('birthdays');
+        fbBirthdaysRef.on('value', function (snap) {
+          const val = snap.val() || {};
+          state.birthdays = Object.keys(val).map(function (k) {
+            return Object.assign({ id: k, name: '', group: 'main', day: 1, month: 1, year: '', note: '' }, val[k], { id: k });
+          });
+          renderAll();
+          renderBirthdaysModalList();
+        }, function () {});
+
+        fbSubsRef = fbDb.ref('subscriptions');
+        fbSubsRef.on('value', function (snap) {
+          const val = snap.val() || {};
+          state.subscriptions = Object.keys(val).map(function (k) {
+            return Object.assign({ id: k }, val[k], { id: k });
+          });
+          renderAll();
+        }, function () {});
+      }
+
+      function unsubscribeOrgData() {
+        if (fbTasksRef) fbTasksRef.off();
+        if (fbBirthdaysRef) fbBirthdaysRef.off();
+        if (fbSubsRef) fbSubsRef.off();
+        state.tasks = [];
+        state.birthdays = [];
+        state.subscriptions = [];
+      }
+
       function resolveCurrentUserRole() {
         if (!state.authUser || !state.authUser.email) {
           state.assignedRole = null;
@@ -1793,14 +2016,18 @@
         }
         const emailLower = state.authUser.email.toLowerCase();
         if (emailLower === SUPER_ADMIN_EMAIL) {
+          if (state.assignedRole !== 'admin') state.role = 'admin_all';
           state.assignedRole = 'admin';
           return;
         }
         const key = sanitizeEmailKey(emailLower);
         const rec = state.userRolesMap[key];
         if (rec && rec.role && ROLE_LABELS[rec.role]) {
+          const prevAssigned = state.assignedRole;
           state.assignedRole = rec.role;
-          if (rec.role === 'manager' || rec.role === 'caster' || rec.role === 'ceo') {
+          if (rec.role === 'admin') {
+            if (prevAssigned !== 'admin') state.role = 'admin_all';
+          } else if (rec.role === 'manager' || rec.role === 'caster' || rec.role === 'ceo') {
             state.role = rec.role;
           }
         } else {
@@ -1854,6 +2081,7 @@
             if (user) {
               state.authUser = { email: user.email || '', uid: user.uid };
               subscribeToUserRoles();
+              subscribeToOrgData();
               subscribeToRtdbNode(state.rtdbNode);
               closeAuthModal();
               showToast('Вы вошли как ' + (user.email || 'пользователь'));
@@ -1861,6 +2089,7 @@
               state.authUser = null;
               state.assignedRole = null;
               if (fbRolesRef) fbRolesRef.off();
+              unsubscribeOrgData();
               updateDbStatusBadge(state.firebaseConnected ? 'live' : 'demo', state.firebaseConnected ? 'Firebase · Гость (чтение)' : 'Подключение...');
               renderAll();
             }
@@ -1998,14 +2227,27 @@
         return GAME_TYPES[type] || GAME_TYPES.confirmed;
       }
 
-      function showToast(message, type) {
+      function showToast(message, type, undoCb) {
         const container = document.getElementById('toastContainer');
         const toast = document.createElement('div');
         const colorCls = type === 'error'
           ? 'bg-red-950/95 border-red-500/60 text-red-100'
           : 'bg-surface-800/95 border-red-500/45 text-zinc-100';
-        toast.className = 'pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ' + colorCls;
-        toast.textContent = message;
+        toast.className = 'pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium flex items-center gap-3 transition-all ' + colorCls;
+        const span = document.createElement('span');
+        span.textContent = message;
+        toast.appendChild(span);
+        if (typeof undoCb === 'function') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-colors';
+          btn.textContent = 'Отменить';
+          btn.addEventListener('click', function () {
+            undoCb();
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          });
+          toast.appendChild(btn);
+        }
         container.appendChild(toast);
         setTimeout(function () {
           toast.style.opacity = '0';
@@ -2013,7 +2255,7 @@
           setTimeout(function () {
             if (toast.parentNode) toast.parentNode.removeChild(toast);
           }, 220);
-        }, 2600);
+        }, undoCb ? 5500 : 2600);
       }
 
       function copyTextToClipboard(text, successMsg) {
@@ -2045,6 +2287,7 @@
       }
 
       function renderRoleUI() {
+        const admAllBtn = document.getElementById('roleAdminAllBtn');
         const mgrBtn = document.getElementById('roleManagerBtn');
         const cstBtn = document.getElementById('roleCasterBtn');
         const switcherWrap = document.getElementById('roleSwitcherWrap');
@@ -2087,21 +2330,48 @@
           finBtn.classList.add('hidden');
         }
 
+        const finPageBtn = document.getElementById('openFinancePageBtn');
+        const addTaskBtn = document.getElementById('addTaskHeaderBtn');
+        const calModeWrap = document.getElementById('calModeWrap');
+        const bdayLayerBtn = document.getElementById('toggleBirthdaysLayerBtn');
+        const bdayWidget = document.getElementById('birthdaysWidget');
+
+        if (finPageBtn) finPageBtn.classList.toggle('hidden', !canAccessOrgFinance());
+        if (calModeWrap) calModeWrap.classList.toggle('hidden', !state.authUser);
+        if (bdayLayerBtn) bdayLayerBtn.classList.toggle('hidden', !state.authUser);
+        if (bdayWidget) bdayWidget.classList.toggle('hidden', !state.authUser);
+
         if (canManageEvents()) {
           addBtn.classList.remove('hidden');
+          if (addTaskBtn) addTaskBtn.classList.remove('hidden');
         } else {
           addBtn.classList.add('hidden');
+          if (addTaskBtn) addTaskBtn.classList.add('hidden');
         }
 
-        if (state.role === 'manager') {
-          mgrBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-red-600 text-white shadow-sm shadow-red-600/30';
-          cstBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-white';
-        } else {
-          cstBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-red-600 text-white shadow-sm shadow-red-600/30';
-          mgrBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-white';
+        const showAdmTab = isAdminUser();
+        if (admAllBtn) {
+          admAllBtn.className = (showAdmTab ? 'flex ' : 'hidden ') + 'items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ' + (
+            state.role === 'admin_all'
+              ? 'bg-amber-500 text-zinc-950 shadow-sm shadow-amber-500/30'
+              : 'text-amber-300/80 hover:text-amber-200'
+          );
         }
+        mgrBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ' + (
+          state.role === 'manager'
+            ? 'bg-red-600 text-white shadow-sm shadow-red-600/30'
+            : 'text-zinc-400 hover:text-white'
+        );
+        cstBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ' + (
+          state.role === 'caster'
+            ? 'bg-red-600 text-white shadow-sm shadow-red-600/30'
+            : 'text-zinc-400 hover:text-white'
+        );
 
-        if (state.assignedRole === 'ceo') {
+        if (isAdminUser() && state.role === 'admin_all') {
+          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-amber-500/10 border-amber-500/35 text-amber-100';
+          banner.innerHTML = '<span><strong class="text-amber-300">Режим Администратора (Все права):</strong> доступны все функции Менеджера и Кастера одновременно — создание/перенос событий, задачи, ДР, отметки кастов, тарифы и оба поля заметок без переключения ролей.</span>';
+        } else if (state.assignedRole === 'ceo') {
           banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-emerald-500/10 border-emerald-500/30 text-emerald-100';
           banner.innerHTML = '<span><strong class="text-white">Режим CEO:</strong> просмотр расписания, предварительных выплат, обоснований по тяжёлым BO3 и регламента тарификации.</span>';
         } else if (canManageEvents()) {
@@ -2197,6 +2467,122 @@
         document.getElementById('payoutBo3Hard').textContent = bo3HardCount + ' шт · ' + formatRub(bo3HardCount * 1500);
       }
 
+      function addDaysToDateStr(dateStr, deltaDays) {
+        const p = dateStr.split('-').map(Number);
+        const d = new Date(p[0], p[1] - 1, p[2] + deltaDays);
+        return toDateStr(d.getFullYear(), d.getMonth(), d.getDate());
+      }
+
+      function diffDaysBetween(startStr, endStr) {
+        const a = startStr.split('-').map(Number);
+        const b = endStr.split('-').map(Number);
+        const da = new Date(a[0], a[1] - 1, a[2]);
+        const db = new Date(b[0], b[1] - 1, b[2]);
+        return Math.round((db - da) / 86400000);
+      }
+
+      function getDaysUntilBirthday(day, month) {
+        const now = new Date();
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        let next = new Date(now.getFullYear(), month - 1, day);
+        if (next < todayMidnight) {
+          next = new Date(now.getFullYear() + 1, month - 1, day);
+        }
+        return {
+          days: Math.round((next - todayMidnight) / 86400000),
+          targetYear: next.getFullYear()
+        };
+      }
+
+      function getGroupLabel(g) {
+        if (g === 'academy') return 'Академия';
+        if (g === 'staff') return 'Стафф';
+        return 'Основной';
+      }
+
+      function renderBirthdaysWidget() {
+        const listEl = document.getElementById('upcomingBirthdaysList');
+        const countEl = document.getElementById('birthdaysCountPill');
+        if (!listEl || !countEl) return;
+
+        const enriched = state.birthdays.map(function (b) {
+          const info = getDaysUntilBirthday(parseInt(b.day, 10) || 1, parseInt(b.month, 10) || 1);
+          return Object.assign({}, b, { daysLeft: info.days, targetYear: info.targetYear });
+        }).sort(function (a, b) {
+          return a.daysLeft - b.daysLeft;
+        });
+
+        const upcoming = enriched.filter(function (b) { return b.daysLeft <= 30; }).slice(0, 5);
+        countEl.textContent = upcoming.length ? (upcoming.length + ' в ближайшие 30 дн.') : (state.birthdays.length + ' всего');
+
+        if (!state.birthdays.length) {
+          listEl.innerHTML = '<span class="text-zinc-500">Дни рождения пока не добавлены — нажмите «Все ДР», чтобы внести игроков и стафф.</span>';
+          return;
+        }
+        if (!upcoming.length) {
+          const nextOne = enriched[0];
+          listEl.innerHTML = '<span class="text-zinc-400">В ближайшие 30 дней ДР нет. Следующий: <strong class="text-amber-200">' + escapeHtml(nextOne.name) + '</strong> (' + nextOne.day + ' ' + (MONTHS_GEN_RU[(nextOne.month || 1) - 1] || '') + ', через ' + nextOne.daysLeft + ' дн.)</span>';
+          return;
+        }
+
+        let html = '';
+        upcoming.forEach(function (b) {
+          const ageStr = b.year ? (' (' + (b.targetYear - parseInt(b.year, 10)) + ' лет)') : '';
+          const whenStr = b.daysLeft === 0 ? 'СЕГОДНЯ!' : (b.daysLeft === 1 ? 'завтра' : ('через ' + b.daysLeft + ' дн.'));
+          const pillCls = b.daysLeft === 0
+            ? 'bg-red-600/25 border-red-500/60 text-white font-bold'
+            : (b.daysLeft <= 5 ? 'bg-amber-500/20 border-amber-500/50 text-amber-100' : 'bg-surface-950 border-zinc-800 text-zinc-200');
+          html += '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ' + pillCls + '">';
+          html += '<span>🎂</span><strong class="text-white">' + escapeHtml(b.name) + '</strong>';
+          html += '<span class="text-[11px] opacity-80">' + b.day + ' ' + (MONTHS_GEN_RU[(b.month || 1) - 1] || '') + ageStr + ' · ' + whenStr + '</span>';
+          html += '<span class="text-[10px] px-1.5 py-0.2 rounded bg-zinc-800/90 text-zinc-300">' + getGroupLabel(b.group) + '</span>';
+          html += '</span>';
+        });
+        listEl.innerHTML = html;
+      }
+
+      function renderBirthdaysModalList() {
+        const container = document.getElementById('birthdaysFullList');
+        const formEl = document.getElementById('birthdayForm');
+        if (!container) return;
+        if (formEl) formEl.classList.toggle('hidden', !canManageEvents());
+
+        if (!state.birthdays.length) {
+          container.innerHTML = '<p class="text-xs text-zinc-500 text-center py-4">Список дней рождения пуст.</p>';
+          return;
+        }
+
+        const sorted = state.birthdays.map(function (b) {
+          const info = getDaysUntilBirthday(parseInt(b.day, 10) || 1, parseInt(b.month, 10) || 1);
+          return Object.assign({}, b, { daysLeft: info.days, targetYear: info.targetYear });
+        }).sort(function (a, b) {
+          return a.daysLeft - b.daysLeft;
+        });
+
+        let html = '';
+        sorted.forEach(function (b) {
+          const age = b.year ? (' · исполнится ' + (b.targetYear - parseInt(b.year, 10))) : '';
+          html += '<div class="bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">';
+          html += '<div class="min-w-0">';
+          html += '<div class="flex items-center gap-2 flex-wrap"><strong class="text-white">🎂 ' + escapeHtml(b.name) + '</strong><span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[10px]">' + getGroupLabel(b.group) + '</span></div>';
+          html += '<div class="text-zinc-400 text-[11px] mt-0.5">' + b.day + ' ' + (MONTHS_GEN_RU[(b.month || 1) - 1] || '') + age + (b.daysLeft === 0 ? ' · <strong class="text-red-400">Сегодня!</strong>' : (' · через ' + b.daysLeft + ' дн.')) + (b.note ? (' · ' + escapeHtml(b.note)) : '') + '</div>';
+          html += '</div>';
+          if (canManageEvents()) {
+            html += '<button type="button" data-delete-bday="' + escapeHtml(b.id) + '" class="text-zinc-500 hover:text-red-400 font-bold px-1.5" title="Удалить">✕</button>';
+          }
+          html += '</div>';
+        });
+        container.innerHTML = html;
+      }
+
+      function getSubscriptionsForDate(dateStr, dayNum) {
+        return state.subscriptions.filter(function (s) {
+          if (s.active === false) return false;
+          if (s.type === 'deadline') return s.dueDate === dateStr;
+          return parseInt(s.billingDay, 10) === dayNum;
+        });
+      }
+
       function renderFiltersAndViewToggle() {
         document.getElementById('currentMonthLabel').textContent = MONTHS_RU[state.month] + ' ' + state.year;
 
@@ -2243,6 +2629,24 @@
               : 'bg-surface-950 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
           );
         });
+
+        const modes = [['calModeMatchesBtn', 'matches'], ['calModeTasksBtn', 'tasks'], ['calModeAllBtn', 'all']];
+        modes.forEach(function (pair) {
+          const b = document.getElementById(pair[0]);
+          if (!b) return;
+          b.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all ' + (
+            state.calMode === pair[1] ? 'bg-red-600 text-white' : 'text-zinc-400 hover:text-white'
+          );
+        });
+
+        const bBtn = document.getElementById('toggleBirthdaysLayerBtn');
+        if (bBtn) {
+          bBtn.className = (state.authUser ? 'inline-flex ' : 'hidden ') + 'items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors ' + (
+            state.showBirthdaysLayer
+              ? 'bg-amber-500/20 border-amber-500/50 text-amber-200'
+              : 'bg-surface-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'
+          );
+        }
       }
 
       function renderCalendarGrid() {
@@ -2292,33 +2696,72 @@
           }
           html += '</div></div>';
 
-          html += '<div class="flex flex-col gap-1 overflow-y-auto custom-scroll max-h-[94px]">';
-          dayEvents.forEach(function (ev) {
-            const st = getStatusMeta(ev.status);
-            const ro = getRosterMeta(ev.roster);
-            const gt = getGameTypeMeta(ev.gameType);
-            const strike = ev.status === 'cannot' ? 'line-through decoration-red-400/70' : '';
-            const borderStyle = gt.dashed ? 'border-dashed' : 'border-solid';
-            const payout = getEventPayout(ev);
+          html += '<div class="flex flex-col gap-1 overflow-y-auto custom-scroll max-h-[106px]">';
 
-            html += '<button type="button" data-open-event="' + escapeHtml(ev.id) + '" class="w-full text-left px-1.5 py-1 rounded-md border ' + borderStyle + ' border-l-[3px] ' + ro.barCls + ' ' + st.chipBg + ' transition-all text-[11px] leading-tight">';
-            html += '<div class="flex items-center justify-between gap-1">';
-            html += '<span class="inline-flex items-center gap-1 min-w-0">' + ro.iconSvg + '<span class="font-semibold truncate ' + strike + '">' + (gt.dashed ? gt.shortTag + ' ' : '') + escapeHtml(ev.title) + '</span></span>';
-            html += '<span class="shrink-0 font-bold text-[10px]">' + st.icon + '</span>';
-            html += '</div>';
-            html += '<div class="flex items-center justify-between gap-1 mt-0.5 text-[10px] opacity-85">';
-            html += '<span class="truncate">' + ro.label + (ev.time ? ' · ' + escapeHtml(ev.time.split(' ')[0]) : '') + '</span>';
-            html += '<span class="shrink-0 flex items-center gap-1">';
-            if (canSeeFinance() && payout > 0) {
-              html += '<span class="font-bold text-emerald-300">' + formatRub(payout) + '</span>';
-            }
-            if (ev.link) {
-              html += '<span title="Есть ссылка на турнир">🔗</span>';
-            }
-            html += '</span>';
-            html += '</div>';
-            html += '</button>';
-          });
+          // Birthdays layer
+          if (state.authUser && state.showBirthdaysLayer) {
+            const dayBdays = state.birthdays.filter(function (b) {
+              return parseInt(b.day, 10) === cd && parseInt(b.month, 10) === (cm + 1);
+            });
+            dayBdays.forEach(function (b) {
+              html += '<div data-open-bdays="1" title="День рождения: ' + escapeHtml(b.name) + ' (' + getGroupLabel(b.group) + ')" class="w-full text-left px-1.5 py-0.5 rounded-md border border-amber-500/45 bg-amber-500/15 text-amber-200 text-[10px] font-semibold truncate cursor-pointer">🎂 ' + escapeHtml(b.name) + '</div>';
+            });
+          }
+
+          // Match events (in 'matches' or 'all' mode)
+          if (state.calMode === 'matches' || state.calMode === 'all') {
+            dayEvents.forEach(function (ev) {
+              const st = getStatusMeta(ev.status);
+              const ro = getRosterMeta(ev.roster);
+              const gt = getGameTypeMeta(ev.gameType);
+              const strike = ev.status === 'cannot' ? 'line-through decoration-red-400/70' : '';
+              const borderStyle = gt.dashed ? 'border-dashed' : 'border-solid';
+              const payout = getEventPayout(ev);
+              const dragAttrs = canAdd ? (' draggable="true" data-drag-type="event" data-drag-id="' + escapeHtml(ev.id) + '" title="Перетащите на другой день для переноса даты"') : '';
+
+              html += '<button type="button"' + dragAttrs + ' data-open-event="' + escapeHtml(ev.id) + '" class="w-full text-left px-1.5 py-1 rounded-md border ' + borderStyle + ' border-l-[3px] ' + ro.barCls + ' ' + st.chipBg + ' transition-all text-[11px] leading-tight ' + (canAdd ? 'cursor-grab active:cursor-grabbing' : '') + '">';
+              html += '<div class="flex items-center justify-between gap-1">';
+              html += '<span class="inline-flex items-center gap-1 min-w-0">' + ro.iconSvg + '<span class="font-semibold truncate ' + strike + '">' + (gt.dashed ? gt.shortTag + ' ' : '') + escapeHtml(ev.title) + '</span></span>';
+              html += '<span class="shrink-0 font-bold text-[10px]">' + st.icon + '</span>';
+              html += '</div>';
+              html += '<div class="flex items-center justify-between gap-1 mt-0.5 text-[10px] opacity-85">';
+              html += '<span class="truncate">' + ro.label + (ev.time ? ' · ' + escapeHtml(ev.time.split(' ')[0]) : '') + '</span>';
+              html += '<span class="shrink-0 flex items-center gap-1">';
+              if (canSeeFinance() && payout > 0) {
+                html += '<span class="font-bold text-emerald-300">' + formatRub(payout) + '</span>';
+              }
+              if (ev.link) {
+                html += '<span title="Есть ссылка на турнир">🔗</span>';
+              }
+              html += '</span>';
+              html += '</div>';
+              html += '</button>';
+            });
+          }
+
+          // Tasks & Subscription Deadlines (in 'tasks' or 'all' mode, logged-in users)
+          if (state.authUser && (state.calMode === 'tasks' || state.calMode === 'all')) {
+            const dayTasks = state.tasks.filter(function (t) { return t.dueDate === dateStr; });
+            dayTasks.forEach(function (t) {
+              const tDrag = canAdd ? (' draggable="true" data-drag-type="task" data-drag-id="' + escapeHtml(t.id) + '"') : '';
+              const tCls = t.done
+                ? 'bg-zinc-900/90 border-zinc-700 text-zinc-500 line-through'
+                : (t.priority === 'high' ? 'bg-red-600/20 border-red-500/50 text-red-100' : 'bg-amber-500/12 border-amber-500/40 text-amber-100');
+              html += '<button type="button"' + tDrag + ' data-open-task="' + escapeHtml(t.id) + '" class="w-full text-left px-1.5 py-1 rounded-md border text-[10px] leading-tight ' + tCls + ' ' + (canAdd ? 'cursor-grab' : '') + '">';
+              html += '<div class="flex items-center justify-between gap-1"><span class="truncate font-semibold">' + (t.done ? '✓ ' : '📌 ') + escapeHtml(t.title) + '</span></div>';
+              if (t.assignee) {
+                html += '<div class="text-[9px] opacity-75 truncate">' + escapeHtml(t.assignee) + '</div>';
+              }
+              html += '</button>';
+            });
+
+            const daySubs = getSubscriptionsForDate(dateStr, cd);
+            daySubs.forEach(function (s) {
+              const curSym = s.currency === 'USD' ? '$' : (s.currency === 'EUR' ? '€' : '₽');
+              html += '<div data-open-finance="1" title="Подписка / взнос — нажмите для перехода в финансы" class="w-full text-left px-1.5 py-0.5 rounded-md border border-emerald-500/35 bg-emerald-500/10 text-emerald-200 text-[10px] truncate cursor-pointer">💳 ' + escapeHtml(s.title) + ' · ' + escapeHtml(s.amount) + curSym + '</div>';
+            });
+          }
+
           html += '</div></div>';
         }
 
@@ -2489,6 +2932,7 @@
       function renderAll() {
         renderRoleUI();
         renderStatsAndFinance();
+        renderBirthdaysWidget();
         renderFiltersAndViewToggle();
         renderCalendarGrid();
         renderListView();
@@ -2886,6 +3330,13 @@
           }).catch(function (err) {
             showToast('Ошибка обновления базы: ' + (err && err.message ? err.message : ''), 'error');
           });
+        });
+
+        document.getElementById('roleAdminAllBtn').addEventListener('click', function () {
+          if (!isAdminUser()) return;
+          state.role = 'admin_all';
+          renderAll();
+          showToast('Включен режим Администратора (все права)');
         });
 
         document.getElementById('roleManagerBtn').addEventListener('click', function () {
@@ -3349,6 +3800,271 @@
           showToast('Данные перечитаны из Firebase');
         });
 
+        // Finance page navigation
+        const finPageBtn = document.getElementById('openFinancePageBtn');
+        if (finPageBtn) {
+          finPageBtn.addEventListener('click', function () {
+            window.location.href = 'finance.html';
+          });
+        }
+
+        // Calendar Layer Modes
+        document.getElementById('calModeMatchesBtn').addEventListener('click', function () {
+          state.calMode = 'matches';
+          renderAll();
+        });
+        document.getElementById('calModeTasksBtn').addEventListener('click', function () {
+          state.calMode = 'tasks';
+          renderAll();
+        });
+        document.getElementById('calModeAllBtn').addEventListener('click', function () {
+          state.calMode = 'all';
+          renderAll();
+        });
+        document.getElementById('toggleBirthdaysLayerBtn').addEventListener('click', function () {
+          state.showBirthdaysLayer = !state.showBirthdaysLayer;
+          renderAll();
+        });
+
+        // Birthdays Modal
+        function openBirthdaysModal() {
+          renderBirthdaysModalList();
+          const m = document.getElementById('birthdaysModal');
+          m.classList.remove('hidden');
+          m.classList.add('flex');
+        }
+        function closeBirthdaysModal() {
+          const m = document.getElementById('birthdaysModal');
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        }
+        document.getElementById('openBirthdaysModalBtn').addEventListener('click', openBirthdaysModal);
+        document.getElementById('closeBirthdaysModalBtn').addEventListener('click', closeBirthdaysModal);
+        document.getElementById('birthdaysModal').addEventListener('click', function (e) {
+          if (e.target === this) closeBirthdaysModal();
+        });
+        document.getElementById('birthdayForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!canManageEvents() || !fbDb) return;
+          const id = 'bday_' + Date.now();
+          const rec = {
+            id: id,
+            name: document.getElementById('bdayName').value.trim(),
+            group: document.getElementById('bdayGroup').value,
+            day: Math.min(31, Math.max(1, parseInt(document.getElementById('bdayDay').value, 10) || 1)),
+            month: Math.min(12, Math.max(1, parseInt(document.getElementById('bdayMonth').value, 10) || 1)),
+            year: document.getElementById('bdayYear').value.trim(),
+            note: document.getElementById('bdayNote').value.trim()
+          };
+          if (!rec.name) return;
+          fbDb.ref('birthdays/' + id).set(rec).then(function () {
+            document.getElementById('bdayName').value = '';
+            document.getElementById('bdayDay').value = '';
+            document.getElementById('bdayYear').value = '';
+            document.getElementById('bdayNote').value = '';
+            showToast('День рождения добавлен');
+          }).catch(function (err) {
+            showToast('Ошибка записи ДР: ' + (err && err.message ? err.message : ''), 'error');
+          });
+        });
+
+        // Tasks Modal
+        function openTaskModal(taskOrDate) {
+          const m = document.getElementById('taskModal');
+          const delBtn = document.getElementById('deleteTaskBtn');
+          const doneBtn = document.getElementById('toggleTaskDoneBtn');
+          if (taskOrDate && typeof taskOrDate === 'object') {
+            document.getElementById('taskModalTitle').textContent = 'Редактировать задачу';
+            document.getElementById('taskFormId').value = taskOrDate.id;
+            document.getElementById('taskTitle').value = taskOrDate.title || '';
+            document.getElementById('taskDueDate').value = taskOrDate.dueDate || TODAY_STR;
+            document.getElementById('taskCategory').value = taskOrDate.category || 'org';
+            document.getElementById('taskAssignee').value = taskOrDate.assignee || '';
+            document.getElementById('taskPriority').value = taskOrDate.priority || 'normal';
+            document.getElementById('taskNote').value = taskOrDate.note || '';
+            delBtn.classList.toggle('hidden', !canManageEvents());
+            doneBtn.classList.remove('hidden');
+            doneBtn.textContent = taskOrDate.done ? 'Вернуть в работу' : 'Отметить готово';
+          } else {
+            document.getElementById('taskModalTitle').textContent = 'Новая задача / дедлайн';
+            document.getElementById('taskFormId').value = '';
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDueDate').value = typeof taskOrDate === 'string' ? taskOrDate : TODAY_STR;
+            document.getElementById('taskCategory').value = 'org';
+            document.getElementById('taskAssignee').value = '';
+            document.getElementById('taskPriority').value = 'normal';
+            document.getElementById('taskNote').value = '';
+            delBtn.classList.add('hidden');
+            doneBtn.classList.add('hidden');
+          }
+          m.classList.remove('hidden');
+          m.classList.add('flex');
+        }
+        function closeTaskModal() {
+          const m = document.getElementById('taskModal');
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        }
+        document.getElementById('addTaskHeaderBtn').addEventListener('click', function () {
+          openTaskModal(TODAY_STR);
+        });
+        document.getElementById('closeTaskModalBtn').addEventListener('click', closeTaskModal);
+        document.getElementById('cancelTaskBtn').addEventListener('click', closeTaskModal);
+        document.getElementById('taskModal').addEventListener('click', function (e) {
+          if (e.target === this) closeTaskModal();
+        });
+        document.getElementById('taskForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!canManageEvents() || !fbDb) return;
+          const existingId = document.getElementById('taskFormId').value;
+          const id = existingId || ('task_' + Date.now());
+          const prev = state.tasks.find(function (t) { return t.id === id; });
+          const rec = {
+            id: id,
+            title: document.getElementById('taskTitle').value.trim(),
+            dueDate: document.getElementById('taskDueDate').value || TODAY_STR,
+            category: document.getElementById('taskCategory').value,
+            assignee: document.getElementById('taskAssignee').value.trim(),
+            priority: document.getElementById('taskPriority').value,
+            note: document.getElementById('taskNote').value.trim(),
+            done: prev ? Boolean(prev.done) : false
+          };
+          if (!rec.title) return;
+          fbDb.ref('tasks/' + id).set(rec).then(function () {
+            closeTaskModal();
+            if (state.calMode === 'matches') state.calMode = 'all';
+            renderAll();
+            showToast(existingId ? 'Задача обновлена' : 'Задача добавлена');
+          }).catch(function (err) {
+            showToast('Ошибка записи задачи: ' + (err && err.message ? err.message : ''), 'error');
+          });
+        });
+        document.getElementById('toggleTaskDoneBtn').addEventListener('click', function () {
+          const id = document.getElementById('taskFormId').value;
+          const t = state.tasks.find(function (x) { return x.id === id; });
+          if (!t || !fbDb) return;
+          t.done = !t.done;
+          fbDb.ref('tasks/' + id + '/done').set(t.done).then(function () {
+            closeTaskModal();
+            showToast(t.done ? 'Задача отмечена выполненной' : 'Задача возвращена в работу');
+          });
+        });
+        document.getElementById('deleteTaskBtn').addEventListener('click', function () {
+          const id = document.getElementById('taskFormId').value;
+          if (!id || !fbDb || !canManageEvents()) return;
+          fbDb.ref('tasks/' + id).remove().then(function () {
+            closeTaskModal();
+            showToast('Задача удалена');
+          });
+        });
+
+        // Delegated clicks for tasks, birthdays, finance links
+        document.addEventListener('click', function (e) {
+          const delBday = e.target.closest('[data-delete-bday]');
+          if (delBday && canManageEvents() && fbDb) {
+            e.stopPropagation();
+            fbDb.ref('birthdays/' + delBday.getAttribute('data-delete-bday')).remove();
+            showToast('День рождения удалён');
+            return;
+          }
+          const openBdays = e.target.closest('[data-open-bdays]');
+          if (openBdays) {
+            e.stopPropagation();
+            openBirthdaysModal();
+            return;
+          }
+          const openTask = e.target.closest('[data-open-task]');
+          if (openTask) {
+            e.stopPropagation();
+            const t = state.tasks.find(function (x) { return x.id === openTask.getAttribute('data-open-task'); });
+            if (t) openTaskModal(t);
+            return;
+          }
+          const openFin = e.target.closest('[data-open-finance]');
+          if (openFin && canAccessOrgFinance()) {
+            e.stopPropagation();
+            window.location.href = 'finance.html';
+          }
+        });
+
+        // Drag-and-Drop Rescheduling on Calendar Grid (Events & Tasks)
+        const calGridEl = document.getElementById('calendarGrid');
+        calGridEl.addEventListener('dragstart', function (e) {
+          if (!canManageEvents()) return;
+          const chip = e.target.closest('[data-drag-id]');
+          if (!chip) return;
+          state.dragPayload = {
+            type: chip.getAttribute('data-drag-type'),
+            id: chip.getAttribute('data-drag-id')
+          };
+          chip.classList.add('dragging-chip');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', state.dragPayload.type + ':' + state.dragPayload.id);
+          }
+        });
+
+        calGridEl.addEventListener('dragend', function () {
+          state.dragPayload = null;
+          calGridEl.querySelectorAll('.dragging-chip').forEach(function (el) { el.classList.remove('dragging-chip'); });
+          calGridEl.querySelectorAll('.drop-target-active').forEach(function (el) { el.classList.remove('drop-target-active'); });
+        });
+
+        calGridEl.addEventListener('dragover', function (e) {
+          if (!state.dragPayload || !canManageEvents()) return;
+          const cell = e.target.closest('[data-day-cell]');
+          if (!cell) return;
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          calGridEl.querySelectorAll('.drop-target-active').forEach(function (el) {
+            if (el !== cell) el.classList.remove('drop-target-active');
+          });
+          cell.classList.add('drop-target-active');
+        });
+
+        calGridEl.addEventListener('drop', function (e) {
+          if (!state.dragPayload || !canManageEvents()) return;
+          const cell = e.target.closest('[data-day-cell]');
+          if (!cell) return;
+          e.preventDefault();
+          cell.classList.remove('drop-target-active');
+          const targetDate = cell.getAttribute('data-day-cell');
+          const payload = state.dragPayload;
+          state.dragPayload = null;
+
+          if (payload.type === 'event') {
+            const ev = state.events.find(function (x) { return x.id === payload.id; });
+            if (!ev || ev.startDate === targetDate) return;
+            const prevStart = ev.startDate;
+            const prevEnd = ev.endDate;
+            const duration = diffDaysBetween(prevStart, prevEnd || prevStart);
+            ev.startDate = targetDate;
+            ev.endDate = duration > 0 ? addDaysToDateStr(targetDate, duration) : targetDate;
+            persistEventToBackend(ev);
+            renderAll();
+            showToast('Перенесено «' + ev.title + '» на ' + formatDateShort(targetDate), 'info', function () {
+              ev.startDate = prevStart;
+              ev.endDate = prevEnd;
+              persistEventToBackend(ev);
+              renderAll();
+              showToast('Перенос отменён');
+            });
+          } else if (payload.type === 'task' && fbDb) {
+            const task = state.tasks.find(function (x) { return x.id === payload.id; });
+            if (!task || task.dueDate === targetDate) return;
+            const prevDue = task.dueDate;
+            task.dueDate = targetDate;
+            fbDb.ref('tasks/' + task.id + '/dueDate').set(targetDate);
+            renderAll();
+            showToast('Дедлайн «' + task.title + '» → ' + formatDateShort(targetDate), 'info', function () {
+              task.dueDate = prevDue;
+              fbDb.ref('tasks/' + task.id + '/dueDate').set(prevDue);
+              renderAll();
+              showToast('Перенос отменён');
+            });
+          }
+        });
+
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
             closeAuthModal();
@@ -3357,6 +4073,8 @@
             closeFormModal();
             closeTariffGuideModal();
             closeDataModal();
+            closeTaskModal();
+            closeBirthdaysModal();
           }
         });
       }
