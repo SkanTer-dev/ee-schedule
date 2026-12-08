@@ -9,6 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
+  <script src="hub-views.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -181,6 +182,35 @@
       <div id="roleBanner" class="mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap"></div>
     </header>
 
+    <!-- Hub Views: 4 calendars -->
+    <nav id="hubTabs" class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-1.5 shadow-lg shadow-black/30 md:sticky md:top-2 z-20 backdrop-blur supports-[backdrop-filter]:bg-surface-900/95">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-1.5">
+        <button type="button" data-hub-tab="casts" class="hub-tab group inline-flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+          <i data-lucide="swords" class="w-4 h-4 shrink-0"></i>
+          <span class="truncate">Касты</span>
+          <span data-hub-count="casts" class="ml-auto hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-black/30"></span>
+        </button>
+        <button type="button" data-hub-tab="tasks" class="hub-tab group inline-flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+          <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i>
+          <span class="truncate">Задачи</span>
+          <span data-hub-count="tasks" class="ml-auto hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-black/30"></span>
+        </button>
+        <button type="button" data-hub-tab="finance" class="hub-tab group inline-flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+          <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+          <span class="truncate">Траты</span>
+          <span data-hub-count="finance" class="ml-auto hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-black/30"></span>
+        </button>
+        <button type="button" data-hub-tab="media" class="hub-tab group inline-flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+          <i data-lucide="image" class="w-4 h-4 shrink-0"></i>
+          <span class="truncate">Медиа</span>
+          <span data-hub-count="media" class="ml-auto hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-black/30"></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Hub view: casts (KPI + payouts + calendar) -->
+    <section id="hubCastsSection" class="space-y-5">
+
     <!-- KPI Cards -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <div class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
@@ -342,7 +372,7 @@
     </section>
 
     <!-- Workspace: Birthdays sidebar (left) + Calendar/List (right) -->
-    <div class="grid grid-cols-1 xl:grid-cols-[300px_minmax(0,1fr)] 2xl:grid-cols-[330px_minmax(0,1fr)] gap-4 items-start">
+    <div id="hubWorkspace" class="grid grid-cols-1 xl:grid-cols-[300px_minmax(0,1fr)] 2xl:grid-cols-[330px_minmax(0,1fr)] gap-4 items-start">
 
       <!-- Upcoming Birthdays Sidebar (Visible when logged in) -->
       <aside id="birthdaysWidget" class="order-2 xl:order-1 xl:sticky xl:top-4 bg-surface-900 border border-amber-500/25 rounded-2xl shadow-lg shadow-black/30 overflow-hidden">
@@ -508,6 +538,23 @@
 
       </div><!-- /right column -->
     </div><!-- /workspace -->
+
+    </section><!-- /hubCastsSection -->
+
+    <!-- Hub view: tasks calendar -->
+    <section id="hubTasksSection" class="hidden space-y-4">
+      <div id="tasksCalendarRoot"></div>
+    </section>
+
+    <!-- Hub view: upcoming expenses calendar -->
+    <section id="hubFinanceSection" class="hidden space-y-4">
+      <div id="financeCalendarRoot"></div>
+    </section>
+
+    <!-- Hub view: media studio -->
+    <section id="hubMediaSection" class="hidden space-y-4">
+      <div id="mediaRoot"></div>
+    </section>
   </div>
 
   <!-- Firebase Auth Modal -->
@@ -597,6 +644,7 @@
           <select id="assignRoleSelect" class="bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-500">
             <option value="caster">Кастер</option>
             <option value="manager">Менеджер</option>
+            <option value="smm">SMM / Медиа (постеры)</option>
             <option value="ceo">CEO (просмотр + финансы)</option>
             <option value="admin">Администратор</option>
           </select>
@@ -1107,6 +1155,9 @@
       let fbTasksRef = null;
       let fbBirthdaysRef = null;
       let fbSubsRef = null;
+      let fbExpensesRef = null;
+      let fbMediaSettingsRef = null;
+      let fbRatesRef = null;
 
       const MONTHS_RU = [
         'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
@@ -1172,7 +1223,8 @@
         admin: { label: 'Администратор', badgeCls: 'bg-amber-500/20 text-amber-300 border-amber-500/45' },
         manager: { label: 'Менеджер', badgeCls: 'bg-red-600/20 text-red-200 border-red-500/45' },
         caster: { label: 'Кастер', badgeCls: 'bg-zinc-800 text-zinc-100 border-zinc-600' },
-        ceo: { label: 'CEO', badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' }
+        ceo: { label: 'CEO', badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' },
+        smm: { label: 'SMM / Медиа', badgeCls: 'bg-amber-500/15 text-amber-200 border-amber-500/40' }
       };
 
       const DEFAULT_EVENTS = [
@@ -1424,11 +1476,12 @@
       let state = {
         role: 'caster', // active UI role: 'manager' | 'caster' | 'ceo'
         authUser: null, // { email, uid } or null (guest read-only mode)
-        assignedRole: null, // 'admin' | 'manager' | 'caster' | 'ceo' | null
+        assignedRole: null, // 'admin' | 'manager' | 'caster' | 'ceo' | 'smm' | null
         userRolesMap: {}, // { sanitizedEmail: { email, role } }
         firebaseConnected: false,
         initialLoadDone: false,
         rtdbNode: 'events',
+        hubView: 'casts', // 'casts' | 'tasks' | 'finance' | 'media'
         view: 'calendar',
         year: nowInit.getFullYear(),
         month: nowInit.getMonth(),
@@ -1445,6 +1498,9 @@
         tasks: [],
         birthdays: [],
         subscriptions: [],
+        expenses: [],
+        mediaSettings: null,
+        rates: { USD: 95, EUR: 103 },
         selectedEventId: null,
         dragPayload: null
       };
@@ -1536,6 +1592,12 @@
       function canAccessOrgFinance() {
         if (!state.authUser) return false;
         return isAdminUser() || state.assignedRole === 'manager' || state.assignedRole === 'ceo';
+      }
+
+      function canUseMediaStudio() {
+        if (!state.authUser) return false;
+        if (isAdminUser()) return true;
+        return state.assignedRole === 'smm' || state.assignedRole === 'manager';
       }
 
       function canManageEvents() {
@@ -2010,15 +2072,49 @@
           });
           renderAll();
         }, function () {});
+
+        fbExpensesRef = fbDb.ref('expenses');
+        fbExpensesRef.on('value', function (snap) {
+          const val = snap.val() || {};
+          state.expenses = Object.keys(val).map(function (k) {
+            return Object.assign({ id: k }, val[k], { id: k });
+          });
+          renderAll();
+        }, function () {});
+
+        fbMediaSettingsRef = fbDb.ref('mediaSettings');
+        fbMediaSettingsRef.on('value', function (snap) {
+          const val = snap.val() || null;
+          state.mediaSettings = (val && val.template) ? val.template : val;
+          if (window.EEViews) window.EEViews.invalidateMedia();
+          renderHubView();
+        }, function () {});
+
+        fbRatesRef = fbDb.ref('financeSettings/rates');
+        fbRatesRef.on('value', function (snap) {
+          const val = snap.val() || {};
+          state.rates = {
+            USD: Number(val.USD) || 95,
+            EUR: Number(val.EUR) || 103
+          };
+          if (state.hubView === 'finance') renderHubView();
+        }, function () {});
       }
 
       function unsubscribeOrgData() {
         if (fbTasksRef) fbTasksRef.off();
         if (fbBirthdaysRef) fbBirthdaysRef.off();
         if (fbSubsRef) fbSubsRef.off();
+        if (fbExpensesRef) fbExpensesRef.off();
+        if (fbMediaSettingsRef) fbMediaSettingsRef.off();
+        if (fbRatesRef) fbRatesRef.off();
         state.tasks = [];
         state.birthdays = [];
         state.subscriptions = [];
+        state.expenses = [];
+        state.mediaSettings = null;
+        state.rates = { USD: 95, EUR: 103 };
+        if (window.EEViews) window.EEViews.invalidateMedia();
       }
 
       function resolveCurrentUserRole() {
@@ -2039,7 +2135,7 @@
           state.assignedRole = rec.role;
           if (rec.role === 'admin') {
             if (prevAssigned !== 'admin') state.role = 'admin_all';
-          } else if (rec.role === 'manager' || rec.role === 'caster' || rec.role === 'ceo') {
+          } else if (rec.role === 'manager' || rec.role === 'caster' || rec.role === 'ceo' || rec.role === 'smm') {
             state.role = rec.role;
           }
         } else {
@@ -2384,6 +2480,9 @@
         } else if (state.assignedRole === 'ceo') {
           banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-emerald-500/10 border-emerald-500/30 text-emerald-100';
           banner.innerHTML = '<span><strong class="text-white">Режим CEO:</strong> просмотр расписания, предварительных выплат, обоснований по тяжёлым BO3 и регламента тарификации.</span>';
+        } else if (state.assignedRole === 'smm') {
+          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-amber-500/10 border-amber-500/30 text-amber-100';
+          banner.innerHTML = '<span><strong class="text-amber-300">Режим SMM / Медиа:</strong> календарь кастов доступен для чтения, а в разделе <strong class="text-white">«Медиа»</strong> можно собрать постер (формат, палитра, фон, текст) и скачать PNG либо скопировать подпись для Telegram.</span>';
         } else if (canManageEvents()) {
           banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-red-600/10 border-red-500/30 text-red-100';
           banner.innerHTML = '<span><strong class="text-white">' + (isAdminUser() ? 'Админ · Режим Менеджера:' : 'Режим Менеджера:') + '</strong> кликните на день календаря, чтобы внести турнир, классификацию дат и заметку менеджера. ' + (!state.authUser ? 'Войдите в Firebase для синхронизации с базой.' : 'Изменения сохраняются в Realtime Database.') + '</span>';
@@ -3010,6 +3109,189 @@
         container.innerHTML = html;
       }
 
+      /* ---------- Hub: 4 календаря и мост к hub-views.js ---------- */
+
+      const HUB_VIEWS = ['casts', 'tasks', 'finance', 'media'];
+
+      const HUB_TAB_META = {
+        casts: { label: 'Касты', icon: 'swords', tint: 'red' },
+        tasks: { label: 'Задачи', icon: 'clipboard-list', tint: 'amber' },
+        finance: { label: 'Траты', icon: 'wallet', tint: 'emerald' },
+        media: { label: 'Медиа', icon: 'image', tint: 'violet' }
+      };
+
+      function canAccessHubView(view) {
+        if (view === 'casts') return true;
+        if (view === 'tasks') return !!state.authUser;
+        if (view === 'finance') return canAccessOrgFinance();
+        if (view === 'media') return canUseMediaStudio();
+        return false;
+      }
+
+      function switchHubView(view) {
+        if (HUB_VIEWS.indexOf(view) === -1) view = 'casts';
+        if (!canAccessHubView(view)) {
+          if (!state.authUser) {
+            showToast('Войдите через Firebase, чтобы открыть этот раздел', 'error');
+          } else if (view === 'media') {
+            showToast('Медиа-студия доступна SMM, менеджеру и админу', 'error');
+          } else {
+            showToast('Раздел доступен другой роли', 'error');
+          }
+          return;
+        }
+        state.hubView = view;
+        try { localStorage.setItem('ee_hub_view_v1', view); } catch (e) {}
+        renderHubView();
+      }
+
+      function shiftHubMonth(delta) {
+        let y = state.year;
+        let m = state.month + delta;
+        if (m < 0) { m = 11; y -= 1; }
+        if (m > 11) { m = 0; y += 1; }
+        state.year = y;
+        state.month = m;
+        renderAll();
+      }
+
+      function renderHubTabs() {        const tabBtns = document.querySelectorAll('[data-hub-tab]');
+        tabBtns.forEach(function (btn) {
+          const key = btn.getAttribute('data-hub-tab');
+          const meta = HUB_TAB_META[key] || HUB_TAB_META.casts;
+          const active = state.hubView === key;
+          const allowed = canAccessHubView(key);
+          const locked = !allowed;
+
+          const activeCls = 'bg-gradient-to-b from-red-600 to-red-700 text-white shadow-lg shadow-red-900/40 border border-red-400/40';
+          const idleCls = 'bg-surface-950/60 text-zinc-400 hover:text-white hover:bg-surface-850 border border-zinc-800/80';
+          const lockedCls = 'bg-surface-950/40 text-zinc-600 border border-zinc-800/60 cursor-not-allowed';
+
+          btn.className = 'hub-tab group inline-flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ' +
+            (locked ? lockedCls : (active ? activeCls : idleCls));
+
+          // Перекрашиваем иконку-акцент под раздел
+          const iconEl = btn.querySelector('i[data-lucide], svg');
+          if (iconEl) {
+            const colorMap = {
+              casts: active ? '#ffffff' : '#f87171',
+              tasks: active ? '#ffffff' : '#fbbf24',
+              finance: active ? '#ffffff' : '#34d399',
+              media: active ? '#ffffff' : '#a78bfa'
+            };
+            iconEl.style.color = locked ? '#52525b' : colorMap[key];
+          }
+
+          const lockBadge = btn.querySelector('[data-hub-lock]');
+          if (locked && !lockBadge) {
+            const span = document.createElement('span');
+            span.setAttribute('data-hub-lock', '1');
+            span.className = 'ml-auto text-[10px] opacity-70';
+            span.textContent = '🔒';
+            btn.appendChild(span);
+          } else if (!locked && lockBadge) {
+            lockBadge.remove();
+          }
+
+          // Счётчики на вкладках
+          updateHubBadge(btn, key);
+        });
+      }
+
+      function updateHubBadge(btn, key) {
+        const badge = btn.querySelector('[data-hub-count]');
+        if (!badge) return;
+        let count = null;
+        if (key === 'tasks') {
+          count = state.tasks.filter(function (t) { return !t.done; }).length;
+        } else if (key === 'casts') {
+          count = state.events.filter(function (ev) { return eventInMonth(ev, state.year, state.month); }).length;
+        } else if (key === 'finance') {
+          count = (state.expenses || []).filter(function (e) { return e.status !== 'paid'; }).length;
+        } else if (key === 'media') {
+          count = state.mediaSettings ? 1 : null;
+        }
+        // Гостю показываем только публичный счётчик кастов, остальное скрыто
+        if (count === null || (!state.authUser && key !== 'casts')) {
+          badge.classList.add('hidden');
+        } else {
+          badge.classList.remove('hidden');
+          badge.textContent = count;
+        }
+      }
+
+      function renderHubView() {
+        if (!canAccessHubView(state.hubView)) state.hubView = 'casts';
+        const sections = {
+          casts: document.getElementById('hubCastsSection'),
+          tasks: document.getElementById('hubTasksSection'),
+          finance: document.getElementById('hubFinanceSection'),
+          media: document.getElementById('hubMediaSection')
+        };
+
+        ['casts', 'tasks', 'finance', 'media'].forEach(function (v) {
+          const sec = sections[v];
+          if (sec) sec.classList.toggle('hidden', state.hubView !== v);
+        });
+
+        renderHubTabs();
+
+        if (state.hubView !== 'casts' && window.EEViews) {
+          window.EEViews.render(state.hubView, buildHubBridge());
+        }
+
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+          renderHubTabs();
+        }
+      }
+
+      let hubBridge = null;
+
+      function buildHubBridge() {
+        if (!hubBridge) {
+          hubBridge = {
+            get state() { return state; },
+            helpers: {
+              canManageEvents: canManageEvents,
+              canAccessOrgFinance: canAccessOrgFinance,
+              canSeeFinance: canSeeFinance,
+              canUseMediaStudio: canUseMediaStudio,
+              formatRub: formatRub,
+              escapeHtml: escapeHtml,
+              toast: showToast
+            },
+            actions: {
+              openTask: function (taskOrDate) { openHubTaskModal(taskOrDate); },
+              openExpense: function () { window.location.href = 'finance.html'; },
+              goFinance: function () { window.location.href = 'finance.html'; },
+              toast: showToast,
+              saveMediaSettings: function (settings) { persistMediaSettings(settings); }
+            }
+          };
+        }
+        return hubBridge;
+      }
+
+      function persistMediaSettings(settings) {
+        if (!fbDb || !state.authUser) return;
+        if (!canUseMediaStudio()) return;
+        const clean = Object.assign({}, settings);
+        // Не храним большие base64-картинки в Realtime Database
+        if (clean.image && String(clean.image).indexOf('data:') === 0) delete clean.image;
+        clean.updatedAt = Date.now();
+        clean.updatedBy = state.authUser.email || '';
+        fbDb.ref('mediaSettings/template').set(clean).catch(function (err) {
+          showToast('Ошибка сохранения шаблона: ' + (err && err.message ? err.message : ''), 'error');
+        });
+      }
+
+      // Модалка задачи доступна модулю hub-views
+      let hubTaskModalFn = null;
+      function openHubTaskModal(taskOrDate) {
+        if (typeof hubTaskModalFn === 'function') hubTaskModalFn(taskOrDate);
+      }
+
       function renderAll() {
         renderRoleUI();
         renderStatsAndFinance();
@@ -3018,6 +3300,7 @@
         renderCalendarGrid();
         renderListView();
         renderQuickPanel();
+        renderHubView();
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
           window.lucide.createIcons();
         }
@@ -3314,6 +3597,16 @@
       }
 
       function bindEvents() {
+        // Hub tabs: 4 календаря
+        const hubTabs = document.getElementById('hubTabs');
+        if (hubTabs) {
+          hubTabs.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-hub-tab]');
+            if (!btn) return;
+            switchHubView(btn.getAttribute('data-hub-tab'));
+          });
+        }
+
         // Auth Modal
         document.getElementById('openAuthModalBtn').addEventListener('click', openAuthModal);
         document.getElementById('closeAuthModalBtn').addEventListener('click', closeAuthModal);
@@ -3988,6 +4281,7 @@
           m.classList.add('hidden');
           m.classList.remove('flex');
         }
+        hubTaskModalFn = openTaskModal;
         document.getElementById('addTaskHeaderBtn').addEventListener('click', function () {
           openTaskModal(TODAY_STR);
         });
@@ -4043,6 +4337,47 @@
 
         // Delegated clicks for tasks, birthdays, finance links
         document.addEventListener('click', function (e) {
+          // Hub: навигация по месяцам внутри календарей задач и трат
+          const hubMonth = e.target.closest('[data-hub-month]');
+          if (hubMonth) {
+            e.stopPropagation();
+            shiftHubMonth(parseInt(hubMonth.getAttribute('data-hub-month'), 10) || 1);
+            return;
+          }
+          if (e.target.closest('[data-hub-today]')) {
+            e.stopPropagation();
+            const nowD = new Date();
+            state.year = nowD.getFullYear();
+            state.month = nowD.getMonth();
+            renderAll();
+            return;
+          }
+          // Hub: задачи в отдельном календаре
+          const hubTaskAdd = e.target.closest('[data-task-add]');
+          if (hubTaskAdd) {
+            e.stopPropagation();
+            if (canManageEvents()) openTaskModal(hubTaskAdd.getAttribute('data-task-add'));
+            return;
+          }          const hubTaskOpen = e.target.closest('[data-task-open]');
+          if (hubTaskOpen) {
+            e.stopPropagation();
+            const t = state.tasks.find(function (x) { return x.id === hubTaskOpen.getAttribute('data-task-open'); });
+            if (t) openTaskModal(t);
+            return;
+          }
+          // Hub: траты
+          if (e.target.closest('[data-fin-go]')) {
+            e.stopPropagation();
+            window.location.href = 'finance.html';
+            return;
+          }
+          const finOpen = e.target.closest('[data-fin-open]');
+          if (finOpen) {
+            e.stopPropagation();
+            if (canAccessOrgFinance()) window.location.href = 'finance.html';
+            return;
+          }
+
           const delBday = e.target.closest('[data-delete-bday]');
           if (delBday && canManageEvents() && fbDb) {
             e.stopPropagation();
@@ -4202,6 +4537,10 @@
       })();
 
       loadPayoutPeriodPrefs();
+      try {
+        const savedHubView = localStorage.getItem('ee_hub_view_v1');
+        if (savedHubView && HUB_VIEWS.indexOf(savedHubView) !== -1) state.hubView = savedHubView;
+      } catch (e) {}
       bindEvents();
       renderAll();
       preloadRepoLogos();
