@@ -463,13 +463,65 @@
         let f = String(ev.format || ev.fmt || '').toUpperCase();
         // Legacy: fmt=BO3 + diff=hard означает «BO3 тяжёлый»
         if (!ev.format && f === 'BO3' && String(ev.diff || '').toLowerCase() === 'hard') f = 'BO3+';
-        if (f) {
-          const hit = Object.keys(map).find(k => String(map[k].format).toUpperCase() === f);
-          if (hit) return hit;
-          if (f === 'BO1') return 'bo1';
-          if (f.indexOf('BO3') === 0) return f.indexOf('+') !== -1 ? 'bo3_hard' : 'bo3_easy';
-        }
+        return resolveTariffIdByFormat(f, map);
+      }
+
+      function resolveTariffIdByFormat(format, mapArg) {
+        const map = mapArg || getTariffMap();
+        const f = String(format || '').toUpperCase().trim();
+        if (!f) return null;
+        const hit = Object.keys(map).find(k => String(map[k].format).toUpperCase() === f);
+        if (hit) return hit;
+        if (f === 'BO1') return 'bo1';
+        if (f.indexOf('BO3') === 0) return f.indexOf('+') !== -1 ? 'bo3_hard' : 'bo3_easy';
         return null;
+      }
+
+      // Нормализация серий: RTDB отдаёт массив как объект с числовыми ключами
+      function normalizeSeriesRaw(raw) {
+        if (!raw) return [];
+        let list = raw;
+        if (!Array.isArray(list)) {
+          if (typeof list !== 'object') return [];
+          list = Object.keys(list)
+            .filter(k => list[k] && typeof list[k] === 'object')
+            .sort((a, b) => (Number(a) || 0) - (Number(b) || 0))
+            .map(k => list[k]);
+        } else {
+          list = list.filter(x => x && typeof x === 'object');
+        }
+        return list.map(s => ({
+          format: String(s.format || s.fmt || '').toUpperCase().trim(),
+          tariff: String(s.tariff || 'auto'),
+          gamesCount: Math.max(1, parseInt(s.gamesCount, 10) || 1)
+        }));
+      }
+
+      // Цена серии: явный тариф или подбор по её формату
+      function seriesPrice(s) {
+        const map = getTariffMap();
+        if (s.tariff === 'off') return 0;
+        if (s.tariff && map[s.tariff]) return map[s.tariff].price;
+        const id = resolveTariffIdByFormat(s.format, map);
+        return id && map[id] ? map[id].price : 0;
+      }
+
+      // Сумма события с учётом серий разных форматов
+      function eventPayoutTotal(ev) {
+        const series = normalizeSeriesRaw(ev && ev.series);
+        if (series.length) {
+          return series.reduce((sum, s) => sum + seriesPrice(s) * s.gamesCount, 0);
+        }
+        return tariffPriceForEvent(ev) * Math.max(1, parseInt(ev.gamesCount, 10) || 1);
+      }
+
+      // Количество матчей события (серии суммируются)
+      function eventGamesCount(ev) {
+        const series = normalizeSeriesRaw(ev && ev.series);
+        if (series.length) {
+          return series.reduce((sum, s) => sum + s.gamesCount, 0);
+        }
+        return Math.max(1, parseInt(ev.gamesCount, 10) || 1);
       }
 
       function tariffPriceForEvent(ev) {
@@ -615,9 +667,8 @@
           const st = String(ev.st || ev.status || '').toLowerCase();
           const isPaidStatus = st === 'yes' || st === 'can' || Boolean(ev.casted);
           if (!isPaidStatus) return;
-          const price = tariffPriceForEvent(ev);
-          const cnt = Math.max(1, parseInt(ev.gamesCount, 10) || 1);
-          const sum = price * cnt;
+          const cnt = eventGamesCount(ev);
+          const sum = eventPayoutTotal(ev);
           if (sum > 0) {
             total += sum;
             count += cnt;

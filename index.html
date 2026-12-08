@@ -766,7 +766,7 @@
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <label class="text-xs font-semibold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
               <i data-lucide="swords" class="w-3.5 h-3.5 text-red-400"></i>
-              <span>Матч и финансы турнира</span>
+              <span id="detailMatchFinanceTitle">Матч и финансы турнира</span>
             </label>
             <span id="detailMarginPreview" class="text-xs font-bold text-zinc-400">—</span>
           </div>
@@ -785,35 +785,53 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div>
-              <label for="detailFinCurrency" class="block text-[11px] font-medium text-zinc-400 mb-1">Валюта</label>
-              <select id="detailFinCurrency" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-red-500">
-                <option value="RUB">₽ RUB</option>
-                <option value="USD">$ USD</option>
-                <option value="EUR">€ EUR</option>
-              </select>
+          <div id="detailMoneyFields" class="space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div>
+                <label for="detailFinCurrency" class="block text-[11px] font-medium text-zinc-400 mb-1">Валюта</label>
+                <select id="detailFinCurrency" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-red-500">
+                  <option value="RUB">₽ RUB</option>
+                  <option value="USD">$ USD</option>
+                  <option value="EUR">€ EUR</option>
+                </select>
+              </div>
+              <div>
+                <label for="detailFinPrize" class="block text-[11px] font-medium text-zinc-400 mb-1">Призовые</label>
+                <input id="detailFinPrize" type="number" min="0" step="0.01" placeholder="0" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label for="detailFinEntry" class="block text-[11px] font-medium text-zinc-400 mb-1">Взнос</label>
+                <input id="detailFinEntry" type="number" min="0" step="0.01" placeholder="0" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label for="detailFinOther" class="block text-[11px] font-medium text-zinc-400 mb-1">Прочие расходы</label>
+                <input id="detailFinOther" type="number" min="0" step="0.01" placeholder="0" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500" />
+              </div>
             </div>
-            <div>
-              <label for="detailFinPrize" class="block text-[11px] font-medium text-zinc-400 mb-1">Призовые</label>
-              <input id="detailFinPrize" type="number" min="0" step="0.01" placeholder="0" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label for="detailFinEntry" class="block text-[11px] font-medium text-zinc-400 mb-1">Взнос</label>
-              <input id="detailFinEntry" type="number" min="0" step="0.01" placeholder="0" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500" />
-            </div>
-            <div>
-              <label for="detailFinOther" class="block text-[11px] font-medium text-zinc-400 mb-1">Прочие расходы</label>
-              <input id="detailFinOther" type="number" min="0" step="0.01" placeholder="0" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500" />
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-800/70">
+              <p id="detailFinanceSummary" class="text-[11px] text-zinc-400 leading-relaxed"></p>
+              <div class="flex items-center gap-1.5">
+                <button id="detailFinanceClearBtn" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-red-300 hover:bg-red-500/10 border border-transparent hover:border-red-500/30 transition-colors">Очистить</button>
+                <button id="saveDetailMatchFinanceBtn" type="button" class="px-2.5 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-[11px] font-semibold text-red-200 transition-colors">Сохранить</button>
+              </div>
             </div>
           </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-800/70">
-            <p id="detailFinanceSummary" class="text-[11px] text-zinc-400 leading-relaxed"></p>
-            <div class="flex items-center gap-1.5">
-              <button id="detailFinanceClearBtn" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-red-300 hover:bg-red-500/10 border border-transparent hover:border-red-500/30 transition-colors">Очистить</button>
-              <button id="saveDetailMatchFinanceBtn" type="button" class="px-2.5 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-[11px] font-semibold text-red-200 transition-colors">Сохранить</button>
+          <!-- Серии турнира: несколько матчей с разными форматами в один день -->
+          <div id="detailSeriesBlock" class="border-t border-zinc-800/80 pt-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] font-semibold text-zinc-300 flex items-center gap-1.5">
+                <i data-lucide="list-ordered" class="w-3.5 h-3.5 text-zinc-400"></i>
+                Серии турнира
+                <span class="text-[10px] font-normal text-zinc-500">(например BO1, затем BO3)</span>
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button id="detailAddSeriesBtn" type="button" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-[11px] font-semibold text-zinc-200 transition-colors">+ Серия</button>
+                <button id="detailResetSeriesBtn" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-red-300 hover:bg-red-500/10 border border-transparent hover:border-red-500/30 transition-colors">Сбросить</button>
+              </div>
             </div>
+            <div id="detailSeriesList" class="space-y-1.5"></div>
+            <p id="detailSeriesHint" class="text-[10px] text-zinc-500 leading-relaxed"></p>
           </div>
         </div>
 
@@ -964,6 +982,7 @@
           <div>
             <label for="formFormat" class="block text-xs font-semibold text-zinc-300 mb-1.5">Формат серии</label>
             <select id="formFormat" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500"></select>
+            <p id="formFormatNote" class="hidden text-[11px] text-zinc-500 mt-1">Формат задаётся в сериях ниже.</p>
           </div>
         </div>
 
@@ -982,6 +1001,21 @@
           <label for="formTariff" class="block text-xs font-semibold text-zinc-300 mb-1.5">Тариф каста</label>
           <select id="formTariff" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500"></select>
           <p class="text-[11px] text-zinc-500 mt-1">Подставляется автоматически по формату серии. Можно переопределить вручную.</p>
+          <p id="formTariffNote" class="hidden text-[11px] text-zinc-500 mt-1">Тариф задаётся в каждой серии ниже.</p>
+        </div>
+
+        <!-- Серии турнира: несколько матчей с разными форматами в один день -->
+        <div class="bg-surface-950/80 border border-zinc-800 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
+              <i data-lucide="list-ordered" class="w-3.5 h-3.5 text-red-400"></i>
+              Серии разных форматов
+              <span class="text-[10px] font-normal text-zinc-500">(BO1 + BO3 в один день)</span>
+            </span>
+            <button id="formAddSeriesBtn" type="button" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-[11px] font-semibold text-zinc-200 transition-colors">+ Серия</button>
+          </div>
+          <div id="formSeriesList" class="space-y-1.5"></div>
+          <p id="formSeriesHint" class="text-[10px] text-zinc-500 leading-relaxed">Если серий нет — турнир считается по одному формату и тарифу выше. Добавьте серии, если в один день играются разные форматы.</p>
         </div>
 
         <!-- Финансы турнира -->
@@ -2130,6 +2164,11 @@
         // Map legacy mode === 'range' -> tentative if gameType not explicitly set
         let gameType = GAME_TYPES[raw.gameType] ? raw.gameType : (raw.mode === 'range' ? 'tentative' : 'confirmed');
 
+        // Серии с разными форматами внутри одного турнира (BO1 + BO3 и т.д.)
+        const series = normalizeSeries(raw.series);
+        // При наличии серий формат карточки берём из первой серии
+        if (series.length) format = series[0].format || format;
+
         // Keep exact RTDB key as id so edits update the original node in place
         const stableId = String(fallbackKey || raw._key || raw.id || ('ev_' + Date.now() + '_' + Math.floor(Math.random() * 1000)));
 
@@ -2148,6 +2187,7 @@
           casted: Boolean(raw.casted),
           stage: raw.stage || '',
           format: format,
+          series: series,
           opponent: opponent,
           opponentTag: opponentTag,
           finance: hasFinancePayload ? finance : null,
@@ -2238,6 +2278,8 @@
       function buildCompatiblePayload(ev) {
         const clean = Object.assign({}, ev);
         delete clean._rtdbPath;
+        // Серии: пустой массив не пишем в базу, чтобы не засорять старые записи
+        if (!Array.isArray(clean.series) || !clean.series.length) delete clean.series;
         // Keep legacy EE Broadcast Hub fields synchronized alongside new fields
         const timeMatch = String(ev.time || '').match(/(\d{1,2}:\d{2})/);
         const hhmm = timeMatch ? timeMatch[1].padStart(5, '0') : '';
@@ -2604,11 +2646,141 @@
         return Number(amount || 0).toLocaleString('ru-RU') + ' ₽';
       }
 
+      /*
+       * Серии турнира: один турнир может состоять из нескольких матчей
+       * с разными форматами (например BO1, затем BO3).
+       * Формат серии: [{ format, tariff, gamesCount }]
+       * Если серий нет — работает legacy-режим (format + tariff + gamesCount).
+       */
+      const MAX_SERIES = 8;
+
+      function normalizeSeriesEntry(raw, idx) {
+        const r = raw && typeof raw === 'object' ? raw : { format: raw };
+        const format = String(r.format || r.fmt || '').toUpperCase().trim();
+        // Тариф серии: явный id, 'off' или 'auto' (подбор по формату)
+        let tariff = 'auto';
+        if (r.tariff === 'off') tariff = 'off';
+        else if (getTariff(r.tariff)) tariff = r.tariff;
+        const gamesCount = Math.max(1, parseInt(r.gamesCount, 10) || 1);
+        return {
+          id: String(r.id || ('s' + (idx + 1))),
+          format: format,
+          tariff: tariff,
+          gamesCount: gamesCount
+        };
+      }
+
+      // Принимает массив или объект с числовыми ключами (так RTDB отдаёт массивы)
+      function normalizeSeries(raw) {
+        if (!raw) return [];
+        let list = raw;
+        if (!Array.isArray(list)) {
+          if (typeof list !== 'object') return [];
+          list = Object.keys(list)
+            .filter(function (k) { return list[k] && typeof list[k] === 'object'; })
+            .sort(function (a, b) { return (Number(a) || 0) - (Number(b) || 0); })
+            .map(function (k) { return list[k]; });
+        } else {
+          list = list.filter(function (x) { return x && typeof x === 'object'; });
+        }
+        return list.map(normalizeSeriesEntry).slice(0, MAX_SERIES);
+      }
+
+      // Тариф отдельной серии: явный или подобранный по формату
+      function getSeriesTariffMeta(seriesItem) {
+        if (!seriesItem) return NONE_TARIFF;
+        if (isTariffOptOut(seriesItem.tariff)) return OPT_OUT_TARIFF;
+        const explicit = getTariff(seriesItem.tariff);
+        if (explicit) return explicit;
+        const byFormat = resolveTariffByFormat(seriesItem.format);
+        if (byFormat) return byFormat;
+        return NONE_TARIFF;
+      }
+
+      function getSeriesPayout(seriesItem) {
+        const meta = getSeriesTariffMeta(seriesItem);
+        const count = Math.max(1, parseInt(seriesItem && seriesItem.gamesCount, 10) || 1);
+        return (Number(meta.price) || 0) * count;
+      }
+
+      function getEventSeriesCount(ev) {
+        return (ev && Array.isArray(ev.series) && ev.series.length) ? ev.series.length : 1;
+      }
+
+      // Количество оплачиваемых матчей: серии суммируются
+      function getEventGamesTotal(ev) {
+        if (ev && Array.isArray(ev.series) && ev.series.length) {
+          return ev.series.reduce(function (sum, s) {
+            return sum + Math.max(1, parseInt(s.gamesCount, 10) || 1);
+          }, 0);
+        }
+        return Math.max(1, parseInt(ev && ev.gamesCount, 10) || 1);
+      }
+
+      // Сводный тариф события: для нескольких серий — «BO1 + BO3»
+      function getSeriesAggregateMeta(series) {
+        const metas = series.map(getSeriesTariffMeta).filter(function (m) { return m && Number(m.price) > 0; });
+        if (!metas.length) {
+          const anyOff = series.some(function (s) { return isTariffOptOut(s.tariff); });
+          return anyOff ? OPT_OUT_TARIFF : NONE_TARIFF;
+        }
+        if (metas.length === 1) return metas[0];
+        const formats = [];
+        metas.forEach(function (m) {
+          const f = String(m.format || m.shortLabel || '').toUpperCase();
+          if (f && formats.indexOf(f) === -1) formats.push(f);
+        });
+        const label = formats.length ? formats.join(' + ') : 'Несколько серий';
+        return {
+          id: 'multi',
+          format: formats[0] || '',
+          label: label,
+          shortLabel: label,
+          price: metas.reduce(function (sum, m) { return sum + (Number(m.price) || 0); }, 0),
+          desc: 'Несколько серий с разными форматами в одном турнире',
+          tone: metas.some(function (m) { return m.tone === 'red'; }) ? 'red' : 'zinc',
+          active: true
+        };
+      }
+
       function getEventPayout(ev) {
         if (!ev || (ev.status !== 'can' && !ev.casted)) return 0;
+        if (Array.isArray(ev.series) && ev.series.length) {
+          return ev.series.reduce(function (sum, s) { return sum + getSeriesPayout(s); }, 0);
+        }
         const price = getTariffPriceForEvent(ev);
         const count = Math.max(1, parseInt(ev.gamesCount, 10) || 1);
         return price * count;
+      }
+
+      // Потенциальная выплата (даже если каст ещё не подтверждён)
+      function getEventPotential(ev) {
+        if (!ev) return 0;
+        if (Array.isArray(ev.series) && ev.series.length) {
+          return ev.series.reduce(function (sum, s) { return sum + getSeriesPayout(s); }, 0);
+        }
+        const meta = getEventTariffMeta(ev);
+        return (Number(meta.price) || 0) * Math.max(1, parseInt(ev.gamesCount, 10) || 1);
+      }
+
+      // Разбивка события по тарифам — для сводок и отчётов
+      function getEventPayoutBreakdown(ev) {
+        if (!ev) return [];
+        const out = [];
+        if (Array.isArray(ev.series) && ev.series.length) {
+          ev.series.forEach(function (s) {
+            const meta = getSeriesTariffMeta(s);
+            const cnt = Math.max(1, parseInt(s.gamesCount, 10) || 1);
+            const sum = (Number(meta.price) || 0) * cnt;
+            if (sum > 0) out.push({ tariffId: meta.id, meta: meta, count: cnt, sum: sum });
+          });
+          return out;
+        }
+        const meta = getEventTariffMeta(ev);
+        const cnt = Math.max(1, parseInt(ev.gamesCount, 10) || 1);
+        const sum = (Number(meta.price) || 0) * cnt;
+        if (sum > 0) out.push({ tariffId: meta.id, meta: meta, count: cnt, sum: sum });
+        return out;
       }
 
       // Цена тарифа для события: явный tariff, иначе — по формату серии (BO3 → лёгкий, BO3+ → тяжёлый)
@@ -2623,6 +2795,9 @@
 
       // Тариф матча «как он отображается»: явный или подобранный по формату
       function getEventTariffMeta(ev) {
+        if (ev && Array.isArray(ev.series) && ev.series.length) {
+          return getSeriesAggregateMeta(ev.series);
+        }
         if (ev && isTariffOptOut(ev.tariff)) return OPT_OUT_TARIFF;
         const explicit = getTariff(ev && ev.tariff);
         if (explicit) return explicit;
@@ -3022,7 +3197,8 @@
         payoutEvents.forEach(function (ev) {
           const sum = getEventPayout(ev);
           if (sum > 0) {
-            const cnt = Math.max(1, parseInt(ev.gamesCount, 10) || 1);
+            // Для турнира с сериями суммируем матчи по всем сериям
+            const cnt = getEventGamesTotal(ev);
             totalSum += sum;
             totalMatches += cnt;
             if (ev.roster === 'main') {
@@ -3032,11 +3208,14 @@
               acadSum += sum;
               acadMatches += cnt;
             }
-            const tMeta = getEventTariffMeta(ev);
-            const tKey = (tMeta && tMeta.id) || 'none';
-            if (!tariffCounts[tKey]) tariffCounts[tKey] = { count: 0, sum: 0, meta: tMeta };
-            tariffCounts[tKey].count += cnt;
-            tariffCounts[tKey].sum += sum;
+            // Разбивка по тарифам — с учётом разных серий в одном турнире
+            getEventPayoutBreakdown(ev).forEach(function (part) {
+              const tMeta = part.meta;
+              const tKey = (tMeta && tMeta.id) || 'none';
+              if (!tariffCounts[tKey]) tariffCounts[tKey] = { count: 0, sum: 0, meta: tMeta };
+              tariffCounts[tKey].count += part.count;
+              tariffCounts[tKey].sum += part.sum;
+            });
           }
         });
 
@@ -3156,7 +3335,16 @@
           if (ev.opponent) html += '<span class="text-[11px] text-zinc-400">vs ' + escapeHtml(ev.opponent) + (ev.opponentTag ? ' (' + escapeHtml(ev.opponentTag) + ')' : '') + '</span>';
           html += '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ' + st.badgeCls + '">' + st.fullLabel + '</span>';
           if (canFinance && tf.id !== 'none' && tf.id !== 'off') {
-            html += '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ' + getTariffTone(tf.tone).badgeCls + '">' + escapeHtml(tf.shortLabel) + '</span>';
+            const parts = getEventPayoutBreakdown(ev);
+            if (parts.length > 1) {
+              // Несколько серий — показываем каждую отдельно, чтобы было видно формат и сумму
+              parts.forEach(function (p) {
+                html += '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ' + getTariffTone(p.meta.tone).badgeCls + '">' +
+                  escapeHtml(p.meta.shortLabel) + (p.count > 1 ? ' ×' + p.count : '') + ' · ' + formatRub(p.sum) + '</span>';
+              });
+            } else {
+              html += '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ' + getTariffTone(tf.tone).badgeCls + '">' + escapeHtml(tf.shortLabel) + '</span>';
+            }
           }
           html += '</div>';
           if (canFinance) {
@@ -3510,7 +3698,10 @@
               html += '<span class="shrink-0 font-bold text-[10px]">' + st.icon + '</span>';
               html += '</div>';
               html += '<div class="flex items-center justify-between gap-1 mt-0.5 text-[10px] opacity-85">';
-              html += '<span class="truncate">' + ro.label + (ev.opponent ? ' vs ' + escapeHtml(ev.opponent) : '') + (ev.time ? ' · ' + escapeHtml(ev.time.split(' ')[0]) : '') + '</span>';
+              const seriesTag = getEventSeriesCount(ev) > 1
+                ? ev.series.map(function (s) { return escapeHtml(String(s.format || '—').toUpperCase()); }).join('+')
+                : '';
+              html += '<span class="truncate">' + ro.label + (ev.opponent ? ' vs ' + escapeHtml(ev.opponent) : '') + (seriesTag ? ' · ' + seriesTag : '') + (ev.time ? ' · ' + escapeHtml(ev.time.split(' ')[0]) : '') + '</span>';
               html += '<span class="shrink-0 flex items-center gap-1">';
               if (canSeeFinance() && payout > 0) {
                 html += '<span class="font-bold text-emerald-300">' + formatRub(payout) + '</span>';
@@ -3581,8 +3772,21 @@
           html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + st.badgeCls + '">' + st.icon + ' ' + st.fullLabel + '</span>';
           html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + gt.badgeCls + '">' + gt.shortTag + ' ' + gt.label + '</span>';
           if (canSeeFinance() && tf.id !== 'none' && tf.id !== 'off') {
-            const tfTone = getTariffTone(tf.tone);
-            html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + tfTone.badgeCls + '">' + escapeHtml(tf.shortLabel) + (ev.gamesCount > 1 ? ' ×' + ev.gamesCount : '') + (payout > 0 ? ' = ' + formatRub(payout) : '') + '</span>';
+            const parts = getEventPayoutBreakdown(ev);
+            if (parts.length > 1) {
+              // Несколько серий — бейдж на каждую серию с её форматом и суммой
+              parts.forEach(function (p) {
+                html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + getTariffTone(p.meta.tone).badgeCls + '">' +
+                  escapeHtml(p.meta.shortLabel) + (p.count > 1 ? ' ×' + p.count : '') + (p.sum > 0 ? ' = ' + formatRub(p.sum) : '') + '</span>';
+              });
+              if (payout > 0) {
+                html += '<span class="text-[11px] font-bold text-emerald-300">итого ' + formatRub(payout) + '</span>';
+              }
+            } else {
+              const tfTone = getTariffTone(tf.tone);
+              const cntLabel = ev.gamesCount > 1 ? ' ×' + ev.gamesCount : '';
+              html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + tfTone.badgeCls + '">' + escapeHtml(tf.shortLabel) + cntLabel + (payout > 0 ? ' = ' + formatRub(payout) : '') + '</span>';
+            }
           }
           html += '<span class="text-xs text-zinc-400 font-medium">' + formatDateRange(ev.startDate, ev.endDate) + (ev.time ? ' · ' + escapeHtml(ev.time) : '') + '</span>';
           if (ev.opponent) {
@@ -3632,13 +3836,17 @@
             html += '<button type="button" data-quick-status="pending" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'pending' ? 'bg-amber-500 text-zinc-950 border-amber-400' : 'bg-surface-950 text-amber-300 border-amber-500/30 hover:bg-amber-500/15') + '">?</button>';
             html += '</div>';
             if (canSeeFinance()) {
-              html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф матча" class="bg-surface-950 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-red-500">';
-              html += '<option value="auto"' + (!ev.tariff || ev.tariff === 'auto' ? ' selected' : '') + '>Тариф: авто</option>';
-              html += '<option value="off"' + (ev.tariff === 'off' ? ' selected' : '') + '>Не оплачивать</option>';
-              getTariffOptions(true).forEach(function (t) {
-                html += '<option value="' + escapeHtml(t.id) + '"' + (ev.tariff === t.id ? ' selected' : '') + '>' + escapeHtml(t.label) + ' · ' + formatRub(t.price) + '</option>';
-              });
-              html += '</select>';
+              if (getEventSeriesCount(ev) > 1) {
+                html += '<span class="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-surface-950 border border-zinc-700 text-zinc-300" title="Тариф задаётся в каждой серии">Тариф: ' + escapeHtml(tf.shortLabel) + '</span>';
+              } else {
+                html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф матча" class="bg-surface-950 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-red-500">';
+                html += '<option value="auto"' + (!ev.tariff || ev.tariff === 'auto' ? ' selected' : '') + '>Тариф: авто</option>';
+                html += '<option value="off"' + (ev.tariff === 'off' ? ' selected' : '') + '>Не оплачивать</option>';
+                getTariffOptions(true).forEach(function (t) {
+                  html += '<option value="' + escapeHtml(t.id) + '"' + (ev.tariff === t.id ? ' selected' : '') + '>' + escapeHtml(t.label) + ' · ' + formatRub(t.price) + '</option>';
+                });
+                html += '</select>';
+              }
             }
             html += '</div>';
           }
@@ -3671,6 +3879,10 @@
           html += '<div class="flex items-center gap-1.5 flex-wrap">';
           html += '<button type="button" data-open-event="' + escapeHtml(ev.id) + '" class="text-xs sm:text-sm font-semibold text-white hover:text-red-400 truncate text-left">' + escapeHtml(ev.title) + '</button>';
           html += '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ' + gt.badgeCls + '">' + gt.shortTag + ' ' + gt.label + '</span>';
+          if (getEventSeriesCount(ev) > 1) {
+            const seriesTag = ev.series.map(function (s) { return String(s.format || '').toUpperCase(); }).filter(Boolean).join('+');
+            html += '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border border-zinc-600/70 bg-zinc-800/80 text-zinc-300" title="Несколько серий в одном турнире">' + escapeHtml(seriesTag || ('серий: ' + ev.series.length)) + '</span>';
+          }
           html += '<span class="text-[11px] text-zinc-400 shrink-0">' + formatDateRange(ev.startDate, ev.endDate) + '</span>';
           if (canSeeFinance() && payout > 0) {
             html += '<span class="text-[11px] font-bold text-emerald-400 shrink-0">· ' + formatRub(payout) + '</span>';
@@ -3691,13 +3903,18 @@
           if (canMark) {
             html += '<div class="flex items-center gap-1.5 shrink-0 flex-wrap">';
             if (canSeeFinance()) {
-              html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф" class="bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-red-500">';
-              html += '<option value="auto"' + (!ev.tariff || ev.tariff === 'auto' ? ' selected' : '') + '>Авто</option>';
-              html += '<option value="off"' + (ev.tariff === 'off' ? ' selected' : '') + '>Не оплачивать</option>';
-              getTariffOptions(true).forEach(function (t) {
-                html += '<option value="' + escapeHtml(t.id) + '"' + (ev.tariff === t.id ? ' selected' : '') + '>' + escapeHtml(t.shortLabel) + ' (' + formatRub(t.price) + ')</option>';
-              });
-              html += '</select>';
+              if (getEventSeriesCount(ev) > 1) {
+                // Тариф задаётся внутри каждой серии — в быстрой панели показываем сводку
+                html += '<span class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-surface-900 border border-zinc-700 text-zinc-300">' + escapeHtml(getEventTariffMeta(ev).shortLabel) + '</span>';
+              } else {
+                html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф" class="bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-red-500">';
+                html += '<option value="auto"' + (!ev.tariff || ev.tariff === 'auto' ? ' selected' : '') + '>Авто</option>';
+                html += '<option value="off"' + (ev.tariff === 'off' ? ' selected' : '') + '>Не оплачивать</option>';
+                getTariffOptions(true).forEach(function (t) {
+                  html += '<option value="' + escapeHtml(t.id) + '"' + (ev.tariff === t.id ? ' selected' : '') + '>' + escapeHtml(t.shortLabel) + ' (' + formatRub(t.price) + ')</option>';
+                });
+                html += '</select>';
+              }
             }
             html += '<button type="button" data-quick-status="can" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'can' ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-surface-900 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15') + '">✓ Откащу</button>';
             html += '<button type="button" data-quick-status="cannot" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'cannot' ? 'bg-red-600 text-white border-red-500' : 'bg-surface-900 text-red-300 border-red-500/35 hover:bg-red-600/15') + '">✕ Не смогу</button>';
@@ -4047,12 +4264,21 @@
         if (canSeeFinance()) detailFinBlock.classList.remove('hidden');
         else detailFinBlock.classList.add('hidden');
 
+        // Деньги турнира (призовые/взнос/прочие/маржа) видят только финансисты
+        const moneyWrap = document.getElementById('detailMoneyFields');
+        const marginPrev = document.getElementById('detailMarginPreview');
+        const seeMoney = canSeeFinance();
+        if (moneyWrap) moneyWrap.classList.toggle('hidden', !seeMoney);
+        if (marginPrev) marginPrev.classList.toggle('hidden', !seeMoney);
+        const mfTitle = document.getElementById('detailMatchFinanceTitle');
+        if (mfTitle) mfTitle.textContent = seeMoney ? 'Матч и финансы турнира' : 'Матч';
+
         renderDetailTariffButtons(ev, allowMark);
         renderDetailMatchFinance(ev, allowMark);
+        renderDetailSeries(ev, allowMark);
 
         const payout = getEventPayout(ev);
-        const metaForPreview = getEventTariffMeta(ev);
-        const rawPotential = (Number(metaForPreview.price) || 0) * (ev.gamesCount || 1);
+        const rawPotential = getEventPotential(ev);
         const previewEl = document.getElementById('detailPayoutPreview');
         if (ev.status === 'can') {
           previewEl.textContent = formatRub(payout) + ' (в расчёте)';
@@ -4065,8 +4291,28 @@
           previewEl.className = 'text-xs font-semibold text-zinc-500';
         }
 
-        document.getElementById('detailGamesCount').value = String(ev.gamesCount || 1);
-        document.getElementById('detailGamesCount').disabled = !allowMark;
+        // При наличии серий одиночные поля формата/количества не редактируются
+        const hasSeries = Array.isArray(ev.series) && ev.series.length > 0;
+        const gcEl = document.getElementById('detailGamesCount');
+        // Чистим ранее добавленную «суммарную» опцию, чтобы она не дублировалась
+        Array.prototype.slice.call(gcEl.querySelectorAll('option[data-series-total]')).forEach(function (o) {
+          o.parentNode.removeChild(o);
+        });
+        if (hasSeries) {
+          const total = getEventGamesTotal(ev);
+          if (!Array.prototype.some.call(gcEl.options, function (o) { return Number(o.value) === total; })) {
+            const opt = document.createElement('option');
+            opt.value = String(total);
+            opt.setAttribute('data-series-total', '1');
+            opt.textContent = total + ' матчей (сумма серий)';
+            gcEl.appendChild(opt);
+          }
+          gcEl.value = String(total);
+        } else {
+          gcEl.value = String(ev.gamesCount || 1);
+        }
+        gcEl.disabled = !allowMark || hasSeries;
+        gcEl.title = hasSeries ? 'Для турнира с сериями количество матчей задаётся в каждой серии' : '';
         document.getElementById('detailTariffReason').value = ev.tariffReason || '';
         document.getElementById('detailTariffReason').disabled = !allowMark;
         document.getElementById('saveTariffReasonBtn').classList.toggle('hidden', !allowMark);
@@ -4123,6 +4369,13 @@
       function renderDetailTariffButtons(ev, allowMark) {
         const wrap = document.getElementById('detailTariffButtons');
         if (!wrap) return;
+        // Турнир с сериями — тариф задаётся внутри каждой серии, общий переключатель не нужен
+        if (ev && Array.isArray(ev.series) && ev.series.length) {
+          wrap.innerHTML = '<p class="col-span-full text-[11px] text-zinc-400 bg-surface-900 border border-zinc-800 rounded-lg px-2.5 py-2 leading-relaxed">' +
+            'В турнире ' + ev.series.length + ' серии(й) — тариф и формат задаются для каждой серии отдельно в блоке «Серии турнира» ниже. ' +
+            'Кнопки ниже действуют только на турниры с одним форматом.</p>';
+          return;
+        }
         const options = getTariffOptions(false);
         const ex = ev || {};
         const autoMeta = resolveTariffByFormat(ex.format);
@@ -4154,6 +4407,71 @@
         wrap.innerHTML = html;
       }
 
+      // Сохранение серий: пишем в событие и перерисовываем модалку
+      function saveEventSeries(ev) {
+        if (!ev) return;
+        const list = ensureSeriesDraft(ev);
+        ev.series = list.map(function (s, i) { return normalizeSeriesEntry(s, i); });
+        // Формат карточки синхронизируем с первой серией
+        if (ev.series.length && ev.series[0].format) ev.format = ev.series[0].format;
+        // Черновик дальше работает с уже сохранённым массивом
+        seriesDraft = ev.series;
+        seriesDraftEventId = ev.id;
+        persistEventToBackend(ev);
+        renderAll();
+        openDetailModal(ev.id);
+      }
+
+      // Серии в форме создания/редактирования турнира (черновик до submit)
+      let formSeriesDraft = [];
+
+      function renderFormSeries() {
+        const wrap = document.getElementById('formSeriesList');
+        const hint = document.getElementById('formSeriesHint');
+        if (!wrap) return;
+
+        // Если серии заданы, одиночные «Формат серии» и «Тариф каста» не используются
+        const hasSeries = formSeriesDraft.length > 0;
+        const fmtTop = document.getElementById('formFormat');
+        const tArrTop = document.getElementById('formTariff');
+        [fmtTop, tArrTop].forEach(function (el) {
+          if (!el) return;
+          el.disabled = hasSeries;
+          el.classList.toggle('opacity-50', hasSeries);
+          el.classList.toggle('cursor-not-allowed', hasSeries);
+        });
+        const fmtNote = document.getElementById('formFormatNote');
+        if (fmtNote) fmtNote.classList.toggle('hidden', !hasSeries);
+        const tariffNote = document.getElementById('formTariffNote');
+        if (tariffNote) tariffNote.classList.toggle('hidden', !hasSeries);
+
+        if (!formSeriesDraft.length) {
+          wrap.innerHTML = '<p class="text-[10px] text-zinc-500">Серии не добавлены — турнир будет считаться по одному формату.</p>';
+          if (hint) hint.textContent = 'Если серий нет — турнир считается по одному формату и тарифу выше.';
+          return;
+        }
+
+        let html = '';
+        formSeriesDraft.forEach(function (s, idx) {
+          html += '<div class="flex flex-wrap items-center gap-1.5 bg-surface-900 border border-zinc-800 rounded-lg px-2 py-1.5">';
+          html += '<span class="order-1 text-[10px] font-bold text-zinc-500 w-4 shrink-0">' + (idx + 1) + '</span>';
+          html += '<select data-form-series-field="format" data-form-series-idx="' + idx + '" class="order-2 shrink-0 bg-surface-950 border border-zinc-700 rounded-md px-1.5 py-1 text-[11px] text-white focus:outline-none focus:border-red-500">' + seriesFormatOptions(s.format) + '</select>';
+          html += '<select data-form-series-field="gamesCount" data-form-series-idx="' + idx + '" class="order-3 sm:order-4 shrink-0 bg-surface-950 border border-zinc-700 rounded-md px-1 py-1 text-[11px] text-white focus:outline-none focus:border-red-500">' +
+            [1, 2, 3, 4, 5].map(function (n) { return '<option value="' + n + '"' + (n === s.gamesCount ? ' selected' : '') + '>×' + n + '</option>'; }).join('') + '</select>';
+          const sum = getSeriesPayout(s);
+          html += '<span class="order-4 sm:order-5 ml-auto sm:ml-0 shrink-0 w-14 text-right text-[11px] font-bold ' + (sum > 0 ? 'text-emerald-300' : 'text-zinc-500') + '">' + (sum > 0 ? formatRub(sum) : '—') + '</span>';
+          html += '<button type="button" data-form-series-remove="' + idx + '" title="Удалить серию" class="order-5 sm:order-6 shrink-0 w-5 h-5 rounded text-zinc-500 hover:text-red-300 hover:bg-red-500/15 transition-colors">✕</button>';
+          html += '<select data-form-series-field="tariff" data-form-series-idx="' + idx + '" class="order-6 sm:order-3 w-full sm:w-auto sm:flex-1 min-w-0 bg-surface-950 border border-zinc-700 rounded-md px-1.5 py-1 text-[11px] text-white focus:outline-none focus:border-red-500">' + seriesTariffOptions(s.tariff) + '</select>';
+          html += '</div>';
+        });
+        wrap.innerHTML = html;
+
+        if (hint) {
+          const total = formSeriesDraft.reduce(function (acc, s) { return acc + getSeriesPayout(s); }, 0);
+          hint.textContent = 'Итого по ' + formSeriesDraft.length + ' серии(ям): ' + formatRub(total) + '. Формат и тариф каждой серии учитываются отдельно.';
+        }
+      }
+
       // Блок «Матч и финансы турнира» в модалке деталей
       function renderDetailMatchFinance(ev, allowMark) {
         const e = ev || {};
@@ -4169,7 +4487,10 @@
             opts += '<option value="' + escapeHtml(f) + '"' + (f === current ? ' selected' : '') + '>' + escapeHtml(f) + '</option>';
           });
           fmtSel.innerHTML = opts;
-          fmtSel.disabled = !allowMark;
+          // У турнира с сериями формат берётся из первой серии, общий селект не редактируем
+          const hasSeriesFmt = Array.isArray(e.series) && e.series.length > 0;
+          fmtSel.disabled = !allowMark || hasSeriesFmt;
+          fmtSel.title = hasSeriesFmt ? 'Формат задаётся в сериях ниже' : '';
         }
 
         const opp = document.getElementById('detailOpponent');
@@ -4199,6 +4520,15 @@
         const sumEl = document.getElementById('detailFinanceSummary');
         const marginEl = document.getElementById('detailMarginPreview');
         if (!sumEl) return;
+        // Гостям и кастерам без доступа к финансам суммы не показываем
+        if (!canSeeFinance()) {
+          sumEl.textContent = '';
+          if (marginEl) {
+            marginEl.textContent = '';
+            marginEl.classList.add('hidden');
+          }
+          return;
+        }
         const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
         const num = function (id) {
           const el = document.getElementById(id);
@@ -4224,7 +4554,92 @@
         }
       }
 
-      /* ---------- Настройка тарифов ---------- */
+      /* ---------- Редактор серий турнира ---------- */
+
+      // Рабочая копия серий выбранного события (до сохранения в Firebase)
+      let seriesDraft = null;
+      let seriesDraftEventId = null;
+
+      function resetSeriesDraft(ev) {
+        const base = (ev && Array.isArray(ev.series)) ? ev.series.map(function (s, i) { return normalizeSeriesEntry(s, i); }) : [];
+        seriesDraft = base;
+        seriesDraftEventId = (ev && ev.id) || null;
+      }
+
+      function ensureSeriesDraft(ev) {
+        if (!seriesDraft || seriesDraftEventId !== (ev && ev.id)) resetSeriesDraft(ev);
+        return seriesDraft;
+      }
+
+      function seriesFormatOptions(current) {
+        const formats = getMatchFormats();
+        const cur = String(current || '').toUpperCase();
+        if (cur && formats.indexOf(cur) === -1) formats.push(cur);
+        let html = '<option value="">Формат</option>';
+        formats.forEach(function (f) {
+          html += '<option value="' + escapeHtml(f) + '"' + (f === cur ? ' selected' : '') + '>' + escapeHtml(f) + '</option>';
+        });
+        return html;
+      }
+
+      function seriesTariffOptions(current) {
+        const cur = String(current || 'auto');
+        let html = '<option value="auto"' + (cur === 'auto' ? ' selected' : '') + '>Авто по формату</option>';
+        html += '<option value="off"' + (cur === 'off' ? ' selected' : '') + '>Не оплачивать</option>';
+        getTariffOptions(true).forEach(function (t) {
+          html += '<option value="' + escapeHtml(t.id) + '"' + (cur === t.id ? ' selected' : '') + '>' +
+            escapeHtml(t.shortLabel) + ' · ' + formatRub(t.price) + '</option>';
+        });
+        return html;
+      }
+
+      function renderDetailSeries(ev, allowMark) {
+        const wrap = document.getElementById('detailSeriesList');
+        const hint = document.getElementById('detailSeriesHint');
+        if (!wrap) return;
+        const list = ensureSeriesDraft(ev);
+        const disAttr = allowMark ? '' : ' disabled';
+        const disCls = allowMark ? '' : ' opacity-60 cursor-not-allowed';
+        const addBtn = document.getElementById('detailAddSeriesBtn');
+        const resetBtn = document.getElementById('detailResetSeriesBtn');
+        if (addBtn) addBtn.classList.toggle('hidden', !allowMark);
+        if (resetBtn) resetBtn.classList.toggle('hidden', !allowMark || !(ev && ev.series && ev.series.length));
+
+        if (!list.length) {
+          wrap.innerHTML = '<p class="text-[10px] text-zinc-500">Серии не заданы — турнир считается по одному формату из полей выше.</p>';
+          if (hint) hint.textContent = '';
+          return;
+        }
+
+        let html = '';
+        const canMoney = canSeeFinance();
+        list.forEach(function (s, idx) {
+          const sum = getSeriesPayout(s);
+          // Порядок элементов: на мобильном тариф уходит на вторую строку целиком
+          html += '<div class="flex flex-wrap items-center gap-1.5 bg-surface-900 border border-zinc-800 rounded-lg px-2 py-1.5" data-series-row="' + idx + '">';
+          html += '<span class="order-1 text-[10px] font-bold text-zinc-500 w-4 shrink-0">' + (idx + 1) + '</span>';
+          html += '<select data-series-field="format" data-series-idx="' + idx + '"' + disAttr + ' class="order-2 shrink-0 bg-surface-950 border border-zinc-700 rounded-md px-1.5 py-1 text-[11px] text-white focus:outline-none focus:border-red-500' + disCls + '">' + seriesFormatOptions(s.format) + '</select>';
+          html += '<select data-series-field="gamesCount" data-series-idx="' + idx + '"' + disAttr + ' class="order-3 sm:order-4 shrink-0 bg-surface-950 border border-zinc-700 rounded-md px-1 py-1 text-[11px] text-white focus:outline-none focus:border-red-500' + disCls + '">' +
+            [1, 2, 3, 4, 5].map(function (n) { return '<option value="' + n + '"' + (n === s.gamesCount ? ' selected' : '') + '>×' + n + '</option>'; }).join('') + '</select>';
+          html += '<span class="order-4 sm:order-5 ml-auto sm:ml-0 shrink-0 w-14 text-right text-[11px] font-bold ' + (sum > 0 ? 'text-emerald-300' : 'text-zinc-500') + '">' + (canMoney ? (sum > 0 ? formatRub(sum) : '—') : '') + '</span>';
+          if (allowMark) {
+            html += '<button type="button" data-series-remove="' + idx + '" title="Удалить серию" class="order-5 sm:order-6 shrink-0 w-5 h-5 rounded text-zinc-500 hover:text-red-300 hover:bg-red-500/15 transition-colors">✕</button>';
+          }
+          html += '<select data-series-field="tariff" data-series-idx="' + idx + '"' + disAttr + ' class="order-6 sm:order-3 w-full sm:w-auto sm:flex-1 min-w-0 bg-surface-950 border border-zinc-700 rounded-md px-1.5 py-1 text-[11px] text-white focus:outline-none focus:border-red-500' + disCls + '">' + (canMoney ? seriesTariffOptions(s.tariff) : '<option value="' + escapeHtml(s.tariff || 'auto') + ' selected>' + escapeHtml(getSeriesTariffMeta(s).shortLabel) + '</option>') + '</select>';
+          html += '</div>';
+        });
+        wrap.innerHTML = html;
+
+        if (hint) {
+          if (!canMoney) {
+            hint.textContent = 'Формат каждой серии учитывается отдельно.';
+          } else {
+            const total = list.reduce(function (acc, s) { return acc + getSeriesPayout(s); }, 0);
+            hint.textContent = 'Итого по ' + list.length + ' серии(ям): ' + formatRub(total) +
+              '. Формат и тариф каждой серии учитываются отдельно.';
+          }
+        }
+      }
 
       let tariffDraft = null;
 
@@ -4399,6 +4814,9 @@
           document.getElementById('formFinPrize').value = fin.prize ? String(fin.prize) : '';
           document.getElementById('formFinEntry').value = fin.entryFee ? String(fin.entryFee) : '';
           document.getElementById('formFinOther').value = fin.otherExpenses ? String(fin.otherExpenses) : '';
+          formSeriesDraft = Array.isArray(eventOrDate.series)
+            ? eventOrDate.series.map(function (s, i) { return normalizeSeriesEntry(s, i); })
+            : [];
         } else {
           const defaultDate = typeof eventOrDate === 'string' ? eventOrDate : TODAY_STR;
           titleEl.textContent = 'Добавить турнир';
@@ -4420,8 +4838,10 @@
           document.getElementById('formFinPrize').value = '';
           document.getElementById('formFinEntry').value = '';
           document.getElementById('formFinOther').value = '';
+          formSeriesDraft = [];
         }
 
+        renderFormSeries();
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         document.getElementById('formTitle').focus();
@@ -4542,6 +4962,11 @@
         if (!canMarkCasterStatus()) return;
         const ev = state.events.find(function (e) { return e.id === eventId; });
         if (!ev) return;
+        // У турнира с сериями формат и тариф задаются отдельно в каждой серии
+        if (Array.isArray(ev.series) && ev.series.length) {
+          showToast('Тариф задаётся в каждой серии отдельно — откройте карточку турнира', 'error');
+          return;
+        }
         const val = String(newTariff || '');
         if (val === 'auto' || val === 'off') {
           ev.tariff = val;
@@ -4907,6 +5332,73 @@
           openDetailModal(ev.id);
         });
 
+        // Серии турнира: изменение формата/тарифа/количества и удаление
+        const seriesListEl = document.getElementById('detailSeriesList');
+        if (seriesListEl) {
+          seriesListEl.addEventListener('change', function (e) {
+            const sel = e.target.closest('[data-series-field]');
+            if (!sel) return;
+            if (!state.selectedEventId || !canMarkCasterStatus()) return;
+            const ev = state.events.find(function (x) { return x.id === state.selectedEventId; });
+            if (!ev) return;
+            const list = ensureSeriesDraft(ev);
+            const idx = parseInt(sel.getAttribute('data-series-idx'), 10);
+            const field = sel.getAttribute('data-series-field');
+            if (!list[idx]) return;
+            if (field === 'gamesCount') list[idx].gamesCount = Math.max(1, parseInt(sel.value, 10) || 1);
+            else if (field === 'tariff') list[idx].tariff = sel.value;
+            else if (field === 'format') {
+              list[idx].format = String(sel.value || '').toUpperCase();
+              // Если тариф был «авто», оставляем авто — он пересчитается по новому формату
+            }
+            saveEventSeries(ev);
+          });
+          seriesListEl.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-series-remove]');
+            if (!btn || !state.selectedEventId || !canMarkCasterStatus()) return;
+            const ev = state.events.find(function (x) { return x.id === state.selectedEventId; });
+            if (!ev) return;
+            const list = ensureSeriesDraft(ev);
+            const idx = parseInt(btn.getAttribute('data-series-remove'), 10);
+            list.splice(idx, 1);
+            saveEventSeries(ev);
+          });
+        }
+
+        const addSeriesBtn = document.getElementById('detailAddSeriesBtn');
+        if (addSeriesBtn) {
+          addSeriesBtn.addEventListener('click', function () {
+            if (!state.selectedEventId || !canMarkCasterStatus()) return;
+            const ev = state.events.find(function (x) { return x.id === state.selectedEventId; });
+            if (!ev) return;
+            const list = ensureSeriesDraft(ev);
+            if (list.length >= MAX_SERIES) {
+              showToast('Максимум ' + MAX_SERIES + ' серий в одном турнире', 'error');
+              return;
+            }
+            // Новая серия по умолчанию: формат события, тариф «авто»
+            list.push(normalizeSeriesEntry({ format: ev.format || getMatchFormats()[0] || '', tariff: 'auto', gamesCount: 1 }, list.length));
+            saveEventSeries(ev);
+          });
+        }
+
+        const resetSeriesBtn = document.getElementById('detailResetSeriesBtn');
+        if (resetSeriesBtn) {
+          resetSeriesBtn.addEventListener('click', function () {
+            if (!state.selectedEventId || !canMarkCasterStatus()) return;
+            const ev = state.events.find(function (x) { return x.id === state.selectedEventId; });
+            if (!ev) return;
+            // Возврат к одиночному формату: серии удаляются полностью
+            ev.series = [];
+            seriesDraft = [];
+            seriesDraftEventId = ev.id;
+            persistEventToBackend(ev);
+            renderAll();
+            openDetailModal(ev.id);
+            showToast('Серии сброшены — турнир считается по одному формату');
+          });
+        }
+
         // Тариф и финансы турнира в модалке деталей
         document.getElementById('detailFormat').addEventListener('change', function () {
           if (!state.selectedEventId || !canMarkCasterStatus()) return;
@@ -4996,6 +5488,42 @@
         if (formFormatSel) {
           formFormatSel.addEventListener('change', function () {
             syncTariffFromFormat(true);
+          });
+        }
+
+        // Серии в форме турнира
+        const formSeriesListEl = document.getElementById('formSeriesList');
+        if (formSeriesListEl) {
+          formSeriesListEl.addEventListener('change', function (e) {
+            const sel = e.target.closest('[data-form-series-field]');
+            if (!sel) return;
+            const idx = parseInt(sel.getAttribute('data-form-series-idx'), 10);
+            const field = sel.getAttribute('data-form-series-field');
+            if (!formSeriesDraft[idx]) return;
+            if (field === 'gamesCount') formSeriesDraft[idx].gamesCount = Math.max(1, parseInt(sel.value, 10) || 1);
+            else if (field === 'tariff') formSeriesDraft[idx].tariff = sel.value;
+            else if (field === 'format') formSeriesDraft[idx].format = String(sel.value || '').toUpperCase();
+            renderFormSeries();
+          });
+          formSeriesListEl.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-form-series-remove]');
+            if (!btn) return;
+            const idx = parseInt(btn.getAttribute('data-form-series-remove'), 10);
+            formSeriesDraft.splice(idx, 1);
+            renderFormSeries();
+          });
+        }
+
+        const formAddSeriesBtn = document.getElementById('formAddSeriesBtn');
+        if (formAddSeriesBtn) {
+          formAddSeriesBtn.addEventListener('click', function () {
+            if (formSeriesDraft.length >= MAX_SERIES) {
+              showToast('Максимум ' + MAX_SERIES + ' серий в одном турнире', 'error');
+              return;
+            }
+            const fmt = (document.getElementById('formFormat') || {}).value || getMatchFormats()[0] || '';
+            formSeriesDraft.push(normalizeSeriesEntry({ format: fmt, tariff: 'auto', gamesCount: 1 }, formSeriesDraft.length));
+            renderFormSeries();
           });
         }
 
@@ -5098,9 +5626,20 @@
             if (ev.roster === 'main') mainSum += sum;
             else acadSum += sum;
             const roName = ev.roster === 'academy' ? '[Eclipse Academy]' : '[Eclipse Enforces]';
-            const tf = getEventTariffMeta(ev);
-            const cntLabel = ev.gamesCount > 1 ? ' ×' + ev.gamesCount : '';
-            let line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' ' + ev.title + ' — ' + tf.label + cntLabel + ' = ' + formatRub(sum);
+            // Турнир с несколькими сериями — расписываем каждую с её форматом
+            const parts = getEventPayoutBreakdown(ev);
+            let line;
+            if (parts.length > 1) {
+              const detail = parts.map(function (p) {
+                return p.meta.label + (p.count > 1 ? ' ×' + p.count : '') + ' = ' + formatRub(p.sum);
+              }).join(' + ');
+              line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' ' + ev.title + ' — ' + detail + ' → ' + formatRub(sum);
+            } else {
+              const tf = getEventTariffMeta(ev);
+              const cnt = getEventGamesTotal(ev);
+              const cntLabel = cnt > 1 ? ' ×' + cnt : '';
+              line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' ' + ev.title + ' — ' + tf.label + cntLabel + ' = ' + formatRub(sum);
+            }
             if (ev.opponent) line += ' | Соперник: ' + ev.opponent + (ev.opponentTag ? ' (' + ev.opponentTag + ')' : '');
             if (ev.tariffReason) line += ' | Пометка: ' + ev.tariffReason;
             lines.push(line);
@@ -5160,6 +5699,9 @@
           };
           const hasFinance = finance.prize > 0 || finance.entryFee > 0 || finance.otherExpenses > 0;
 
+          // Серии из формы: пустой список = одиночный формат
+          const series = formSeriesDraft.map(function (s, i) { return normalizeSeriesEntry(s, i); });
+
           if (!title || !startDate) return;
 
           let savedEv = null;
@@ -5170,10 +5712,11 @@
               existing.roster = roster;
               existing.gameType = gameType;
               existing.time = time;
-              existing.format = format;
+              existing.format = series.length ? (series[0].format || format) : format;
               existing.opponent = opponent;
               existing.opponentTag = opponentTag;
               existing.tariff = tariff;
+              existing.series = series;
               existing.startDate = startDate;
               existing.endDate = endDate;
               existing.link = link;
@@ -5190,10 +5733,11 @@
               roster: roster,
               gameType: gameType,
               time: time,
-              format: format,
+              format: series.length ? (series[0].format || format) : format,
               opponent: opponent,
               opponentTag: opponentTag,
               tariff: tariff,
+              series: series,
               startDate: startDate,
               endDate: endDate,
               link: link,
@@ -5228,7 +5772,14 @@
             const stIcon = ev.status === 'can' ? '✅ Откащу' : (ev.status === 'cannot' ? '❌ Не смогу' : '⏳ Ждет ответа');
             const roName = ev.roster === 'academy' ? '[Eclipse Academy]' : '[Eclipse Enforces]';
             const gt = getGameTypeMeta(ev.gameType);
-            let line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' [' + gt.label + '] ' + ev.title + ' — ' + stIcon;
+            // Формат как в Google-таблицах: BO1+BO3 или одиночный
+            const fmtTag = getEventSeriesCount(ev) > 1
+              ? ev.series.map(function (s) { return String(s.format || '').toUpperCase(); }).filter(Boolean).join(' + ')
+              : String(ev.format || '').toUpperCase();
+            let line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' [' + gt.label + '] ' + ev.title;
+            if (fmtTag) line += ' — ' + fmtTag;
+            if (ev.opponent) line += ' — ' + ev.opponent + (ev.opponentTag ? ' (' + ev.opponentTag + ')' : '');
+            line += ' — ' + stIcon;
             if (ev.casterNote) line += ' (Кастер: ' + ev.casterNote + ')';
             if (ev.link) line += ' | ' + ev.link;
             lines.push(line);

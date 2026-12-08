@@ -390,11 +390,16 @@
         var f = helpers.getEventFinance(ev) || {};
         var pay = typeof helpers.getEventPayout === 'function' ? (Number(helpers.getEventPayout(ev)) || 0) : 0;
         var margin = toRub(f.prize, f.currency) - toRub((f.entryFee || 0) + (f.otherExpenses || 0), f.currency) - pay;
+        var seriesList = Array.isArray(ev.series) ? ev.series : [];
+        var seriesTag = seriesList.length > 1
+          ? seriesList.map(function (s) { return String(s.format || '').toUpperCase(); }).filter(Boolean).join('+')
+          : '';
         html += '<div class="bg-surface-950/80 border border-zinc-800/80 rounded-xl px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">' +
           '<div class="min-w-0 flex items-center gap-2 flex-wrap">' +
           '<span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-300">' + esc(shortDate(ev.startDate)) + '</span>' +
           '<span class="text-xs font-semibold text-white truncate">' + esc(ev.title) + '</span>' +
           (ev.opponent ? '<span class="text-[11px] text-zinc-400">vs ' + esc(ev.opponent) + (ev.opponentTag ? ' (' + esc(ev.opponentTag) + ')' : '') + '</span>' : '') +
+          (seriesTag ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300" title="Несколько серий в одном турнире">' + esc(seriesTag) + '</span>' : '') +
           '</div>' +
           '<div class="flex items-center gap-3 text-[11px] shrink-0">' +
           ((f.prize || 0) > 0 ? '<span class="text-emerald-300">+' + esc(money(f.prize, f.currency)) + '</span>' : '') +
