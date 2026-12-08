@@ -418,7 +418,65 @@
         other: { label: 'Доп. траты', cls: 'bg-zinc-800 text-zinc-300 border-zinc-700' }
       };
       const DIV_LABELS = { MAIN: 'Основной', ACAD: 'Академия', ORG: 'Орга' };
-      const TARIFF_PRICES = { bo1: 300, bo3_easy: 1000, bo3_hard: 1500 };
+
+      // Тарифы кастов больше не хардкод: читаются из /financeSettings/tariffs
+      // (задаются в хабе через «Настроить тарифы»). Ниже — только фолбэк.
+      const DEFAULT_TARIFFS = {
+        bo1: { format: 'BO1', label: 'BO1', price: 300 },
+        bo3_easy: { format: 'BO3', label: 'BO3 лёгкий', price: 1000 },
+        bo3_hard: { format: 'BO3+', label: 'BO3 тяжёлый', price: 1500 }
+      };
+
+      function getTariffMap() {
+        // Приоритет: Firebase → локальный кэш хаба → дефолты
+        let src = (state.tariffs && Object.keys(state.tariffs).length) ? state.tariffs : null;
+        if (!src) {
+          try {
+            const raw = localStorage.getItem('ee_tariffs_v1');
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && typeof parsed === 'object' && Object.keys(parsed).length) src = parsed;
+            }
+          } catch (e) {}
+        }
+        if (!src) src = DEFAULT_TARIFFS;
+        const out = {};
+        Object.keys(src).forEach(k => {
+          const t = src[k] || {};
+          const price = Number(t.price);
+          out[k] = {
+            id: k,
+            format: String(t.format || '').toUpperCase(),
+            label: String(t.label || t.name || k),
+            price: isFinite(price) ? Math.round(price) : 0,
+            active: t.active !== false
+          };
+        });
+        return out;
+      }
+
+      function resolveTariffId(ev) {
+        const map = getTariffMap();
+        // 'off' — явный отказ от оплаты. Legacy 'none'/'auto'/пусто — подбор по формату.
+        if (ev.tariff === 'off') return null;
+        if (ev.tariff && map[ev.tariff]) return ev.tariff;
+        let f = String(ev.format || ev.fmt || '').toUpperCase();
+        // Legacy: fmt=BO3 + diff=hard означает «BO3 тяжёлый»
+        if (!ev.format && f === 'BO3' && String(ev.diff || '').toLowerCase() === 'hard') f = 'BO3+';
+        if (f) {
+          const hit = Object.keys(map).find(k => String(map[k].format).toUpperCase() === f);
+          if (hit) return hit;
+          if (f === 'BO1') return 'bo1';
+          if (f.indexOf('BO3') === 0) return f.indexOf('+') !== -1 ? 'bo3_hard' : 'bo3_easy';
+        }
+        return null;
+      }
+
+      function tariffPriceForEvent(ev) {
+        const map = getTariffMap();
+        const id = resolveTariffId(ev);
+        return id && map[id] ? map[id].price : 0;
+      }
 
       let fbAuth = null, fbDb = null;
       const now = new Date();
@@ -440,7 +498,8 @@
         filterStatus: 'all',
         expenses: [],
         subscriptions: [],
-        events: []
+        events: [],
+        tariffs: null
       };
 
       function sanitizeEmailKey(email) {
@@ -556,13 +615,7 @@
           const st = String(ev.st || ev.status || '').toLowerCase();
           const isPaidStatus = st === 'yes' || st === 'can' || Boolean(ev.casted);
           if (!isPaidStatus) return;
-          let tariff = ev.tariff;
-          if (!TARIFF_PRICES[tariff]) {
-            const f = String(ev.fmt || '').toUpperCase();
-            if (f === 'BO1') tariff = 'bo1';
-            else if (f === 'BO3' || f === 'BO5') tariff = ev.diff === 'hard' ? 'bo3_hard' : 'bo3_easy';
-          }
-          const price = TARIFF_PRICES[tariff] || 0;
+          const price = tariffPriceForEvent(ev);
           const cnt = Math.max(1, parseInt(ev.gamesCount, 10) || 1);
           const sum = price * cnt;
           if (sum > 0) {
@@ -691,6 +744,7 @@
                   '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700">' + (DIV_LABELS[x.division] || 'Орга') + '</span>' +
                   '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ' + (isPaid ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' : 'bg-amber-500/15 text-amber-300 border-amber-500/35') + '">' + (isPaid ? '✓ Оплачено' : '⏳ Запланировано') + '</span>' +
                   '<span class="text-[11px] text-zinc-400">' + formatShortDate(x.date) + '</span>' +
+                  (x.eventId ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-600/15 text-red-200 border border-red-500/35">🏆 Турнир</span>' : '') +
                 '</div>' +
                 '<div class="text-sm font-bold text-white">' + escapeHtml(x.title) + (x.recipient ? ' <span class="text-xs font-normal text-zinc-400">→ ' + escapeHtml(x.recipient) + '</span>' : '') + '</div>' +
                 (x.note ? '<div class="text-[11px] text-zinc-400">' + escapeHtml(x.note) + '</div>' : '') +
@@ -795,6 +849,12 @@
             document.getElementById('rateEurInput').value = v.EUR;
             render();
           }
+        });
+        // Тарифы кастов из настроек хаба
+        fbDb.ref('financeSettings/tariffs').on('value', snap => {
+          const v = snap.val();
+          state.tariffs = (v && typeof v === 'object') ? v : null;
+          render();
         });
         render();
       }
@@ -905,6 +965,7 @@
         e.preventDefault();
         if (!canEdit() || !fbDb) return;
         const id = document.getElementById('expId').value || ('exp_' + Date.now());
+        const existing = state.expenses.find(x => x.id === id);
         const rec = {
           id,
           title: document.getElementById('expTitle').value.trim(),
@@ -917,6 +978,8 @@
           recipient: document.getElementById('expRecipient').value.trim(),
           note: document.getElementById('expNote').value.trim()
         };
+        // Сохраняем привязку к турниру, если запись создана из карточки турнира
+        if (existing && existing.eventId) rec.eventId = existing.eventId;
         fbDb.ref('expenses/' + id).set(rec).then(() => { closeExpenseModal(); showToast('Трата сохранена'); });
       });
 

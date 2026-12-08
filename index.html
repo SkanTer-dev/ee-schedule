@@ -365,30 +365,34 @@
         </div>
 
         <div class="bg-surface-950/90 border border-zinc-800 rounded-xl p-3.5 sm:col-span-2">
-          <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Разбивка по тарифам</p>
-          <div class="grid grid-cols-3 gap-2 mt-1.5 text-xs">
-            <div class="bg-surface-900 border border-zinc-800/90 rounded-lg px-2.5 py-1.5">
-              <div class="text-[10px] text-zinc-400">BO1 · 300 ₽</div>
-              <div id="payoutBo1" class="font-bold text-zinc-100 mt-0.5">0 шт · 0 ₽</div>
-            </div>
-            <div class="bg-surface-900 border border-zinc-700/90 rounded-lg px-2.5 py-1.5">
-              <div class="text-[10px] text-zinc-300">BO3 лёгкий · 1000 ₽</div>
-              <div id="payoutBo3Easy" class="font-bold text-white mt-0.5">0 шт · 0 ₽</div>
-            </div>
-            <div class="bg-surface-900 border border-red-500/35 rounded-lg px-2.5 py-1.5">
-              <div class="text-[10px] text-red-300">BO3 тяжёлый · 1500 ₽</div>
-              <div id="payoutBo3Hard" class="font-bold text-red-200 mt-0.5">0 шт · 0 ₽</div>
-            </div>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Разбивка по тарифам</p>
+            <button id="openTariffsBtn" type="button" class="inline-flex items-center gap-1 text-[11px] font-semibold text-red-300 hover:text-red-200 transition-colors">
+              <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+              <span>Настроить тарифы</span>
+            </button>
           </div>
+          <div id="payoutTariffBreakdown" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-1.5 text-xs"></div>
         </div>
       </div>
 
       <!-- Compact CEO / Manager Transparency Strip -->
       <div class="mt-3 px-3 py-2 rounded-xl bg-surface-950/75 border border-zinc-800/90 text-[11px] text-zinc-400 flex flex-wrap items-center gap-x-4 gap-y-1">
         <span class="font-semibold text-zinc-200">Шкала тарифов:</span>
-        <span><strong class="text-zinc-200">300 ₽</strong> — BO1</span>
-        <span><strong class="text-zinc-100">1 000 ₽</strong> — BO3 лёгкий</span>
-        <span><strong class="text-red-300">1 500 ₽</strong> — BO3 тяжёлый (растянутое расписание на весь день или близкие игры, даже при 2 картах)</span>
+        <span id="tariffScaleStrip" class="inline-flex flex-wrap items-center gap-x-4 gap-y-1"></span>
+      </div>
+
+      <!-- Сводка за выбранный день: касты + траты -->
+      <div id="daySummaryBlock" class="mt-3 rounded-xl bg-surface-950/85 border border-zinc-800/90 overflow-hidden">
+        <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/70">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-red-400 shrink-0"></i>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-300">День: касты и траты</span>
+            <input id="daySummaryDate" type="date" class="bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1 text-[11px] text-white focus:outline-none focus:border-red-500" />
+          </div>
+          <div id="daySummaryTotals" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]"></div>
+        </div>
+        <div id="daySummaryBody" class="px-3 py-2.5 space-y-1.5 text-xs"></div>
       </div>
     </section>
 
@@ -757,6 +761,62 @@
           </div>
         </div>
 
+        <!-- Match Format, Opponent & Tournament Finance -->
+        <div id="detailMatchFinanceBlock" class="bg-surface-950/90 border border-zinc-800 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label class="text-xs font-semibold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
+              <i data-lucide="swords" class="w-3.5 h-3.5 text-red-400"></i>
+              <span>Матч и финансы турнира</span>
+            </label>
+            <span id="detailMarginPreview" class="text-xs font-bold text-zinc-400">—</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="detailFormat" class="block text-[11px] font-medium text-zinc-400 mb-1">Формат серии</label>
+              <select id="detailFormat" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-red-500"></select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="detailOpponent" class="block text-[11px] font-medium text-zinc-400 mb-1">Соперник</label>
+              <div class="flex gap-1.5">
+                <input id="detailOpponent" type="text" placeholder="Например: NAVI" class="flex-1 bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+                <input id="detailOpponentTag" type="text" placeholder="тег" class="w-20 bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label for="detailFinCurrency" class="block text-[11px] font-medium text-zinc-400 mb-1">Валюта</label>
+              <select id="detailFinCurrency" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-red-500">
+                <option value="RUB">₽ RUB</option>
+                <option value="USD">$ USD</option>
+                <option value="EUR">€ EUR</option>
+              </select>
+            </div>
+            <div>
+              <label for="detailFinPrize" class="block text-[11px] font-medium text-zinc-400 mb-1">Призовые</label>
+              <input id="detailFinPrize" type="number" min="0" step="0.01" placeholder="0" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label for="detailFinEntry" class="block text-[11px] font-medium text-zinc-400 mb-1">Взнос</label>
+              <input id="detailFinEntry" type="number" min="0" step="0.01" placeholder="0" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label for="detailFinOther" class="block text-[11px] font-medium text-zinc-400 mb-1">Прочие расходы</label>
+              <input id="detailFinOther" type="number" min="0" step="0.01" placeholder="0" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-800/70">
+            <p id="detailFinanceSummary" class="text-[11px] text-zinc-400 leading-relaxed"></p>
+            <div class="flex items-center gap-1.5">
+              <button id="detailFinanceClearBtn" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-red-300 hover:bg-red-500/10 border border-transparent hover:border-red-500/30 transition-colors">Очистить</button>
+              <button id="saveDetailMatchFinanceBtn" type="button" class="px-2.5 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-[11px] font-semibold text-red-200 transition-colors">Сохранить</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Payout & Tariff Block inside Detail Modal -->
         <div id="detailFinanceBlock" class="bg-surface-950/90 border border-red-900/45 rounded-xl p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -767,12 +827,7 @@
             <span id="detailPayoutPreview" class="text-xs font-bold text-emerald-400">0 ₽</span>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-            <button data-set-tariff="none" type="button" class="detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center">Не задан</button>
-            <button data-set-tariff="bo1" type="button" class="detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center">BO1 · 300 ₽</button>
-            <button data-set-tariff="bo3_easy" type="button" class="detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center">BO3 лёгк · 1000 ₽</button>
-            <button data-set-tariff="bo3_hard" type="button" class="detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center">BO3 тяж · 1500 ₽</button>
-          </div>
+          <div id="detailTariffButtons" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
             <div>
@@ -907,13 +962,54 @@
             <input id="formTime" type="text" placeholder="Например: 18:00 МСК · BO3" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
           </div>
           <div>
-            <label for="formTariff" class="block text-xs font-semibold text-zinc-300 mb-1.5">Предварительный тариф</label>
-            <select id="formTariff" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500">
-              <option value="none">Не задан</option>
-              <option value="bo1">BO1 — 300 ₽</option>
-              <option value="bo3_easy">BO3 лёгкий — 1 000 ₽</option>
-              <option value="bo3_hard">BO3 тяжёлый — 1 500 ₽</option>
+            <label for="formFormat" class="block text-xs font-semibold text-zinc-300 mb-1.5">Формат серии</label>
+            <select id="formFormat" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_110px] gap-3">
+          <div>
+            <label for="formOpponent" class="block text-xs font-semibold text-zinc-300 mb-1.5">Соперник</label>
+            <input id="formOpponent" type="text" placeholder="Например: NAVI" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+          </div>
+          <div>
+            <label for="formOpponentTag" class="block text-xs font-semibold text-zinc-300 mb-1.5">Тег</label>
+            <input id="formOpponentTag" type="text" placeholder="navi" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="formTariff" class="block text-xs font-semibold text-zinc-300 mb-1.5">Тариф каста</label>
+          <select id="formTariff" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500"></select>
+          <p class="text-[11px] text-zinc-500 mt-1">Подставляется автоматически по формату серии. Можно переопределить вручную.</p>
+        </div>
+
+        <!-- Финансы турнира -->
+        <div class="bg-surface-950/80 border border-zinc-800 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
+              <i data-lucide="wallet" class="w-3.5 h-3.5 text-emerald-400"></i>
+              Финансы турнира
+            </span>
+            <select id="formFinCurrency" class="bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-emerald-500">
+              <option value="RUB">₽ RUB</option>
+              <option value="USD">$ USD</option>
+              <option value="EUR">€ EUR</option>
             </select>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="formFinPrize" class="block text-[11px] font-medium text-emerald-300/90 mb-1">Призовые</label>
+              <input id="formFinPrize" type="number" min="0" step="0.01" placeholder="0" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label for="formFinEntry" class="block text-[11px] font-medium text-amber-300/90 mb-1">Взнос</label>
+              <input id="formFinEntry" type="number" min="0" step="0.01" placeholder="0" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label for="formFinOther" class="block text-[11px] font-medium text-amber-300/90 mb-1">Прочее</label>
+              <input id="formFinOther" type="number" min="0" step="0.01" placeholder="0" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500" />
+            </div>
           </div>
         </div>
 
@@ -961,47 +1057,62 @@
           Памятка для <strong class="text-white">Менеджера и CEO Eclipse Enforces</strong>. Описывает прозрачные правила расчёта оплаты за проведённые трансляции основного и академического составов.
         </p>
 
-        <div class="space-y-2.5">
-          <div class="bg-surface-950 border border-zinc-800 rounded-xl p-3.5 flex items-start justify-between gap-3">
-            <div>
-              <div class="font-bold text-white">BO1 (одна карта)</div>
-              <p class="text-xs text-zinc-400 mt-0.5">Стандартная оплата за одиночную карту (квалификации, швейцарская система BO1, шоу-матчи).</p>
-            </div>
-            <span class="shrink-0 font-extrabold text-emerald-400 text-base">300 ₽</span>
-          </div>
-
-          <div class="bg-surface-950 border border-zinc-700 rounded-xl p-3.5 flex items-start justify-between gap-3">
-            <div>
-              <div class="font-bold text-zinc-100">BO3 — Лёгкий каст</div>
-              <p class="text-xs text-zinc-400 mt-0.5">Стандартная серия до 2 побед без аномальных задержек расписания и без тяжёлых затяжных карт.</p>
-            </div>
-            <span class="shrink-0 font-extrabold text-white text-base">1 000 ₽</span>
-          </div>
-
-          <div class="bg-surface-950 border border-red-500/40 rounded-xl p-3.5 flex items-start justify-between gap-3">
-            <div>
-              <div class="font-bold text-red-300">BO3 — Тяжёлый каст</div>
-              <p class="text-xs text-zinc-300 mt-1 leading-relaxed">
-                Применяется при выполнении хотя бы одного из двух условий:
-              </p>
-              <ul class="text-xs text-zinc-400 mt-1 space-y-1 list-disc list-inside">
-                <li><strong class="text-zinc-200">Плохое расписание</strong> — задержки/переносы, из-за которых время ожидания растягивается на весь день.</li>
-                <li><strong class="text-zinc-200">Близкие напряжённые игры</strong> — овертаймы, плотный счёт и высокая нагрузка на эфир, <strong class="text-zinc-200">даже если было сыграно 2 карты</strong>.</li>
-              </ul>
-            </div>
-            <span class="shrink-0 font-extrabold text-red-400 text-base">1 500 ₽</span>
-          </div>
-        </div>
+        <div id="tariffGuideList" class="space-y-2.5"></div>
 
         <div class="bg-surface-950/70 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-400">
-          Для каждой игры с тарифом «BO3 тяжёлый» в карточке матча указывается короткая <strong class="text-zinc-200">пометка по тарифу</strong> — она автоматически попадает в ежемесячный отчёт для Менеджера и CEO.
+          Цены и названия тарифов задаются в разделе <strong class="text-zinc-200">«Настроить тарифы»</strong> — памятка и все отчёты обновляются автоматически.
+          Для тяжёлых тарифов в карточке матча можно указать короткую <strong class="text-zinc-200">пометку по тарифу</strong>, она попадает в отчёт для Менеджера и CEO.
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800">
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800">
+          <button id="openTariffsFromGuideBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-xs font-semibold text-zinc-200 transition-colors">
+            <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+            <span>Настроить тарифы</span>
+          </button>
           <button id="copyTariffPolicyBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-colors">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            <span>Скопировать памятку для CEO / Менеджера</span>
+            <span>Скопировать памятку</span>
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tariff Settings Modal -->
+  <div id="tariffsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-surface-900 border border-red-500/40 rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between bg-red-600/10 shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="settings-2" class="w-5 h-5 text-red-400"></i>
+          <h3 class="text-base sm:text-lg font-bold text-white">Тарифы кастов</h3>
+        </div>
+        <button id="closeTariffsBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <p class="text-xs text-zinc-400 leading-relaxed">
+          Цены тарифов больше не зашиты в код. Меняйте суммы, названия и цвета — расчёт выплат
+          и отчёты пересчитываются автоматически. Значения сохраняются в Firebase
+          (<code class="text-red-300">/financeSettings/tariffs</code>) и кэшируются локально.
+        </p>
+
+        <div id="tariffsEditor" class="space-y-2"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-800">
+          <button id="addTariffBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-xs font-semibold text-zinc-200 transition-colors">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Добавить тариф</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="resetTariffsBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+              Сбросить к стандартным
+            </button>
+            <button id="saveTariffsBtn" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-colors">
+              Сохранить тарифы
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1179,6 +1290,7 @@
       let fbExpensesRef = null;
       let fbMediaSettingsRef = null;
       let fbRatesRef = null;
+      let fbTariffsRef = null;
 
       const MONTHS_RU = [
         'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
@@ -1195,12 +1307,199 @@
         academy: '<img src="' + FALLBACK_LOGO_ACAD + '" alt="EE Academy" class="w-4 h-4 object-contain shrink-0 inline-block rounded-sm logo-acad-bw" />'
       };
 
-      const TARIFFS = {
-        none: { label: 'Без тарифа', shortLabel: '—', price: 0, badgeCls: 'bg-zinc-800 text-zinc-400 border-zinc-700' },
-        bo1: { label: 'BO1 (300 ₽)', shortLabel: 'BO1 · 300₽', price: 300, badgeCls: 'bg-zinc-800 text-zinc-100 border-zinc-600' },
-        bo3_easy: { label: 'BO3 лёгкий (1 000 ₽)', shortLabel: 'BO3 · 1000₽', price: 1000, badgeCls: 'bg-zinc-800/95 text-white border-zinc-500/70' },
-        bo3_hard: { label: 'BO3 тяжёлый (1 500 ₽)', shortLabel: 'BO3+ · 1500₽', price: 1500, badgeCls: 'bg-red-600/20 text-red-200 border-red-500/45' }
+      /*
+       * Тарифы больше не хардкод: значения по умолчанию можно переопределить
+       * в интерфейсе (кнопка «Тарифы»). Хранятся в Firebase /financeSettings/tariffs
+       * и дублируются в localStorage, чтобы гости видели цены до входа.
+       */
+      const TARIFFS_STORAGE_KEY = 'ee_tariffs_v1';
+
+      const DEFAULT_TARIFFS = {
+        bo1: {
+          id: 'bo1', format: 'BO1', label: 'BO1', shortLabel: 'BO1', price: 300,
+          desc: 'Одна карта (квалификации, швейцарка BO1, шоу-матчи)',
+          tone: 'emerald', active: true, builtin: true
+        },
+        bo3_easy: {
+          id: 'bo3_easy', format: 'BO3', label: 'BO3 лёгкий', shortLabel: 'BO3', price: 1000,
+          desc: 'Стандартная серия до 2 побед без аномальных задержек',
+          tone: 'zinc', active: true, builtin: true
+        },
+        bo3_hard: {
+          id: 'bo3_hard', format: 'BO3+', label: 'BO3 тяжёлый', shortLabel: 'BO3+', price: 1500,
+          desc: 'Растянутое расписание на весь день или близкие напряжённые игры',
+          tone: 'red', active: true, builtin: true
+        }
       };
+
+      const NONE_TARIFF = {
+        id: 'none', format: '', label: 'Без тарифа', shortLabel: '—', price: 0,
+        desc: 'Выплата не начисляется', tone: 'none', active: false
+      };
+
+      const OPT_OUT_TARIFF = {
+        id: 'off', format: '', label: 'Не оплачивать', shortLabel: 'без оплаты', price: 0,
+        desc: 'Матч не оплачивается кастеру', tone: 'none', active: false
+      };
+
+      const TARIFF_TONES = {
+        emerald: {
+          badgeCls: 'bg-emerald-500/15 text-emerald-200 border-emerald-500/40',
+          btnActive: 'bg-emerald-500 text-zinc-950 border-emerald-400',
+          btnIdle: 'bg-surface-900 text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/15',
+          dot: 'bg-emerald-400'
+        },
+        zinc: {
+          badgeCls: 'bg-zinc-800/95 text-white border-zinc-500/70',
+          btnActive: 'bg-zinc-200 text-zinc-950 border-white',
+          btnIdle: 'bg-surface-900 text-zinc-200 border-zinc-700 hover:bg-zinc-800',
+          dot: 'bg-zinc-300'
+        },
+        red: {
+          badgeCls: 'bg-red-600/20 text-red-200 border-red-500/45',
+          btnActive: 'bg-red-600 text-white border-red-500',
+          btnIdle: 'bg-surface-900 text-red-300 border-red-500/35 hover:bg-red-600/15',
+          dot: 'bg-red-400'
+        },
+        amber: {
+          badgeCls: 'bg-amber-500/15 text-amber-200 border-amber-500/40',
+          btnActive: 'bg-amber-500 text-zinc-950 border-amber-400',
+          btnIdle: 'bg-surface-900 text-amber-300 border-amber-500/35 hover:bg-amber-500/15',
+          dot: 'bg-amber-400'
+        },
+        violet: {
+          badgeCls: 'bg-violet-500/15 text-violet-200 border-violet-500/40',
+          btnActive: 'bg-violet-500 text-white border-violet-400',
+          btnIdle: 'bg-surface-900 text-violet-300 border-violet-500/35 hover:bg-violet-500/15',
+          dot: 'bg-violet-400'
+        },
+        sky: {
+          badgeCls: 'bg-sky-500/15 text-sky-200 border-sky-500/40',
+          btnActive: 'bg-sky-500 text-zinc-950 border-sky-400',
+          btnIdle: 'bg-surface-900 text-sky-300 border-sky-500/35 hover:bg-sky-500/15',
+          dot: 'bg-sky-400'
+        },
+        none: {
+          badgeCls: 'bg-zinc-800 text-zinc-400 border-zinc-700',
+          btnActive: 'bg-zinc-700 text-white border-zinc-500',
+          btnIdle: 'bg-surface-900 text-zinc-400 border-zinc-800 hover:bg-zinc-800',
+          dot: 'bg-zinc-600'
+        }
+      };
+
+      function getTariffTone(tone) {
+        return TARIFF_TONES[tone] || TARIFF_TONES.zinc;
+      }
+
+      function normalizeTariffRecord(key, raw) {
+        const t = raw && typeof raw === 'object' ? raw : {};
+        const price = Number(t.price);
+        const id = String(key || t.id || '').trim();
+        const format = String(t.format || t.fmt || '').trim().toUpperCase() || (id ? id.toUpperCase().replace('_EASY', '').replace('_HARD', '') : '');
+        return {
+          id: id,
+          format: format,
+          label: String(t.label || t.name || format || id || 'Тариф'),
+          shortLabel: String(t.shortLabel || t.short || format || id || ''),
+          price: isFinite(price) ? Math.round(price) : 0,
+          desc: String(t.desc || t.description || ''),
+          tone: TARIFF_TONES[t.tone] ? t.tone : 'zinc',
+          active: t.active !== false,
+          builtin: Boolean(t.builtin)
+        };
+      }
+
+      function getTariffsMap() {
+        const raw = state && state.tariffs;
+        if (raw && typeof raw === 'object') {
+          const keys = Object.keys(raw).filter(function (k) { return raw[k] && typeof raw[k] === 'object'; });
+          if (keys.length) {
+            const out = {};
+            keys.forEach(function (k) {
+              const t = normalizeTariffRecord(k, raw[k]);
+              out[k] = t;
+            });
+            return out;
+          }
+        }
+        const fallback = {};
+        Object.keys(DEFAULT_TARIFFS).forEach(function (k) {
+          fallback[k] = normalizeTariffRecord(k, DEFAULT_TARIFFS[k]);
+        });
+        return fallback;
+      }
+
+      function getTariff(tariffId) {
+        if (!tariffId || tariffId === 'none' || tariffId === 'auto' || tariffId === 'off') return null;
+        const map = getTariffsMap();
+        return map[tariffId] || null;
+      }
+
+      // 'off' — явный отказ от оплаты, 'auto' — подбор по формату серии
+      function isTariffOptOut(tariffId) {
+        return tariffId === 'off';
+      }
+
+      // Все тарифы (включая «Без тарифа» — для селектов и кнопок)
+      function getTariffOptions(includeInactive) {
+        const map = getTariffsMap();
+        const list = Object.keys(map).map(function (k) {
+          return normalizeTariffRecord(k, map[k]);
+        }).filter(function (t) { return includeInactive || t.active !== false; });
+        list.sort(function (a, b) {
+          return (a.price - b.price) || String(a.label).localeCompare(String(b.label));
+        });
+        return list;
+      }
+
+      // Уникальные форматы серии (BO1 / BO3 / BO3+ ...) из активных тарифов
+      function getMatchFormats() {
+        const seen = {};
+        const out = [];
+        getTariffOptions(false).forEach(function (t) {
+          const f = String(t.format || '').toUpperCase();
+          if (!f || seen[f]) return;
+          seen[f] = true;
+          out.push(f);
+        });
+        return out;
+      }
+
+      function resolveTariffByFormat(format) {
+        const f = String(format || '').trim().toUpperCase();
+        if (!f) return null;
+        const options = getTariffOptions(false);
+        for (let i = 0; i < options.length; i++) {
+          if (String(options[i].format).toUpperCase() === f) return options[i];
+        }
+        // Фолбэк для старых/нестандартных форматов
+        if (f === 'BO1') return getTariff('bo1') || null;
+        if (f.indexOf('BO3') === 0) return getTariff(f.indexOf('+') !== -1 ? 'bo3_hard' : 'bo3_easy') || null;
+        return null;
+      }
+
+      function tariffPrice(tariffId) {
+        const t = getTariff(tariffId);
+        return t ? (Number(t.price) || 0) : 0;
+      }
+
+      function loadTariffsPrefs() {
+        try {
+          const raw = localStorage.getItem(TARIFFS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && Object.keys(parsed).length) {
+              state.tariffs = parsed;
+            }
+          }
+        } catch (e) {}
+      }
+
+      function cacheTariffs() {
+        try {
+          localStorage.setItem(TARIFFS_STORAGE_KEY, JSON.stringify(state.tariffs || {}));
+        } catch (e) {}
+      }
 
       const GAME_TYPES = {
         confirmed: {
@@ -1522,6 +1821,8 @@
         expenses: [],
         mediaSettings: null,
         rates: { USD: 95, EUR: 103 },
+        tariffs: null, // пользовательские тарифы из /financeSettings/tariffs (null → DEFAULT_TARIFFS)
+        daySummaryDate: TODAY_STR,
         selectedEventId: null,
         dragPayload: null
       };
@@ -1781,13 +2082,50 @@
           extractedTime = raw.fmt + (raw.stage ? ' · ' + raw.stage : '');
         }
 
-        // Map legacy fmt + diff -> tariff automatically if tariff not explicitly set
-        let tariff = TARIFFS[raw.tariff] ? raw.tariff : 'none';
-        if (tariff === 'none' && raw.fmt) {
-          const f = String(raw.fmt).toUpperCase();
-          if (f === 'BO1') tariff = 'bo1';
-          else if (f === 'BO3' || f === 'BO5') tariff = (raw.diff === 'hard') ? 'bo3_hard' : 'bo3_easy';
+        // Тариф: 'off' — явно не оплачивать; валидный id — явный тариф;
+        // legacy 'none' — раньше означало «не задан», поэтому ведём себя как 'auto'.
+        let tariff = 'auto';
+        if (raw.tariff === 'off') {
+          tariff = 'off';
+        } else if (getTariff(raw.tariff)) {
+          tariff = raw.tariff;
         }
+
+        // Формат серии (BO1 / BO3 / BO3+) — источник автоподбора тарифа
+        const formatRaw = String(raw.format || raw.fmt || '').toUpperCase().trim();
+        let format = formatRaw === 'BO5' ? 'BO3+' : formatRaw;
+        // Legacy-запись без поля format: diff='hard' переводит BO3 в «тяжёлый»
+        if (!raw.format && format === 'BO3' && String(raw.diff || '').toLowerCase() === 'hard') format = 'BO3+';
+        if (!format) {
+          if (tariff === 'bo1') format = 'BO1';
+          else if (tariff === 'bo3_hard') format = 'BO3+';
+          else if (tariff === 'bo3_easy') format = 'BO3';
+          else format = 'BO1';
+        }
+
+        // Соперник и его тег — «как из гугл-таблиц»
+        const opponent = String(raw.opponent || raw.rival || raw.vs || raw.enemy || '').trim();
+        let opponentTag = String(raw.opponentTag || raw.opTag || raw.rivalTag || raw.tag || '').trim();
+        if (!opponentTag && opponent) {
+          // Тег = первый «словоподобный» токен: «NAVI (navi)» → navi, «Team Spirit» → team
+          const paren = opponent.match(/\(\s*([^)]+)\s*\)/);
+          if (paren) opponentTag = paren[1].trim().toLowerCase();
+        }
+
+        // Финансы турнира (взнос, прочие расходы, призовые)
+        const rawFin = (raw.finance && typeof raw.finance === 'object') ? raw.finance : raw;
+        const finNum = function (v) {
+          const n = Number(v);
+          return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0;
+        };
+        const finance = {
+          currency: (rawFin.currency === 'USD' || rawFin.currency === 'EUR') ? rawFin.currency : 'RUB',
+          entryFee: finNum(rawFin.entryFee !== undefined ? rawFin.entryFee : rawFin.fee),
+          otherExpenses: finNum(rawFin.otherExpenses !== undefined ? rawFin.otherExpenses : rawFin.other),
+          prize: finNum(rawFin.prize !== undefined ? rawFin.prize : rawFin.prizeMoney)
+        };
+        const hasFinancePayload = Boolean(raw.finance && typeof raw.finance === 'object') ||
+          finance.entryFee > 0 || finance.otherExpenses > 0 || finance.prize > 0;
 
         // Map legacy mode === 'range' -> tentative if gameType not explicitly set
         let gameType = GAME_TYPES[raw.gameType] ? raw.gameType : (raw.mode === 'range' ? 'tentative' : 'confirmed');
@@ -1809,6 +2147,10 @@
           status: status,
           casted: Boolean(raw.casted),
           stage: raw.stage || '',
+          format: format,
+          opponent: opponent,
+          opponentTag: opponentTag,
+          finance: hasFinancePayload ? finance : null,
           tariff: tariff,
           gamesCount: Math.max(1, parseInt(raw.gamesCount, 10) || 1),
           tariffReason: raw.tariffReason || ''
@@ -1904,8 +2246,8 @@
         clean.mode = (ev.endDate && ev.endDate > ev.startDate) ? 'range' : (ev.mode || 'match');
         clean.dt = clean.mode === 'range' ? ev.startDate : (ev.startDate + (hhmm ? 'T' + hhmm : (ev.dt && String(ev.dt).includes('T') ? 'T' + String(ev.dt).split('T')[1].slice(0, 5) : 'T19:00')));
         clean.end = clean.mode === 'range' ? ev.endDate : '';
-        clean.fmt = ev.tariff === 'bo1' ? 'BO1' : ((ev.fmt === 'BO5') ? 'BO5' : 'BO3');
-        clean.diff = ev.tariff === 'bo3_hard' ? 'hard' : 'easy';
+        clean.fmt = ev.format ? String(ev.format).replace('+', '') : (ev.tariff === 'bo1' ? 'BO1' : ((ev.fmt === 'BO5') ? 'BO5' : 'BO3'));
+        clean.diff = String(ev.format || '').indexOf('+') !== -1 ? 'hard' : (ev.tariff === 'bo3_hard' ? 'hard' : 'easy');
         clean.note = ev.managerNote || ev.note || '';
         return clean;
       }
@@ -1919,6 +2261,8 @@
             fbDb.ref(targetPath).set(cleanPayload).catch(function (err) {
               showToast('Ошибка записи в Firebase: ' + (err && err.message ? err.message : 'нет прав'), 'error');
             });
+            // Дублируем расходы турнира в общий реестр трат
+            syncEventFinanceExpense(ev);
           } catch (e) {}
         }
       }
@@ -2120,6 +2464,23 @@
           };
           if (state.hubView === 'finance') renderHubView();
         }, function () {});
+
+        // Настраиваемые тарифы кастов (/financeSettings/tariffs)
+        fbTariffsRef = fbDb.ref('financeSettings/tariffs');
+        fbTariffsRef.on('value', function (snap) {
+          const val = snap.val();
+          if (val && typeof val === 'object' && Object.keys(val).length) {
+            const normalized = {};
+            Object.keys(val).forEach(function (k) {
+              if (val[k] && typeof val[k] === 'object') normalized[k] = normalizeTariffRecord(k, val[k]);
+            });
+            state.tariffs = normalized;
+          } else {
+            state.tariffs = null;
+          }
+          cacheTariffs();
+          renderAll();
+        }, function () {});
       }
 
       function unsubscribeOrgData() {
@@ -2129,12 +2490,14 @@
         if (fbExpensesRef) fbExpensesRef.off();
         if (fbMediaSettingsRef) fbMediaSettingsRef.off();
         if (fbRatesRef) fbRatesRef.off();
+        if (fbTariffsRef) fbTariffsRef.off();
         state.tasks = [];
         state.birthdays = [];
         state.subscriptions = [];
         state.expenses = [];
         state.mediaSettings = null;
         state.rates = { USD: 95, EUR: 103 };
+        state.tariffs = null;
         if (window.EEViews) window.EEViews.invalidateMedia();
       }
 
@@ -2243,9 +2606,98 @@
 
       function getEventPayout(ev) {
         if (!ev || (ev.status !== 'can' && !ev.casted)) return 0;
-        const t = TARIFFS[ev.tariff] || TARIFFS.none;
+        const price = getTariffPriceForEvent(ev);
         const count = Math.max(1, parseInt(ev.gamesCount, 10) || 1);
-        return t.price * count;
+        return price * count;
+      }
+
+      // Цена тарифа для события: явный tariff, иначе — по формату серии (BO3 → лёгкий, BO3+ → тяжёлый)
+      function getTariffPriceForEvent(ev) {
+        if (!ev || isTariffOptOut(ev.tariff)) return 0;
+        const explicit = getTariff(ev.tariff);
+        if (explicit) return Number(explicit.price) || 0;
+        const byFormat = resolveTariffByFormat(ev.format);
+        if (byFormat) return Number(byFormat.price) || 0;
+        return 0;
+      }
+
+      // Тариф матча «как он отображается»: явный или подобранный по формату
+      function getEventTariffMeta(ev) {
+        if (ev && isTariffOptOut(ev.tariff)) return OPT_OUT_TARIFF;
+        const explicit = getTariff(ev && ev.tariff);
+        if (explicit) return explicit;
+        const byFormat = resolveTariffByFormat(ev && ev.format);
+        if (byFormat) return byFormat;
+        return NONE_TARIFF;
+      }
+
+      // Финансы турнира: призовые (доход), взнос и прочие расходы
+      function getEventFinance(ev) {
+        const f = (ev && ev.finance) || {};
+        const num = function (v) { return Math.max(0, Number(v) || 0); };
+        const currency = f.currency === 'USD' || f.currency === 'EUR' ? f.currency : 'RUB';
+        const entryFee = num(f.entryFee);
+        const otherExpenses = num(f.otherExpenses);
+        const prize = num(f.prize);
+        return {
+          currency: currency,
+          entryFee: entryFee,
+          otherExpenses: otherExpenses,
+          prize: prize,
+          expenses: entryFee + otherExpenses,
+          payout: getEventPayout(ev),
+          // Маржа = призовые − расходы турнира − выплата кастеру
+          margin: prize - entryFee - otherExpenses - getEventPayout(ev)
+        };
+      }
+
+      function eventHasFinance(ev) {
+        const f = getEventFinance(ev);
+        return f.entryFee > 0 || f.otherExpenses > 0 || f.prize > 0;
+      }
+
+      // Ключ записи expenses, привязанной к турниру
+      function eventExpenseKey(ev) {
+        return 'evtfin_' + String(ev.id || '').replace(/[.#$\[\]\/]/g, '_');
+      }
+
+      /*
+       * Синхронизация турнирных расходов с общим реестром /expenses,
+       * чтобы finance.html и отчёты видели те же суммы.
+       * Расходы турнира = взнос + прочее (призовые — доход, в траты не пишем).
+       */
+      function syncEventFinanceExpense(ev) {
+        if (!fbDb || !state.authUser || !ev || !ev.id) return;
+        const fin = getEventFinance(ev);
+        const key = eventExpenseKey(ev);
+        const total = (Number(fin.entryFee) || 0) + (Number(fin.otherExpenses) || 0);
+        const ref = fbDb.ref('expenses/' + key);
+
+        if (!(total > 0)) {
+          ref.remove().catch(function () {});
+          return;
+        }
+
+        const payload = {
+          title: 'Турнир: ' + (ev.title || 'без названия'),
+          date: ev.startDate || TODAY_STR,
+          amount: Math.round(total * 100) / 100,
+          currency: fin.currency || 'RUB',
+          category: 'fee',
+          division: ev.roster === 'academy' ? 'ACAD' : 'MAIN',
+          status: ev.status === 'can' ? 'paid' : 'planned',
+          recipient: ev.opponent ? ('vs ' + ev.opponent) : '',
+          note: 'Авто из карточки турнира' +
+            (fin.entryFee ? ' · взнос ' + fin.entryFee : '') +
+            (fin.otherExpenses ? ' · прочее ' + fin.otherExpenses : ''),
+          eventId: ev.id
+        };
+        ref.set(payload).catch(function () {});
+      }
+
+      function removeEventFinanceExpense(ev) {
+        if (!fbDb || !state.authUser || !ev) return;
+        fbDb.ref('expenses/' + eventExpenseKey(ev)).remove().catch(function () {});
       }
 
       function formatDateShort(dateStr) {
@@ -2565,9 +3017,7 @@
         let mainMatches = 0;
         let acadSum = 0;
         let acadMatches = 0;
-        let bo1Count = 0;
-        let bo3EasyCount = 0;
-        let bo3HardCount = 0;
+        const tariffCounts = {};
 
         payoutEvents.forEach(function (ev) {
           const sum = getEventPayout(ev);
@@ -2582,9 +3032,11 @@
               acadSum += sum;
               acadMatches += cnt;
             }
-            if (ev.tariff === 'bo1') bo1Count += cnt;
-            if (ev.tariff === 'bo3_easy') bo3EasyCount += cnt;
-            if (ev.tariff === 'bo3_hard') bo3HardCount += cnt;
+            const tMeta = getEventTariffMeta(ev);
+            const tKey = (tMeta && tMeta.id) || 'none';
+            if (!tariffCounts[tKey]) tariffCounts[tKey] = { count: 0, sum: 0, meta: tMeta };
+            tariffCounts[tKey].count += cnt;
+            tariffCounts[tKey].sum += sum;
           }
         });
 
@@ -2592,9 +3044,141 @@
         document.getElementById('payoutCastsCount').textContent = totalMatches + ' оплачиваемых матчей за период';
         document.getElementById('payoutMain').textContent = formatRub(mainSum) + ' (' + mainMatches + ')';
         document.getElementById('payoutAcademy').textContent = formatRub(acadSum) + ' (' + acadMatches + ')';
-        document.getElementById('payoutBo1').textContent = bo1Count + ' шт · ' + formatRub(bo1Count * 300);
-        document.getElementById('payoutBo3Easy').textContent = bo3EasyCount + ' шт · ' + formatRub(bo3EasyCount * 1000);
-        document.getElementById('payoutBo3Hard').textContent = bo3HardCount + ' шт · ' + formatRub(bo3HardCount * 1500);
+
+        renderTariffBreakdown(tariffCounts);
+        renderTariffScaleStrip();
+      }
+
+      // Динамическая разбивка выплат по настроенным тарифам
+      function renderTariffBreakdown(counts) {
+        const wrap = document.getElementById('payoutTariffBreakdown');
+        if (!wrap) return;
+        const options = getTariffOptions(true);
+        let html = '';
+        options.forEach(function (t) {
+          const tone = getTariffTone(t.tone);
+          const rec = counts[t.id] || { count: 0, sum: 0 };
+          const priceLabel = formatRub(t.price);
+          const isOn = rec.count > 0;
+          html += '<div class="bg-surface-900 border rounded-lg px-2.5 py-1.5 ' + (isOn ? 'border-zinc-600/80' : 'border-zinc-800/90') + '">';
+          html += '<div class="flex items-center gap-1.5">';
+          html += '<span class="w-1.5 h-1.5 rounded-full shrink-0 ' + tone.dot + '"></span>';
+          html += '<span class="text-[10px] truncate ' + (isOn ? 'text-zinc-200' : 'text-zinc-500') + '">' + escapeHtml(t.label) + ' · ' + priceLabel + '</span>';
+          html += '</div>';
+          html += '<div class="font-bold mt-0.5 ' + (isOn ? 'text-white' : 'text-zinc-600') + '">' + rec.count + ' шт · ' + formatRub(rec.sum) + '</div>';
+          html += '</div>';
+        });
+        if (!options.length) {
+          html = '<p class="text-[11px] text-zinc-500 col-span-full">Тарифы не настроены — нажмите «Настроить тарифы».</p>';
+        }
+        wrap.innerHTML = html;
+      }
+
+      // Компактная шкала тарифов под KPI
+      function renderTariffScaleStrip() {
+        const el = document.getElementById('tariffScaleStrip');
+        if (!el) return;
+        const options = getTariffOptions(false);
+        if (!options.length) {
+          el.innerHTML = '<span class="text-zinc-500">тарифы не настроены</span>';
+          return;
+        }
+        el.innerHTML = options.map(function (t) {
+          const tone = getTariffTone(t.tone);
+          return '<span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ' + tone.dot + '"></span>' +
+            '<strong class="text-zinc-200">' + formatRub(t.price) + '</strong> — ' + escapeHtml(t.label) + '</span>';
+        }).join('');
+      }
+
+      /* ---------- Сводка за день: касты + траты ---------- */
+
+      function eventCoversDay(ev, dateStr) {
+        if (!ev || !ev.startDate) return false;
+        const end = ev.endDate && ev.endDate >= ev.startDate ? ev.endDate : ev.startDate;
+        return dateStr >= ev.startDate && dateStr <= end;
+      }
+
+      function renderDaySummary() {
+        const body = document.getElementById('daySummaryBody');
+        const totalsEl = document.getElementById('daySummaryTotals');
+        const dateInput = document.getElementById('daySummaryDate');
+        if (!body || !totalsEl || !dateInput) return;
+
+        const dateStr = state.daySummaryDate || TODAY_STR;
+        if (dateInput.value !== dateStr) dateInput.value = dateStr;
+
+        const canFinance = canSeeFinance();
+        const dayEvents = state.events.filter(function (ev) { return eventCoversDay(ev, dateStr); });
+        const dayExpenses = (state.expenses || []).filter(function (ex) { return ex.date === dateStr; });
+
+        const rates = state.rates || { USD: 95, EUR: 103 };
+        const toRub = function (v, cur) {
+          const n = Number(v) || 0;
+          if (cur === 'USD') return n * rates.USD;
+          if (cur === 'EUR') return n * rates.EUR;
+          return n;
+        };
+
+        let paySum = 0;
+        dayEvents.forEach(function (ev) { paySum += getEventPayout(ev); });
+
+        let plannedSum = 0, paidSum = 0;
+        dayExpenses.forEach(function (ex) {
+          if (ex.status === 'paid') paidSum += toRub(ex.amount, ex.currency);
+          else plannedSum += toRub(ex.amount, ex.currency);
+        });
+
+        const pills = [];
+        pills.push('<span class="text-zinc-400">турниров: <strong class="text-zinc-200">' + dayEvents.length + '</strong></span>');
+        if (canFinance) {
+          pills.push('<span class="text-emerald-300">касты: <strong>' + formatRub(paySum) + '</strong></span>');
+          if (paidSum > 0) pills.push('<span class="text-zinc-300">оплачено: <strong>' + formatRub(paidSum) + '</strong></span>');
+          if (plannedSum > 0) pills.push('<span class="text-amber-300">план трат: <strong>' + formatRub(plannedSum) + '</strong></span>');
+          if (dayEvents.length || paidSum || plannedSum) {
+            pills.push('<span class="text-zinc-300 font-bold">итого: ' + formatRub(paidSum + plannedSum + paySum) + '</span>');
+          }
+        }
+        totalsEl.innerHTML = pills.join('');
+
+        let html = '';
+        if (!dayEvents.length && !dayExpenses.length) {
+          html = '<p class="text-[11px] text-zinc-500">На этот день нет ни турниров, ни трат.</p>';
+        }
+        dayEvents.forEach(function (ev) {
+          const ro = getRosterMeta(ev.roster);
+          const st = getStatusMeta(ev.status);
+          const tf = getEventTariffMeta(ev);
+          const pay = getEventPayout(ev);
+          html += '<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 rounded-lg bg-surface-900 border border-zinc-800/80 px-2.5 py-1.5 hover:border-red-500/40 cursor-pointer transition-colors" data-day-event="' + escapeHtml(ev.id) + '">';
+          html += '<div class="flex items-center gap-2 min-w-0 flex-wrap">';
+          html += '<span class="shrink-0">' + ro.iconSvg + '</span>';
+          html += '<span class="text-xs font-semibold text-white truncate">' + escapeHtml(ev.title) + '</span>';
+          if (ev.opponent) html += '<span class="text-[11px] text-zinc-400">vs ' + escapeHtml(ev.opponent) + (ev.opponentTag ? ' (' + escapeHtml(ev.opponentTag) + ')' : '') + '</span>';
+          html += '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ' + st.badgeCls + '">' + st.fullLabel + '</span>';
+          if (canFinance && tf.id !== 'none' && tf.id !== 'off') {
+            html += '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ' + getTariffTone(tf.tone).badgeCls + '">' + escapeHtml(tf.shortLabel) + '</span>';
+          }
+          html += '</div>';
+          if (canFinance) {
+            html += '<div class="shrink-0 text-[11px] font-bold ' + (pay > 0 ? 'text-emerald-300' : 'text-zinc-500') + '">' + (pay > 0 ? formatRub(pay) : 'не оплачен') + '</div>';
+          }
+          html += '</div>';
+        });
+        dayExpenses.forEach(function (ex) {
+          const sym = ex.currency === 'USD' ? '$' : (ex.currency === 'EUR' ? '€' : '₽');
+          const isPaid = ex.status === 'paid';
+          html += '<div class="flex items-center justify-between gap-2 rounded-lg bg-surface-900 border ' + (isPaid ? 'border-emerald-500/30' : 'border-amber-500/30') + ' px-2.5 py-1.5">';
+          html += '<span class="text-xs text-zinc-300 truncate">– ' + escapeHtml(ex.title || 'Трата') + (ex.eventId ? ' <span class="text-[10px] text-zinc-500">(турнир)</span>' : '') + '</span>';
+          html += '<span class="text-[11px] font-bold shrink-0 ' + (isPaid ? 'text-zinc-200' : 'text-amber-300') + '">' + (isPaid ? '' : 'план · ') + Number(ex.amount || 0).toLocaleString('ru-RU') + ' ' + sym + '</span>';
+          html += '</div>';
+        });
+        body.innerHTML = html;
+      }
+
+      function setDaySummaryDate(dateStr) {
+        if (!dateStr) return;
+        state.daySummaryDate = dateStr;
+        renderDaySummary();
       }
 
       function addDaysToDateStr(dateStr, deltaDays) {
@@ -2926,10 +3510,13 @@
               html += '<span class="shrink-0 font-bold text-[10px]">' + st.icon + '</span>';
               html += '</div>';
               html += '<div class="flex items-center justify-between gap-1 mt-0.5 text-[10px] opacity-85">';
-              html += '<span class="truncate">' + ro.label + (ev.time ? ' · ' + escapeHtml(ev.time.split(' ')[0]) : '') + '</span>';
+              html += '<span class="truncate">' + ro.label + (ev.opponent ? ' vs ' + escapeHtml(ev.opponent) : '') + (ev.time ? ' · ' + escapeHtml(ev.time.split(' ')[0]) : '') + '</span>';
               html += '<span class="shrink-0 flex items-center gap-1">';
               if (canSeeFinance() && payout > 0) {
                 html += '<span class="font-bold text-emerald-300">' + formatRub(payout) + '</span>';
+              }
+              if (ev.opponentTag) {
+                html += '<span class="px-1 rounded bg-zinc-900/70 border border-zinc-700/60 font-semibold lowercase">' + escapeHtml(ev.opponentTag) + '</span>';
               }
               if (ev.link) {
                 html += '<span title="Есть ссылка на турнир">🔗</span>';
@@ -2984,7 +3571,7 @@
           const st = getStatusMeta(ev.status);
           const ro = getRosterMeta(ev.roster);
           const gt = getGameTypeMeta(ev.gameType);
-          const tf = TARIFFS[ev.tariff] || TARIFFS.none;
+          const tf = getEventTariffMeta(ev);
           const payout = getEventPayout(ev);
 
           html += '<div class="bg-surface-900 border ' + (gt.dashed ? 'border-dashed border-zinc-700' : 'border-zinc-800/90') + ' hover:border-red-500/40 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 transition-colors">';
@@ -2993,10 +3580,14 @@
           html += '<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + ro.badgeCls + '">' + ro.iconSvg + ro.fullLabel + '</span>';
           html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + st.badgeCls + '">' + st.icon + ' ' + st.fullLabel + '</span>';
           html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + gt.badgeCls + '">' + gt.shortTag + ' ' + gt.label + '</span>';
-          if (canSeeFinance() && ev.tariff !== 'none') {
-            html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + tf.badgeCls + '">' + tf.shortLabel + (ev.gamesCount > 1 ? ' ×' + ev.gamesCount : '') + (payout > 0 ? ' = ' + formatRub(payout) : '') + '</span>';
+          if (canSeeFinance() && tf.id !== 'none' && tf.id !== 'off') {
+            const tfTone = getTariffTone(tf.tone);
+            html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + tfTone.badgeCls + '">' + escapeHtml(tf.shortLabel) + (ev.gamesCount > 1 ? ' ×' + ev.gamesCount : '') + (payout > 0 ? ' = ' + formatRub(payout) : '') + '</span>';
           }
           html += '<span class="text-xs text-zinc-400 font-medium">' + formatDateRange(ev.startDate, ev.endDate) + (ev.time ? ' · ' + escapeHtml(ev.time) : '') + '</span>';
+          if (ev.opponent) {
+            html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-zinc-900 text-zinc-200 border-zinc-700">vs ' + escapeHtml(ev.opponent) + (ev.opponentTag ? ' <span class="text-zinc-500 lowercase">(' + escapeHtml(ev.opponentTag) + ')</span>' : '') + '</span>';
+          }
           html += '</div>';
 
           html += '<div class="flex items-center gap-2.5 flex-wrap">';
@@ -3006,7 +3597,7 @@
           }
           html += '</div>';
 
-          if (ev.managerNote || ev.casterNote || (state.showFinance && ev.tariffReason)) {
+          if (ev.managerNote || ev.casterNote || (state.showFinance && ev.tariffReason) || (canSeeFinance() && eventHasFinance(ev))) {
             html += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">';
             if (ev.managerNote) {
               html += '<p class="text-xs text-red-200/90 bg-red-950/35 border border-red-800/35 rounded-lg px-2.5 py-1.5"><span class="text-red-400 font-semibold">Менеджер:</span> ' + escapeHtml(ev.managerNote) + '</p>';
@@ -3016,6 +3607,18 @@
             }
             if (canSeeFinance() && ev.tariffReason) {
               html += '<p class="sm:col-span-2 text-xs text-amber-200/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5"><span class="text-amber-300 font-semibold">Пометка по тарифу (CEO):</span> ' + escapeHtml(ev.tariffReason) + '</p>';
+            }
+            if (canSeeFinance() && eventHasFinance(ev)) {
+              const fin = getEventFinance(ev);
+              const sym = fin.currency === 'USD' ? '$' : (fin.currency === 'EUR' ? '€' : '₽');
+              const fv = function (v) { return Number(v || 0).toLocaleString('ru-RU') + ' ' + sym; };
+              html += '<p class="sm:col-span-2 text-xs text-emerald-200/90 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-2.5 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">' +
+                '<span class="text-emerald-300 font-semibold">Финансы турнира:</span>' +
+                '<span>призовые ' + fv(fin.prize) + '</span>' +
+                '<span>взнос ' + fv(fin.entryFee) + '</span>' +
+                '<span>прочее ' + fv(fin.otherExpenses) + '</span>' +
+                '<span class="font-bold ' + (fin.margin >= 0 ? 'text-emerald-300' : 'text-red-300') + '">маржа ' + (fin.margin >= 0 ? '+' : '') + fv(fin.margin) + '</span>' +
+                '</p>';
             }
             html += '</div>';
           }
@@ -3030,10 +3633,11 @@
             html += '</div>';
             if (canSeeFinance()) {
               html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф матча" class="bg-surface-950 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-red-500">';
-              html += '<option value="none"' + (ev.tariff === 'none' ? ' selected' : '') + '>Тариф: не задан</option>';
-              html += '<option value="bo1"' + (ev.tariff === 'bo1' ? ' selected' : '') + '>BO1 · 300 ₽</option>';
-              html += '<option value="bo3_easy"' + (ev.tariff === 'bo3_easy' ? ' selected' : '') + '>BO3 лёгкий · 1 000 ₽</option>';
-              html += '<option value="bo3_hard"' + (ev.tariff === 'bo3_hard' ? ' selected' : '') + '>BO3 тяжёлый · 1 500 ₽</option>';
+              html += '<option value="auto"' + (!ev.tariff || ev.tariff === 'auto' ? ' selected' : '') + '>Тариф: авто</option>';
+              html += '<option value="off"' + (ev.tariff === 'off' ? ' selected' : '') + '>Не оплачивать</option>';
+              getTariffOptions(true).forEach(function (t) {
+                html += '<option value="' + escapeHtml(t.id) + '"' + (ev.tariff === t.id ? ' selected' : '') + '>' + escapeHtml(t.label) + ' · ' + formatRub(t.price) + '</option>';
+              });
               html += '</select>';
             }
             html += '</div>';
@@ -3088,10 +3692,11 @@
             html += '<div class="flex items-center gap-1.5 shrink-0 flex-wrap">';
             if (canSeeFinance()) {
               html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф" class="bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-red-500">';
-              html += '<option value="none"' + (ev.tariff === 'none' ? ' selected' : '') + '>Тариф —</option>';
-              html += '<option value="bo1"' + (ev.tariff === 'bo1' ? ' selected' : '') + '>BO1 (300₽)</option>';
-              html += '<option value="bo3_easy"' + (ev.tariff === 'bo3_easy' ? ' selected' : '') + '>BO3 (1000₽)</option>';
-              html += '<option value="bo3_hard"' + (ev.tariff === 'bo3_hard' ? ' selected' : '') + '>BO3+ (1500₽)</option>';
+              html += '<option value="auto"' + (!ev.tariff || ev.tariff === 'auto' ? ' selected' : '') + '>Авто</option>';
+              html += '<option value="off"' + (ev.tariff === 'off' ? ' selected' : '') + '>Не оплачивать</option>';
+              getTariffOptions(true).forEach(function (t) {
+                html += '<option value="' + escapeHtml(t.id) + '"' + (ev.tariff === t.id ? ' selected' : '') + '>' + escapeHtml(t.shortLabel) + ' (' + formatRub(t.price) + ')</option>';
+              });
               html += '</select>';
             }
             html += '<button type="button" data-quick-status="can" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'can' ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-surface-900 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15') + '">✓ Откащу</button>';
@@ -3280,7 +3885,10 @@
               canUseMediaStudio: canUseMediaStudio,
               formatRub: formatRub,
               escapeHtml: escapeHtml,
-              toast: showToast
+              toast: showToast,
+              getEventPayout: getEventPayout,
+              getEventFinance: getEventFinance,
+              getEventTariffMeta: getEventTariffMeta
             },
             actions: {
               openTask: function (taskOrDate) { openHubTaskModal(taskOrDate); },
@@ -3321,6 +3929,7 @@
         renderCalendarGrid();
         renderListView();
         renderQuickPanel();
+        renderDaySummary();
         renderHubView();
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
           window.lucide.createIcons();
@@ -3438,8 +4047,12 @@
         if (canSeeFinance()) detailFinBlock.classList.remove('hidden');
         else detailFinBlock.classList.add('hidden');
 
+        renderDetailTariffButtons(ev, allowMark);
+        renderDetailMatchFinance(ev, allowMark);
+
         const payout = getEventPayout(ev);
-        const rawPotential = (TARIFFS[ev.tariff] ? TARIFFS[ev.tariff].price : 0) * (ev.gamesCount || 1);
+        const metaForPreview = getEventTariffMeta(ev);
+        const rawPotential = (Number(metaForPreview.price) || 0) * (ev.gamesCount || 1);
         const previewEl = document.getElementById('detailPayoutPreview');
         if (ev.status === 'can') {
           previewEl.textContent = formatRub(payout) + ' (в расчёте)';
@@ -3451,21 +4064,6 @@
           previewEl.textContent = '0 ₽';
           previewEl.className = 'text-xs font-semibold text-zinc-500';
         }
-
-        document.querySelectorAll('.detail-tariff-btn').forEach(function (btn) {
-          btn.disabled = !allowMark;
-          const val = btn.getAttribute('data-set-tariff');
-          const active = val === ev.tariff;
-          if (val === 'bo3_hard') {
-            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-red-600 text-white border-red-500' : 'bg-surface-900 text-red-300 border-red-500/35 hover:bg-red-600/15');
-          } else if (val === 'bo3_easy') {
-            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-zinc-200 text-zinc-950 border-white' : 'bg-surface-900 text-zinc-200 border-zinc-700 hover:bg-zinc-800');
-          } else if (val === 'bo1') {
-            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-surface-900 text-zinc-200 border-zinc-700 hover:bg-zinc-800');
-          } else {
-            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-zinc-700 text-white border-zinc-500' : 'bg-surface-900 text-zinc-400 border-zinc-800 hover:bg-zinc-800');
-          }
-        });
 
         document.getElementById('detailGamesCount').value = String(ev.gamesCount || 1);
         document.getElementById('detailGamesCount').disabled = !allowMark;
@@ -3521,9 +4119,264 @@
         state.selectedEventId = null;
       }
 
+      // Кнопки тарифов в модалке: «Авто», «Не оплачивать» + все тарифы из настроек
+      function renderDetailTariffButtons(ev, allowMark) {
+        const wrap = document.getElementById('detailTariffButtons');
+        if (!wrap) return;
+        const options = getTariffOptions(false);
+        const ex = ev || {};
+        const autoMeta = resolveTariffByFormat(ex.format);
+        const currentId = (ex.tariff && getTariff(ex.tariff)) ? ex.tariff
+          : (isTariffOptOut(ex.tariff) ? 'off' : 'auto');
+        const disCls = allowMark ? '' : ' opacity-60 cursor-not-allowed';
+        const disAttr = allowMark ? '' : ' disabled';
+
+        const mk = function (id, label, sub, active) {
+          const tone = getTariffTone(id === 'off' ? 'none' : (id === 'auto' ? 'zinc' : (getTariff(id) || {}).tone));
+          return '<button type="button" data-set-tariff="' + escapeHtml(id) + '" title="' + escapeHtml(sub) + '" class="detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center' + disCls + ' ' +
+            (active ? tone.btnActive : tone.btnIdle) + '"' + disAttr + '>' + escapeHtml(label) + '</button>';
+        };
+
+        let html = '';
+        html += mk('auto', 'Авто' + (autoMeta ? ' · ' + formatRub(autoMeta.price) : ''),
+          autoMeta ? 'Подбор по формату: ' + autoMeta.label : 'Формат не указан — выплаты не будет',
+          currentId === 'auto');
+        html += mk('off', 'Не оплачивать', 'Матч не оплачивается кастеру', currentId === 'off');
+
+        options.forEach(function (t) {
+          const active = currentId === t.id;
+          const tone = getTariffTone(t.tone);
+          html += '<button type="button" data-set-tariff="' + escapeHtml(t.id) + '" class="detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center' + disCls + ' ' +
+            (active ? tone.btnActive : tone.btnIdle) + '"' + disAttr + '>' +
+            escapeHtml(t.shortLabel) + ' · ' + formatRub(t.price) + '</button>';
+        });
+
+        wrap.innerHTML = html;
+      }
+
+      // Блок «Матч и финансы турнира» в модалке деталей
+      function renderDetailMatchFinance(ev, allowMark) {
+        const e = ev || {};
+        const fin = getEventFinance(e);
+
+        const fmtSel = document.getElementById('detailFormat');
+        if (fmtSel) {
+          const formats = getMatchFormats();
+          const current = String(e.format || '').toUpperCase();
+          if (current && formats.indexOf(current) === -1) formats.push(current);
+          let opts = '<option value="">Не указан</option>';
+          formats.forEach(function (f) {
+            opts += '<option value="' + escapeHtml(f) + '"' + (f === current ? ' selected' : '') + '>' + escapeHtml(f) + '</option>';
+          });
+          fmtSel.innerHTML = opts;
+          fmtSel.disabled = !allowMark;
+        }
+
+        const opp = document.getElementById('detailOpponent');
+        if (opp) { opp.value = e.opponent || ''; opp.disabled = !allowMark; }
+        const oppTag = document.getElementById('detailOpponentTag');
+        if (oppTag) { oppTag.value = e.opponentTag || ''; oppTag.disabled = !allowMark; }
+
+        const curSel = document.getElementById('detailFinCurrency');
+        if (curSel) { curSel.value = fin.currency; curSel.disabled = !allowMark; }
+        const prizeEl = document.getElementById('detailFinPrize');
+        if (prizeEl) { prizeEl.value = fin.prize ? String(fin.prize) : ''; prizeEl.disabled = !allowMark; }
+        const entryEl = document.getElementById('detailFinEntry');
+        if (entryEl) { entryEl.value = fin.entryFee ? String(fin.entryFee) : ''; entryEl.disabled = !allowMark; }
+        const otherEl = document.getElementById('detailFinOther');
+        if (otherEl) { otherEl.value = fin.otherExpenses ? String(fin.otherExpenses) : ''; otherEl.disabled = !allowMark; }
+
+        const clearBtn = document.getElementById('detailFinanceClearBtn');
+        if (clearBtn) clearBtn.classList.toggle('hidden', !allowMark);
+        const saveBtn = document.getElementById('saveDetailMatchFinanceBtn');
+        if (saveBtn) saveBtn.classList.toggle('hidden', !allowMark);
+
+        updateDetailFinanceSummary();
+      }
+
+      // Пересчёт сводки «призовые / расходы / выплата / маржа» по полям формы
+      function updateDetailFinanceSummary() {
+        const sumEl = document.getElementById('detailFinanceSummary');
+        const marginEl = document.getElementById('detailMarginPreview');
+        if (!sumEl) return;
+        const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
+        const num = function (id) {
+          const el = document.getElementById(id);
+          const v = el ? Number(el.value) : 0;
+          return isFinite(v) && v > 0 ? v : 0;
+        };
+        const currency = (document.getElementById('detailFinCurrency') || {}).value || 'RUB';
+        const prize = num('detailFinPrize');
+        const entry = num('detailFinEntry');
+        const other = num('detailFinOther');
+        const pay = ev ? getEventPayout(ev) : 0;
+        const sym = currency === 'USD' ? '$' : (currency === 'EUR' ? '€' : '₽');
+        const fmt = function (v) { return Number(v || 0).toLocaleString('ru-RU') + ' ' + sym; };
+
+        const margin = prize - entry - other - pay;
+        sumEl.innerHTML =
+          '<span class="text-emerald-300">+' + fmt(prize) + '</span>' +
+          ' <span class="text-zinc-600">−</span> <span class="text-amber-300">' + fmt(entry + other) + '</span>' +
+          ' <span class="text-zinc-600">−</span> <span class="text-red-300">' + fmt(pay) + '</span>';
+        if (marginEl) {
+          marginEl.textContent = 'Маржа: ' + (margin >= 0 ? '+' : '') + fmt(margin);
+          marginEl.className = 'text-xs font-bold ' + (margin > 0 ? 'text-emerald-400' : (margin < 0 ? 'text-red-400' : 'text-zinc-400'));
+        }
+      }
+
+      /* ---------- Настройка тарифов ---------- */
+
+      let tariffDraft = null;
+
+      function openTariffsModal() {
+        if (!canAccessOrgFinance()) {
+          showToast('Настройка тарифов доступна менеджеру, CEO и админу', 'error');
+          return;
+        }
+        const src = getTariffsMap();
+        tariffDraft = {};
+        Object.keys(src).forEach(function (k) {
+          const t = normalizeTariffRecord(k, src[k]);
+          tariffDraft[k] = Object.assign({}, t, { builtin: Boolean(DEFAULT_TARIFFS[k]) });
+        });
+        renderTariffsEditor();
+        const modal = document.getElementById('tariffsModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+      }
+
+      function closeTariffsModal() {
+        const modal = document.getElementById('tariffsModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function renderTariffsEditor() {
+        const wrap = document.getElementById('tariffsEditor');
+        if (!wrap || !tariffDraft) return;
+        const keys = Object.keys(tariffDraft).sort(function (a, b) {
+          return (tariffDraft[a].price - tariffDraft[b].price) || a.localeCompare(b);
+        });
+
+        if (!keys.length) {
+          wrap.innerHTML = '<p class="text-xs text-zinc-500 py-3 text-center">Тарифов нет — добавьте хотя бы один.</p>';
+          return;
+        }
+
+        let html = '';
+        keys.forEach(function (k) {
+          const t = tariffDraft[k];
+          const tone = getTariffTone(t.tone);
+          html += '<div class="bg-surface-950 border border-zinc-800 rounded-xl p-3 space-y-2" data-tariff-row="' + escapeHtml(k) + '">';
+          html += '<div class="flex items-center gap-2 flex-wrap">';
+          html += '<span class="w-2 h-2 rounded-full shrink-0 ' + tone.dot + '"></span>';
+          html += '<input data-tf="label" value="' + escapeHtml(t.label) + '" placeholder="Название" class="flex-1 min-w-[140px] bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />';
+          html += '<div class="flex items-center gap-1"><span class="text-[11px] text-zinc-500">₽</span><input data-tf="price" type="number" min="0" step="50" value="' + (t.price || 0) + '" class="w-24 bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-red-500" /></div>';
+          html += '<button type="button" data-tf-remove="' + escapeHtml(k) + '" title="Удалить тариф" class="p-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>';
+          html += '</div>';
+          html += '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">';
+          html += '<input data-tf="format" value="' + escapeHtml(t.format) + '" placeholder="Формат (BO3)" class="bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />';
+          html += '<input data-tf="shortLabel" value="' + escapeHtml(t.shortLabel) + '" placeholder="Короткое имя" class="bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />';
+          html += '<select data-tf="tone" class="bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-red-500">' +
+            ['emerald', 'zinc', 'red', 'amber', 'violet', 'sky'].map(function (tn) {
+              return '<option value="' + tn + '"' + (t.tone === tn ? ' selected' : '') + '>' + tn + '</option>';
+            }).join('') + '</select>';
+          html += '</div>';
+          html += '<div class="flex items-center justify-between gap-2">';
+          html += '<label class="inline-flex items-center gap-1.5 text-[11px] text-zinc-400 cursor-pointer"><input data-tf="active" type="checkbox"' + (t.active !== false ? ' checked' : '') + ' class="w-3.5 h-3.5 accent-red-600" /> Активен</label>';
+          html += '<span class="text-[10px] text-zinc-600">' + (t.builtin ? 'встроенный' : 'пользовательский') + '</span>';
+          html += '</div>';
+          html += '</div>';
+        });
+        wrap.innerHTML = html;
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+      }
+
+      function collectTariffsFromEditor() {
+        const wrap = document.getElementById('tariffsEditor');
+        if (!wrap || !tariffDraft) return tariffDraft;
+        const rows = wrap.querySelectorAll('[data-tariff-row]');
+        const out = {};
+        rows.forEach(function (row) {
+          const key = row.getAttribute('data-tariff-row');
+          if (!key) return;
+          const get = function (field) { return row.querySelector('[data-tf="' + field + '"]'); };
+          const label = (get('label') || {}).value || '';
+          const price = Number((get('price') || {}).value) || 0;
+          const format = ((get('format') || {}).value || '').toUpperCase().trim();
+          const tone = (get('tone') || {}).value || 'zinc';
+          out[key] = {
+            id: key,
+            label: label.trim() || format || key,
+            shortLabel: ((get('shortLabel') || {}).value || '').trim() || format || label.trim(),
+            price: Math.max(0, Math.round(price)),
+            format: format,
+            desc: (tariffDraft[key] && tariffDraft[key].desc) || '',
+            tone: tone,
+            active: Boolean((get('active') || {}).checked),
+            builtin: Boolean(DEFAULT_TARIFFS[key])
+          };
+        });
+        return out;
+      }
+
+      function saveTariffs() {
+        if (!canAccessOrgFinance()) return;
+        const next = collectTariffsFromEditor();
+        if (!Object.keys(next).length) {
+          showToast('Нужен хотя бы один тариф', 'error');
+          return;
+        }
+        state.tariffs = next;
+        cacheTariffs();
+        if (fbDb && state.authUser) {
+          fbDb.ref('financeSettings/tariffs').set(next).catch(function (err) {
+            showToast('Ошибка сохранения тарифов: ' + (err && err.message ? err.message : 'нет прав'), 'error');
+          });
+        }
+        closeTariffsModal();
+        renderAll();
+        showToast('Тарифы сохранены');
+      }
+
+      function resetTariffs() {
+        if (!canAccessOrgFinance()) return;
+        tariffDraft = {};
+        Object.keys(DEFAULT_TARIFFS).forEach(function (k) {
+          tariffDraft[k] = normalizeTariffRecord(k, DEFAULT_TARIFFS[k]);
+          tariffDraft[k].builtin = true;
+        });
+        renderTariffsEditor();
+        showToast('Восстановлены стандартные тарифы — нажмите «Сохранить»');
+      }
+
+      function addTariffRow() {
+        if (!tariffDraft) tariffDraft = {};
+        let n = 1;
+        while (tariffDraft['custom_' + n]) n++;
+        const key = 'custom_' + n;
+        tariffDraft[key] = {
+          id: key, label: 'Новый тариф', shortLabel: 'NEW', price: 0,
+          format: 'BO1', desc: '', tone: 'sky', active: true, builtin: false
+        };
+        renderTariffsEditor();
+      }
+
+      function removeTariffRow(key) {
+        if (!tariffDraft) return;
+        // Перед удалением сохраняем текущие значения из полей
+        tariffDraft = collectTariffsFromEditor();
+        delete tariffDraft[key];
+        renderTariffsEditor();
+      }
+
       function openFormModal(eventOrDate) {
         const modal = document.getElementById('formModal');
         const titleEl = document.getElementById('formModalTitle');
+
+        fillFormTariffSelect();
+        fillFormFormatSelect();
 
         if (eventOrDate && typeof eventOrDate === 'object') {
           titleEl.textContent = 'Редактировать турнир';
@@ -3532,12 +4385,20 @@
           document.getElementById('formRoster').value = eventOrDate.roster;
           document.getElementById('formGameType').value = eventOrDate.gameType || 'confirmed';
           document.getElementById('formTime').value = eventOrDate.time || '';
-          document.getElementById('formTariff').value = eventOrDate.tariff || 'none';
+          document.getElementById('formFormat').value = eventOrDate.format || '';
+          document.getElementById('formOpponent').value = eventOrDate.opponent || '';
+          document.getElementById('formOpponentTag').value = eventOrDate.opponentTag || '';
+          document.getElementById('formTariff').value = eventOrDate.tariff || 'auto';
           document.getElementById('formStartDate').value = eventOrDate.startDate;
           document.getElementById('formEndDate').value = eventOrDate.endDate || eventOrDate.startDate;
           document.getElementById('formLink').value = eventOrDate.link || '';
           document.getElementById('formManagerNote').value = eventOrDate.managerNote || '';
           document.getElementById('formCasterNote').value = eventOrDate.casterNote || '';
+          const fin = getEventFinance(eventOrDate);
+          document.getElementById('formFinCurrency').value = fin.currency;
+          document.getElementById('formFinPrize').value = fin.prize ? String(fin.prize) : '';
+          document.getElementById('formFinEntry').value = fin.entryFee ? String(fin.entryFee) : '';
+          document.getElementById('formFinOther').value = fin.otherExpenses ? String(fin.otherExpenses) : '';
         } else {
           const defaultDate = typeof eventOrDate === 'string' ? eventOrDate : TODAY_STR;
           titleEl.textContent = 'Добавить турнир';
@@ -3546,17 +4407,67 @@
           document.getElementById('formRoster').value = 'main';
           document.getElementById('formGameType').value = 'confirmed';
           document.getElementById('formTime').value = '';
-          document.getElementById('formTariff').value = 'none';
+          document.getElementById('formFormat').value = getMatchFormats()[0] || '';
+          document.getElementById('formOpponent').value = '';
+          document.getElementById('formOpponentTag').value = '';
+          document.getElementById('formTariff').value = 'auto';
           document.getElementById('formStartDate').value = defaultDate;
           document.getElementById('formEndDate').value = defaultDate;
           document.getElementById('formLink').value = '';
           document.getElementById('formManagerNote').value = '';
           document.getElementById('formCasterNote').value = '';
+          document.getElementById('formFinCurrency').value = 'RUB';
+          document.getElementById('formFinPrize').value = '';
+          document.getElementById('formFinEntry').value = '';
+          document.getElementById('formFinOther').value = '';
         }
 
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         document.getElementById('formTitle').focus();
+      }
+
+      // Селект тарифов в форме турнира
+      function fillFormTariffSelect() {
+        const sel = document.getElementById('formTariff');
+        if (!sel) return;
+        const current = sel.value || 'auto';
+        let html = '<option value="auto">Авто по формату серии</option>';
+        html += '<option value="off">Не оплачивать</option>';
+        getTariffOptions(true).forEach(function (t) {
+          html += '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(t.label) + ' — ' + formatRub(t.price) + (t.active === false ? ' (выкл.)' : '') + '</option>';
+        });
+        sel.innerHTML = html;
+        if (Array.prototype.some.call(sel.options, function (o) { return o.value === current; })) sel.value = current;
+      }
+
+      // Селект форматов серии в форме турнира
+      function fillFormFormatSelect() {
+        const sel = document.getElementById('formFormat');
+        if (!sel) return;
+        const current = sel.value || '';
+        const formats = getMatchFormats();
+        let html = '<option value="">Не указан</option>';
+        formats.forEach(function (f) {
+          html += '<option value="' + escapeHtml(f) + '">' + escapeHtml(f) + '</option>';
+        });
+        sel.innerHTML = html;
+        if (current && formats.indexOf(current) !== -1) sel.value = current;
+      }
+
+      // Автоподстановка тарифа по выбранному формату (если пользователь не менял тариф вручную)
+      function syncTariffFromFormat(autoOnly) {
+        const fmtSel = document.getElementById('formFormat');
+        const tariffSel = document.getElementById('formTariff');
+        if (!fmtSel || !tariffSel) return;
+        const byFormat = resolveTariffByFormat(fmtSel.value);
+        if (!byFormat) return;
+        if (autoOnly) {
+          if (tariffSel.value !== 'auto' && tariffSel.value !== 'none') return;
+          tariffSel.value = 'auto';
+        } else {
+          tariffSel.value = byFormat.id;
+        }
       }
 
       function closeFormModal() {
@@ -3566,9 +4477,32 @@
       }
 
       function openTariffGuideModal() {
+        renderTariffGuideList();
         const modal = document.getElementById('tariffGuideModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+      }
+
+      function renderTariffGuideList() {
+        const wrap = document.getElementById('tariffGuideList');
+        if (!wrap) return;
+        const options = getTariffOptions(false);
+        if (!options.length) {
+          wrap.innerHTML = '<p class="text-xs text-zinc-500">Тарифы не настроены.</p>';
+          return;
+        }
+        wrap.innerHTML = options.map(function (t) {
+          const tone = getTariffTone(t.tone);
+          const toneText = { emerald: 'text-emerald-400', zinc: 'text-white', red: 'text-red-400', amber: 'text-amber-400', violet: 'text-violet-400', sky: 'text-sky-400' };
+          return '<div class="bg-surface-950 border border-zinc-800 rounded-xl p-3.5 flex items-start justify-between gap-3">' +
+            '<div class="min-w-0">' +
+            '<div class="font-bold text-white">' + escapeHtml(t.label) + (t.format ? ' <span class="text-xs font-semibold text-zinc-500">· ' + escapeHtml(t.format) + '</span>' : '') + '</div>' +
+            (t.desc ? '<p class="text-xs text-zinc-400 mt-0.5">' + escapeHtml(t.desc) + '</p>' : '') +
+            '</div>' +
+            '<span class="shrink-0 font-extrabold text-base ' + (toneText[t.tone] || 'text-white') + '">' + formatRub(t.price) + '</span>' +
+            '</div>';
+        }).join('');
       }
 
       function closeTariffGuideModal() {
@@ -3608,13 +4542,28 @@
         if (!canMarkCasterStatus()) return;
         const ev = state.events.find(function (e) { return e.id === eventId; });
         if (!ev) return;
-        ev.tariff = TARIFFS[newTariff] ? newTariff : 'none';
+        const val = String(newTariff || '');
+        if (val === 'auto' || val === 'off') {
+          ev.tariff = val;
+        } else {
+          ev.tariff = getTariff(val) ? val : 'off';
+        }
+        // Ручной выбор тарифа синхронизируем с форматом серии
+        const t = getTariff(ev.tariff);
+        if (t && t.format) ev.format = t.format;
         persistEventToBackend(ev);
         renderAll();
         if (state.selectedEventId === eventId) {
           openDetailModal(eventId);
         }
-        showToast('Тариф «' + ev.title + '»: ' + TARIFFS[ev.tariff].label);
+        let label = 'Не оплачивать';
+        if (ev.tariff === 'auto') {
+          const auto = resolveTariffByFormat(ev.format);
+          label = 'авто по формату' + (auto ? ' (' + auto.label + ')' : '');
+        } else if (t) {
+          label = t.label;
+        }
+        showToast('Тариф «' + ev.title + '»: ' + label);
       }
 
       function bindEvents() {
@@ -3940,11 +4889,12 @@
           });
         });
 
-        document.querySelectorAll('.detail-tariff-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            if (!state.selectedEventId) return;
-            updateEventTariff(state.selectedEventId, btn.getAttribute('data-set-tariff'));
-          });
+        // Кнопки тарифов создаются динамически → делегирование
+        document.getElementById('detailTariffButtons').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-set-tariff]');
+          if (!btn || btn.disabled) return;
+          if (!state.selectedEventId) return;
+          updateEventTariff(state.selectedEventId, btn.getAttribute('data-set-tariff'));
         });
 
         document.getElementById('detailGamesCount').addEventListener('change', function () {
@@ -3956,6 +4906,98 @@
           renderAll();
           openDetailModal(ev.id);
         });
+
+        // Тариф и финансы турнира в модалке деталей
+        document.getElementById('detailFormat').addEventListener('change', function () {
+          if (!state.selectedEventId || !canMarkCasterStatus()) return;
+          const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
+          if (!ev) return;
+          ev.format = this.value;
+          const byFormat = resolveTariffByFormat(this.value);
+          if (byFormat) ev.tariff = byFormat.id;
+          persistEventToBackend(ev);
+          renderAll();
+          openDetailModal(ev.id);
+        });
+
+        ['detailFinPrize', 'detailFinEntry', 'detailFinOther', 'detailFinCurrency'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('input', updateDetailFinanceSummary);
+          if (el) el.addEventListener('change', updateDetailFinanceSummary);
+        });
+
+        document.getElementById('saveDetailMatchFinanceBtn').addEventListener('click', function () {
+          if (!state.selectedEventId || !canManageEvents()) return;
+          const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
+          if (!ev) return;
+          const num = function (id) {
+            const el = document.getElementById(id);
+            const v = el ? Number(el.value) : 0;
+            return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0;
+          };
+          ev.opponent = (document.getElementById('detailOpponent') || {}).value.trim();
+          ev.opponentTag = (document.getElementById('detailOpponentTag') || {}).value.trim();
+          const finance = {
+            currency: (document.getElementById('detailFinCurrency') || {}).value || 'RUB',
+            prize: num('detailFinPrize'),
+            entryFee: num('detailFinEntry'),
+            otherExpenses: num('detailFinOther')
+          };
+          ev.finance = (finance.prize > 0 || finance.entryFee > 0 || finance.otherExpenses > 0) ? finance : null;
+          persistEventToBackend(ev);
+          renderAll();
+          openDetailModal(ev.id);
+          showToast('Матч и финансы турнира сохранены');
+        });
+
+        document.getElementById('detailFinanceClearBtn').addEventListener('click', function () {
+          ['detailFinPrize', 'detailFinEntry', 'detailFinOther'].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+          });
+          updateDetailFinanceSummary();
+        });
+
+        // Сводка за день: смена даты и переход к турниру
+        const daySummaryDateEl = document.getElementById('daySummaryDate');
+        if (daySummaryDateEl) {
+          daySummaryDateEl.addEventListener('change', function () {
+            setDaySummaryDate(this.value);
+          });
+        }
+        const daySummaryBodyEl = document.getElementById('daySummaryBody');
+        if (daySummaryBodyEl) {
+          daySummaryBodyEl.addEventListener('click', function (e) {
+            const row = e.target.closest('[data-day-event]');
+            if (row) openDetailModal(row.getAttribute('data-day-event'));
+          });
+        }
+
+        // Модалка настройки тарифов
+        const openTariffs = document.getElementById('openTariffsBtn');
+        if (openTariffs) openTariffs.addEventListener('click', openTariffsModal);        document.getElementById('closeTariffsBtn').addEventListener('click', closeTariffsModal);
+        document.getElementById('tariffsModal').addEventListener('click', function (e) {
+          if (e.target === this) closeTariffsModal();
+        });
+        document.getElementById('saveTariffsBtn').addEventListener('click', saveTariffs);
+        document.getElementById('resetTariffsBtn').addEventListener('click', resetTariffs);
+        document.getElementById('addTariffBtn').addEventListener('click', addTariffRow);
+
+        const tariffsEditor = document.getElementById('tariffsEditor');
+        if (tariffsEditor) {
+          tariffsEditor.addEventListener('click', function (e) {
+            const rm = e.target.closest('[data-tf-remove]');
+            if (rm) removeTariffRow(rm.getAttribute('data-tf-remove'));
+          });
+        }
+
+        // Автоподстановка тарифа при выборе формата в форме турнира
+        const formFormatSel = document.getElementById('formFormat');
+        if (formFormatSel) {
+          formFormatSel.addEventListener('change', function () {
+            syncTariffFromFormat(true);
+          });
+        }
 
         document.getElementById('saveTariffReasonBtn').addEventListener('click', function () {
           if (!state.selectedEventId || !canMarkCasterStatus()) return;
@@ -4001,6 +5043,7 @@
           const targetEv = state.events.find(function (e) { return e.id === targetId; });
           state.events = state.events.filter(function (e) { return e.id !== targetId; });
           deleteEventFromBackend(targetId, targetEv && targetEv._rtdbPath);
+          if (targetEv) removeEventFinanceExpense(targetEv);
           closeDetailModal();
           renderAll();
           showToast('Турнир удален из календаря');
@@ -4013,15 +5056,21 @@
         });
 
         document.getElementById('copyTariffPolicyBtn').addEventListener('click', function () {
-          const policyText = [
-            '📋 Регламент тарификации кастов — Eclipse Enforces (для Менеджера и CEO):',
-            '• 300 ₽ — BO1 (одна карта)',
-            '• 1 000 ₽ — BO3 лёгкий (стандартная серия без затяжных пауз и тяжёлых допов)',
-            '• 1 500 ₽ — BO3 тяжёлый: плохое расписание (ожидание растягивается на весь день) ИЛИ близкие напряжённые игры, даже если было сыграно 2 карты.',
-            'Для каждого тяжёлого BO3 в календаре фиксируется короткое обоснование.'
-          ].join('\n');
-          copyTextToClipboard(policyText, 'Памятка по тарифам скопирована');
+          const lines = ['📋 Регламент тарификации кастов — Eclipse Enforces (для Менеджера и CEO):'];
+          getTariffOptions(false).forEach(function (t) {
+            lines.push('• ' + formatRub(t.price) + ' — ' + t.label + (t.desc ? ': ' + t.desc : ''));
+          });
+          if (lines.length === 1) lines.push('• Тарифы пока не настроены.');
+          copyTextToClipboard(lines.join('\n'), 'Памятка по тарифам скопирована');
         });
+
+        const openTariffsFromGuide = document.getElementById('openTariffsFromGuideBtn');
+        if (openTariffsFromGuide) {
+          openTariffsFromGuide.addEventListener('click', function () {
+            closeTariffGuideModal();
+            openTariffsModal();
+          });
+        }
 
         document.getElementById('copyPayoutReportBtn').addEventListener('click', function () {
           const bounds = getPayoutPeriodBounds();
@@ -4049,9 +5098,10 @@
             if (ev.roster === 'main') mainSum += sum;
             else acadSum += sum;
             const roName = ev.roster === 'academy' ? '[Eclipse Academy]' : '[Eclipse Enforces]';
-            const tf = TARIFFS[ev.tariff];
+            const tf = getEventTariffMeta(ev);
             const cntLabel = ev.gamesCount > 1 ? ' ×' + ev.gamesCount : '';
             let line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' ' + ev.title + ' — ' + tf.label + cntLabel + ' = ' + formatRub(sum);
+            if (ev.opponent) line += ' | Соперник: ' + ev.opponent + (ev.opponentTag ? ' (' + ev.opponentTag + ')' : '');
             if (ev.tariffReason) line += ' | Пометка: ' + ev.tariffReason;
             lines.push(line);
           });
@@ -4060,7 +5110,7 @@
           lines.push('Итого по составам: Eclipse Enforces — ' + formatRub(mainSum) + ' · Eclipse Academy — ' + formatRub(acadSum));
           lines.push('ИТОГО К ВЫПЛАТЕ: ' + formatRub(total));
           lines.push('');
-          lines.push('Справка по тарифам: BO1 = 300 ₽ | BO3 лёгкий = 1 000 ₽ | BO3 тяжёлый = 1 500 ₽ (растянутое на весь день расписание или близкие игры даже на 2 картах).');
+          lines.push('Справка по тарифам: ' + getTariffOptions(false).map(function (t) { return t.label + ' = ' + formatRub(t.price); }).join(' | '));
 
           copyTextToClipboard(lines.join('\n'), 'Отчёт по выплатам скопирован для Менеджера / CEO');
         });
@@ -4086,6 +5136,9 @@
           const roster = document.getElementById('formRoster').value;
           const gameType = document.getElementById('formGameType').value;
           const time = document.getElementById('formTime').value.trim();
+          const format = document.getElementById('formFormat').value;
+          const opponent = document.getElementById('formOpponent').value.trim();
+          const opponentTag = document.getElementById('formOpponentTag').value.trim();
           const tariff = document.getElementById('formTariff').value;
           const startDate = document.getElementById('formStartDate').value;
           let endDate = document.getElementById('formEndDate').value || startDate;
@@ -4093,6 +5146,19 @@
           const link = document.getElementById('formLink').value.trim();
           const managerNote = document.getElementById('formManagerNote').value.trim();
           const casterNote = document.getElementById('formCasterNote').value.trim();
+
+          const finNum = function (id) {
+            const el = document.getElementById(id);
+            const v = el ? Number(el.value) : 0;
+            return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0;
+          };
+          const finance = {
+            currency: document.getElementById('formFinCurrency').value || 'RUB',
+            prize: finNum('formFinPrize'),
+            entryFee: finNum('formFinEntry'),
+            otherExpenses: finNum('formFinOther')
+          };
+          const hasFinance = finance.prize > 0 || finance.entryFee > 0 || finance.otherExpenses > 0;
 
           if (!title || !startDate) return;
 
@@ -4104,12 +5170,16 @@
               existing.roster = roster;
               existing.gameType = gameType;
               existing.time = time;
+              existing.format = format;
+              existing.opponent = opponent;
+              existing.opponentTag = opponentTag;
               existing.tariff = tariff;
               existing.startDate = startDate;
               existing.endDate = endDate;
               existing.link = link;
               existing.managerNote = managerNote;
               existing.casterNote = casterNote;
+              existing.finance = hasFinance ? finance : null;
               savedEv = existing;
             }
             showToast('Турнир обновлен');
@@ -4120,12 +5190,16 @@
               roster: roster,
               gameType: gameType,
               time: time,
+              format: format,
+              opponent: opponent,
+              opponentTag: opponentTag,
               tariff: tariff,
               startDate: startDate,
               endDate: endDate,
               link: link,
               managerNote: managerNote,
               casterNote: casterNote,
+              finance: hasFinance ? finance : null,
               status: 'pending',
               gamesCount: 1,
               tariffReason: ''
@@ -4558,6 +5632,7 @@
       })();
 
       loadPayoutPeriodPrefs();
+      loadTariffsPrefs();
       try {
         const savedHubView = localStorage.getItem('ee_hub_view_v1');
         if (savedHubView && HUB_VIEWS.indexOf(savedHubView) !== -1) state.hubView = savedHubView;

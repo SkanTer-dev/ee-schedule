@@ -117,6 +117,12 @@
     return n + ' ₽';
   }
 
+  function shortDate(s) {
+    var d = parseDate(s);
+    if (!d) return '';
+    return d.d + '.' + pad2(d.m);
+  }
+
   /* ==========================================================================
      Общие части: сетка месяца
      ========================================================================== */
@@ -284,7 +290,7 @@
   function expensesForDate(expenses, subs, dateStr, dayNum) {
     var items = [];
     expenses.forEach(function (e) {
-      if (e.date === dateStr) items.push({ kind: 'expense', ref: e, title: e.title, amount: e.amount, currency: e.currency, category: e.category, status: e.status, division: e.division });
+      if (e.date === dateStr) items.push({ kind: 'expense', ref: e, title: e.title, amount: e.amount, currency: e.currency, category: e.category, status: e.status, division: e.division, eventId: e.eventId || '' });
     });
     subs.forEach(function (s) {
       if (s.active === false) return;
@@ -330,14 +336,75 @@
     var plannedSum = planned.reduce(function (s, e) { return s + toRub(e.amount, e.currency); }, 0);
     var paidSum = paid.reduce(function (s, e) { return s + toRub(e.amount, e.currency); }, 0);
 
+    // Турниры месяца: автовыплата кастеру и финансы турнира (призовые / взнос / прочее)
+    var helpers = hub.helpers || {};
+    var monthEvents = (st.events || []).filter(function (ev) {
+      var d = String(ev.startDate || ev.dt || '').slice(0, 10);
+      var end = String(ev.endDate || '').slice(0, 10) || d;
+      return d && d <= monthEnd && end >= monthStart;
+    });
+
+    var payoutSum = 0;
+    var payoutCount = 0;
+    if (typeof helpers.getEventPayout === 'function') {
+      monthEvents.forEach(function (ev) {
+        var p = Number(helpers.getEventPayout(ev)) || 0;
+        if (p > 0) { payoutSum += p; payoutCount++; }
+      });
+    }
+
+    var finPrize = 0, finExpenses = 0;
+    if (typeof helpers.getEventFinance === 'function') {
+      monthEvents.forEach(function (ev) {
+        var f = helpers.getEventFinance(ev) || {};
+        finPrize += toRub(f.prize, f.currency);
+        finExpenses += toRub((f.entryFee || 0) + (f.otherExpenses || 0), f.currency);
+      });
+    }
+    var tournamentsWithFinance = monthEvents.filter(function (ev) {
+      if (typeof helpers.getEventFinance !== 'function') return false;
+      var f = helpers.getEventFinance(ev) || {};
+      return (f.prize || 0) > 0 || (f.entryFee || 0) > 0 || (f.otherExpenses || 0) > 0;
+    });
+
     var html = '';
     html += '<div class="flex flex-wrap items-center justify-between gap-3">' + monthNav(st, 'emerald') + '</div>';
     html += '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">';
     html += statCard('Предстоит оплатить', money(plannedSum), planned.length + ' операций', 'amber', 'clock');
     html += statCard('Оплачено в месяце', money(paidSum), paid.length + ' операций', 'emerald', 'check-circle-2');
-    html += statCard('Всего за месяц', money(plannedSum + paidSum), inMonth.length + ' записей', 'red', 'wallet');
-    html += statCard('Подписок активно', subs.filter(function (s) { return s.active !== false; }).length, 'Регулярные списания', 'zinc', 'repeat');
+    html += statCard('Траты всего', money(plannedSum + paidSum), inMonth.length + ' записей', 'red', 'wallet');
+    html += statCard('Выплаты кастерам', money(payoutSum), payoutCount + ' оплачиваемых кастов', 'zinc', 'mic');
     html += '</div>';
+
+    if (tournamentsWithFinance.length) {
+      html += '<div class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-3.5 sm:p-4 space-y-2">' +
+        '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+        '<p class="text-xs font-bold uppercase tracking-wider text-zinc-400">Финансы турниров за месяц</p>' +
+        '<p class="text-[11px] text-zinc-400">Призовые <span class="text-emerald-300 font-semibold">' + money(finPrize) + '</span> · ' +
+        'Расходы <span class="text-amber-300 font-semibold">' + money(finExpenses) + '</span> · ' +
+        'Выплаты <span class="text-red-300 font-semibold">' + money(payoutSum) + '</span></p>' +
+        '</div><div class="space-y-1.5">';
+      tournamentsWithFinance.slice().sort(function (a, b) {
+        return String(a.startDate || '').localeCompare(String(b.startDate || ''));
+      }).forEach(function (ev) {
+        var f = helpers.getEventFinance(ev) || {};
+        var pay = typeof helpers.getEventPayout === 'function' ? (Number(helpers.getEventPayout(ev)) || 0) : 0;
+        var margin = toRub(f.prize, f.currency) - toRub((f.entryFee || 0) + (f.otherExpenses || 0), f.currency) - pay;
+        html += '<div class="bg-surface-950/80 border border-zinc-800/80 rounded-xl px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">' +
+          '<div class="min-w-0 flex items-center gap-2 flex-wrap">' +
+          '<span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-300">' + esc(shortDate(ev.startDate)) + '</span>' +
+          '<span class="text-xs font-semibold text-white truncate">' + esc(ev.title) + '</span>' +
+          (ev.opponent ? '<span class="text-[11px] text-zinc-400">vs ' + esc(ev.opponent) + (ev.opponentTag ? ' (' + esc(ev.opponentTag) + ')' : '') + '</span>' : '') +
+          '</div>' +
+          '<div class="flex items-center gap-3 text-[11px] shrink-0">' +
+          ((f.prize || 0) > 0 ? '<span class="text-emerald-300">+' + esc(money(f.prize, f.currency)) + '</span>' : '') +
+          (((f.entryFee || 0) + (f.otherExpenses || 0)) > 0 ? '<span class="text-amber-300">−' + esc(money((f.entryFee || 0) + (f.otherExpenses || 0), f.currency)) + '</span>' : '') +
+          (pay > 0 ? '<span class="text-red-300">−' + esc(money(pay)) + '</span>' : '') +
+          '<span class="font-bold ' + (margin >= 0 ? 'text-emerald-400' : 'text-red-400') + '" title="Маржа в рублях по курсу">' + (f.currency !== 'RUB' ? '≈ ' : '') + (margin >= 0 ? '+' : '') + esc(money(margin)) + '</span>' +
+          '</div></div>';
+      });
+      html += '</div></div>';
+    }
 
     html += '<div class="bg-surface-900 border border-zinc-800/90 rounded-2xl overflow-hidden shadow-xl shadow-black/40">';
     html += weekdayHeader('');
@@ -351,7 +418,7 @@
         var cls = isPaid ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-100'
           : (it.kind === 'sub' ? 'bg-amber-500/12 border-amber-500/40 text-amber-100' : meta.cls);
         s += '<button type="button" data-fin-open="' + esc(it.ref.id) + '" title="' + esc(it.title) + ' · ' + esc(money(it.amount, it.currency)) + (isPaid ? ' · оплачено' : ' · запланировано') + '" class="w-full text-left px-1.5 py-1 rounded-md border text-[10px] leading-[1.25] ' + cls + ' transition-colors">' +
-          '<div class="font-semibold line-clamp-2 break-words">' + meta.icon + ' ' + esc(it.title) + '</div>' +
+          '<div class="font-semibold line-clamp-2 break-words">' + meta.icon + ' ' + esc(it.title) + (it.eventId ? ' 🏆' : '') + '</div>' +
           '<div class="text-[9px] font-bold opacity-90 mt-0.5">' + (isPaid ? '✓ ' : '') + esc(money(it.amount, it.currency)) + '</div>' +
           '</button>';
       });
