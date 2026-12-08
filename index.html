@@ -9,164 +9,6 @@
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
-  <script>
-    // Конфигурация Firebase
-    const firebaseConfig = {
-      apiKey: "AIzaSyDwF8qf3e7hJ9Xk1IvC7ZsL8MxYn9O0PQ",
-      authDomain: "your-project-id.firebaseapp.com",
-      databaseURL: "https://your-project-id-default-rtdb.firebaseio.com/",
-      projectId: "your-project-id",
-      storageBucket: "your-project-id.appspot.com",
-      messagingSenderId: "123456789012",
-      appId: "1:123456789012:web:abcdef1234567890"
-    };
-
-    // Инициализация Firebase
-    if (typeof firebase !== 'undefined') {
-      try {
-        firebase.initializeApp(firebaseConfig);
-        console.log("Firebase инициализирован");
-      } catch (error) {
-        console.error("Ошибка инициализации Firebase:", error);
-      }
-    } else {
-      console.warn("Firebase не загружен");
-    }
-
-    // Функция для получения дней рождения из Firebase
-    async function loadBirthdays() {
-      try {
-        if (!firebase || !firebase.apps(firebase.app()).length) {
-          console.error("Firebase не инициализирован");
-          return [];
-        }
-
-        const database = firebase.database();
-        const ref = database.ref('birthdays');
-        
-        const snapshot = await ref.once('value');
-        const birthdaysData = snapshot.val();
-        
-        if (!birthdaysData) {
-          console.log("Данные о днях рождения не найдены");
-          return [];
-        }
-        
-        // Преобразуем данные в нужный формат
-        const birthdaysArray = Object.entries(birthdaysData).map(([id, data]) => ({
-          id: id,
-          name: data.name || '',
-          birthday: data.birthday || '',
-          role: data.role || ''
-        }));
-        
-        console.log("Загружены дни рождения:", birthdaysArray);
-        return birthdaysArray;
-      } catch (error) {
-        console.error('Ошибка загрузки дней рождения:', error);
-        return [];
-      }
-    }
-
-    // Функция для отображения дней рождения в боковой панели
-    function displayBirthdays(birthdays) {
-      const sidebar = document.getElementById('birthdays-sidebar');
-      
-      if (!sidebar) {
-        console.warn("Элемент #birthdays-sidebar не найден");
-        return;
-      }
-
-      // Очищаем содержимое
-      sidebar.innerHTML = '';
-      
-      if (birthdays.length === 0) {
-        sidebar.innerHTML = '<p class="text-center text-gray-500 p-4">Нет дней рождения</p>';
-        return;
-      }
-      
-      // Сортируем по дате рождения
-      const sortedBirthdays = birthdays.sort((a, b) => {
-        if (!a.birthday || !b.birthday) return 0;
-        
-        const dateA = new Date(a.birthday);
-        const dateB = new Date(b.birthday);
-        
-        // Если год не определен, используем текущий год для сравнения
-        if (dateA.getFullYear() === 1970 && dateB.getFullYear() === 1970) {
-          return dateA.getDate() - dateB.getDate();
-        }
-        return dateA.getMonth() - dateB.getMonth() || dateA.getDate() - dateB.getDate();
-      });
-      
-      // Добавляем каждый день рождения
-      sortedBirthdays.forEach(birthday => {
-        const birthdayElement = document.createElement('div');
-        birthdayElement.className = 'birthday-item';
-        
-        // Парсим дату рождения для отображения
-        let displayDate = '';
-        if (birthday.birthday) {
-          try {
-            const birthDate = new Date(birthday.birthday);
-            const monthNames = ["Января", "Февраля", "Марта", "Апреля", "Мая", "Июня",
-                               "Июля", "Августа", "Сентября", "Октября", "Ноября", "Декабря"];
-            displayDate = `${birthDate.getDate()} ${monthNames[birthDate.getMonth()]}`;
-          } catch (e) {
-            // Если дата некорректна, используем как есть
-            displayDate = birthday.birthday;
-          }
-        }
-        
-        birthdayElement.innerHTML = `
-          <div class="flex justify-between items-center">
-            <span class="font-medium text-white">${birthday.name}</span>
-            ${birthday.role === 'player' ? '<span class="text-xs bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded-full">Игрок</span>' : ''}
-          </div>
-          <div class="flex justify-between items-center mt-1">
-            <span class="text-xs text-gray-400">${displayDate}</span>
-            ${birthday.role === 'staff' ? '<span class="text-xs bg-green-500/20 text-green-300 px-2 py-0.5 rounded-full">Персонал</span>' : ''}
-          </div>
-        `;
-        
-        sidebar.appendChild(birthdayElement);
-      });
-    }
-
-    // Функция для отображения количества дней рождения
-    function updateBirthdaysCount(count) {
-      const countPill = document.getElementById('birthdaysCountPill');
-      if (countPill) {
-        countPill.textContent = count;
-      }
-    }
-
-    // Основная функция загрузки и отображения дней рождения
-    async function initializeBirthdays() {
-      try {
-        console.log("Загрузка дней рождения...");
-        
-        // Загружаем данные из Firebase
-        const birthdays = await loadBirthdays();
-        
-        // Отображаем дни рождения в боковой панели
-        displayBirthdays(birthdays);
-        
-        // Обновляем счетчик
-        updateBirthdaysCount(birthdays.length);
-        
-        console.log(`Загружено ${birthdays.length} дней рождения`);
-      } catch (error) {
-        console.error('Ошибка инициализации дней рождения:', error);
-      }
-    }
-
-    // Запускаем загрузку при готовности DOM
-    document.addEventListener('DOMContentLoaded', function() {
-      initializeBirthdays();
-    });
-  </script>
-  <script src="test_birthdays.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -386,28 +228,6 @@
       </div>
     </section>
 
-    <!-- Upcoming Birthdays Widget (Visible when logged in) -->
-    <section id="birthdaysWidget" class="hidden bg-surface-900 border border-amber-500/30 rounded-2xl p-3.5 sm:p-4 shadow-lg shadow-black/25">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-300 shrink-0">
-            <i data-lucide="cake" class="w-4 h-4"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-xs sm:text-sm font-bold text-white">Ближайшие дни рождения</h2>
-              <span id="birthdaysCountPill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">0</span>
-            </div>
-            <div id="upcomingBirthdaysList" class="flex flex-wrap items-center gap-2 mt-1 text-xs text-zinc-300"></div>
-          </div>
-        </div>
-        <button id="openBirthdaysModalBtn" type="button" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-xs font-semibold text-zinc-200 transition-colors shrink-0">
-          <i data-lucide="users" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span>Все ДР</span>
-        </button>
-      </div>
-    </section>
-
     <!-- Finance & Payouts Panel -->
     <section id="financeSection" class="bg-surface-900 border border-red-900/45 rounded-2xl p-4 sm:p-5 shadow-lg shadow-black/30">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -520,6 +340,37 @@
         <span><strong class="text-red-300">1 500 ₽</strong> — BO3 тяжёлый (растянутое расписание на весь день или близкие игры, даже при 2 картах)</span>
       </div>
     </section>
+
+    <!-- Workspace: Birthdays sidebar (left) + Calendar/List (right) -->
+    <div class="grid grid-cols-1 xl:grid-cols-[300px_minmax(0,1fr)] 2xl:grid-cols-[330px_minmax(0,1fr)] gap-4 items-start">
+
+      <!-- Upcoming Birthdays Sidebar (Visible when logged in) -->
+      <aside id="birthdaysWidget" class="order-2 xl:order-1 xl:sticky xl:top-4 bg-surface-900 border border-amber-500/25 rounded-2xl shadow-lg shadow-black/30 overflow-hidden">
+        <div class="px-3.5 sm:px-4 pt-3.5 sm:pt-4 pb-3 border-b border-amber-500/15 bg-gradient-to-br from-amber-500/[0.09] via-surface-900 to-surface-900">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-300 shrink-0">
+                <i data-lucide="cake" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <h2 class="text-xs sm:text-sm font-bold text-white leading-tight">Дни рождения</h2>
+                <p class="text-[10px] text-amber-300/80 font-semibold uppercase tracking-wider">Ближайшие</p>
+              </div>
+            </div>
+            <span id="birthdaysCountPill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">0</span>
+          </div>
+        </div>
+        <div id="upcomingBirthdaysList" class="px-2.5 sm:px-3 py-2.5 space-y-1.5 max-h-[280px] sm:max-h-[320px] xl:max-h-[calc(100vh-11rem)] overflow-y-auto custom-scroll"></div>
+        <div class="px-3 sm:px-3.5 py-3 border-t border-zinc-800/90 bg-surface-950/50">
+          <button id="openBirthdaysModalBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700 hover:border-amber-500/40 text-xs font-semibold text-zinc-200 transition-colors">
+            <i data-lucide="users" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Все ДР</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right column: toolbar + calendar/list + quick panel -->
+      <div class="order-1 xl:order-2 space-y-5 min-w-0">
 
     <!-- Toolbar: Month Nav + Filters + View Mode -->
     <section class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3">
@@ -654,6 +505,9 @@
       </div>
       <div id="quickListContainer" class="space-y-2"></div>
     </section>
+
+      </div><!-- /right column -->
+    </div><!-- /workspace -->
   </div>
 
   <!-- Firebase Auth Modal -->
@@ -2492,12 +2346,10 @@
         const addTaskBtn = document.getElementById('addTaskHeaderBtn');
         const calModeWrap = document.getElementById('calModeWrap');
         const bdayLayerBtn = document.getElementById('toggleBirthdaysLayerBtn');
-        const bdayWidget = document.getElementById('birthdaysWidget');
 
         if (finPageBtn) finPageBtn.classList.toggle('hidden', !canAccessOrgFinance());
         if (calModeWrap) calModeWrap.classList.toggle('hidden', !state.authUser);
         if (bdayLayerBtn) bdayLayerBtn.classList.toggle('hidden', !state.authUser);
-        if (bdayWidget) bdayWidget.classList.toggle('hidden', !state.authUser);
 
         if (canManageEvents()) {
           addBtn.classList.remove('hidden');
@@ -2639,12 +2491,26 @@
         return Math.round((db - da) / 86400000);
       }
 
+      function clampBirthdayDay(day, month, year) {
+        const d = Math.min(31, Math.max(1, parseInt(day, 10) || 1));
+        const m = Math.min(12, Math.max(1, parseInt(month, 10) || 1));
+        const refYear = parseInt(year, 10) || new Date().getFullYear();
+        const lastDay = new Date(refYear, m, 0).getDate();
+        return Math.min(d, lastDay);
+      }
+
       function getDaysUntilBirthday(day, month) {
         const now = new Date();
         const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        let next = new Date(now.getFullYear(), month - 1, day);
+        const m = Math.min(12, Math.max(1, parseInt(month, 10) || 1));
+
+        function occurrenceIn(year) {
+          return new Date(year, m - 1, clampBirthdayDay(day, m, year));
+        }
+
+        let next = occurrenceIn(now.getFullYear());
         if (next < todayMidnight) {
-          next = new Date(now.getFullYear() + 1, month - 1, day);
+          next = occurrenceIn(now.getFullYear() + 1);
         }
         return {
           days: Math.round((next - todayMidnight) / 86400000),
@@ -2658,44 +2524,101 @@
         return 'Основной';
       }
 
+      function getBirthdayGroupMeta(g) {
+        if (g === 'academy') return { label: 'Академия', cls: 'bg-zinc-800/80 text-zinc-200 border-zinc-600/70' };
+        if (g === 'staff') return { label: 'Стафф', cls: 'bg-emerald-500/10 text-emerald-200 border-emerald-500/30' };
+        return { label: 'Основной', cls: 'bg-red-600/15 text-red-200 border-red-500/35' };
+      }
+
+      function getBirthdayWhenLabel(daysLeft) {
+        if (daysLeft <= 0) return 'Сегодня';
+        if (daysLeft === 1) return 'Завтра';
+        return 'через ' + daysLeft + ' дн.';
+      }
+
       function renderBirthdaysWidget() {
         const listEl = document.getElementById('upcomingBirthdaysList');
         const countEl = document.getElementById('birthdaysCountPill');
         if (!listEl || !countEl) return;
 
+        // Guests see a tidy placeholder instead of the list (data loads only after sign-in)
+        if (!state.authUser) {
+          countEl.textContent = '—';
+          const allBtn = document.getElementById('openBirthdaysModalBtn');
+          if (allBtn) allBtn.classList.add('hidden');
+          listEl.innerHTML = '<div class="text-center px-2 py-5">' +
+            '<div class="mx-auto w-10 h-10 rounded-xl bg-surface-950 border border-zinc-800 flex items-center justify-center text-amber-400/70 mb-2"><i data-lucide="lock" class="w-4 h-4"></i></div>' +
+            '<p class="text-[11px] text-zinc-500 leading-snug">Войдите через Firebase,<br>чтобы видеть ближайшие ДР.</p>' +
+            '</div>';
+          return;
+        }
+        const allBtnSignedIn = document.getElementById('openBirthdaysModalBtn');
+        if (allBtnSignedIn) allBtnSignedIn.classList.remove('hidden');
+
         const enriched = state.birthdays.map(function (b) {
           const info = getDaysUntilBirthday(parseInt(b.day, 10) || 1, parseInt(b.month, 10) || 1);
           return Object.assign({}, b, { daysLeft: info.days, targetYear: info.targetYear });
         }).sort(function (a, b) {
-          return a.daysLeft - b.daysLeft;
+          return a.daysLeft - b.daysLeft || String(a.name).localeCompare(String(b.name));
         });
-
-        const upcoming = enriched.filter(function (b) { return b.daysLeft <= 30; }).slice(0, 5);
-        countEl.textContent = upcoming.length ? (upcoming.length + ' в ближайшие 30 дн.') : (state.birthdays.length + ' всего');
 
         if (!state.birthdays.length) {
-          listEl.innerHTML = '<span class="text-zinc-500">Дни рождения пока не добавлены — нажмите «Все ДР», чтобы внести игроков и стафф.</span>';
-          return;
-        }
-        if (!upcoming.length) {
-          const nextOne = enriched[0];
-          listEl.innerHTML = '<span class="text-zinc-400">В ближайшие 30 дней ДР нет. Следующий: <strong class="text-amber-200">' + escapeHtml(nextOne.name) + '</strong> (' + nextOne.day + ' ' + (MONTHS_GEN_RU[(nextOne.month || 1) - 1] || '') + ', через ' + nextOne.daysLeft + ' дн.)</span>';
+          countEl.textContent = '0';
+          listEl.innerHTML = '<div class="text-center px-2 py-6">' +
+            '<div class="mx-auto w-10 h-10 rounded-xl bg-surface-950 border border-zinc-800 flex items-center justify-center text-zinc-600 mb-2"><i data-lucide="cake" class="w-4 h-4"></i></div>' +
+            '<p class="text-[11px] text-zinc-500 leading-snug">Пока никого нет.<br>Добавьте игроков и стафф через «Все ДР».</p>' +
+            '</div>';
           return;
         }
 
+        const WINDOW_DAYS = 60;
+        const upcoming = enriched.filter(function (b) { return b.daysLeft <= WINDOW_DAYS; });
+        const visible = (upcoming.length ? upcoming : enriched.slice(0, 1)).slice(0, 8);
+
+        countEl.textContent = upcoming.length ? String(upcoming.length) : String(state.birthdays.length);
+        countEl.title = upcoming.length ? ('Ближайшие 60 дней · всего в списке: ' + state.birthdays.length) : ('Всего в списке: ' + state.birthdays.length);
+
         let html = '';
-        upcoming.forEach(function (b) {
-          const ageStr = b.year ? (' (' + (b.targetYear - parseInt(b.year, 10)) + ' лет)') : '';
-          const whenStr = b.daysLeft === 0 ? 'СЕГОДНЯ!' : (b.daysLeft === 1 ? 'завтра' : ('через ' + b.daysLeft + ' дн.'));
-          const pillCls = b.daysLeft === 0
-            ? 'bg-red-600/25 border-red-500/60 text-white font-bold'
-            : (b.daysLeft <= 5 ? 'bg-amber-500/20 border-amber-500/50 text-amber-100' : 'bg-surface-950 border-zinc-800 text-zinc-200');
-          html += '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ' + pillCls + '">';
-          html += '<span>🎂</span><strong class="text-white">' + escapeHtml(b.name) + '</strong>';
-          html += '<span class="text-[11px] opacity-80">' + b.day + ' ' + (MONTHS_GEN_RU[(b.month || 1) - 1] || '') + ageStr + ' · ' + whenStr + '</span>';
-          html += '<span class="text-[10px] px-1.5 py-0.2 rounded bg-zinc-800/90 text-zinc-300">' + getGroupLabel(b.group) + '</span>';
-          html += '</span>';
+        if (!upcoming.length) {
+          html += '<p class="text-[10px] text-zinc-500 px-1 pb-0.5">В ближайшие 60 дней ДР нет — показан следующий.</p>';
+        }
+
+        visible.forEach(function (b) {
+          const gm = getBirthdayGroupMeta(b.group);
+          const isToday = b.daysLeft <= 0;
+          const isNear = b.daysLeft <= 7;
+          const rowCls = isToday
+            ? 'bg-red-600/12 border-red-500/45 hover:border-red-400/60'
+            : (isNear ? 'bg-surface-950/80 border-amber-500/30 hover:border-amber-400/55' : 'bg-surface-950/70 border-zinc-800 hover:border-zinc-700');
+          const dateCls = isToday
+            ? 'bg-red-600 text-white border-red-400'
+            : (isNear ? 'bg-amber-500/20 text-amber-100 border-amber-500/50' : 'bg-surface-800 text-zinc-200 border-zinc-700');
+          const whenCls = isToday ? 'text-red-300' : (isNear ? 'text-amber-300' : 'text-zinc-400');
+          const ageNum = b.year ? (b.targetYear - parseInt(b.year, 10)) : null;
+          const ageStr = (ageNum && ageNum > 0) ? (ageNum + ' лет') : '';
+          const monthShort = (MONTHS_GEN_RU[(parseInt(b.month, 10) || 1) - 1] || '');
+
+          html += '<button type="button" data-open-bdays="1" title="' + escapeHtml(b.name) + ' · ' + b.day + ' ' + monthShort + (b.note ? ' · ' + escapeHtml(b.note) : '') + '"';
+          html += ' class="w-full text-left rounded-xl border px-2 py-2 transition-colors group ' + rowCls + '">';
+          html += '<div class="flex items-center gap-2.5">';
+          html += '<div class="w-9 h-9 rounded-lg border flex flex-col items-center justify-center shrink-0 ' + dateCls + '">';
+          html += '<span class="text-xs font-extrabold leading-none">' + b.day + '</span>';
+          html += '<span class="text-[9px] font-semibold uppercase leading-none mt-0.5 opacity-80">' + monthShort + '</span>';
+          html += '</div>';
+          html += '<div class="min-w-0 flex-1">';
+          html += '<div class="flex items-baseline gap-1 min-w-0">';
+          html += '<span class="truncate text-xs font-bold text-white group-hover:text-amber-100 transition-colors">' + escapeHtml(b.name) + '</span>';
+          if (ageStr) html += '<span class="shrink-0 text-[10px] font-semibold text-amber-300/85">' + ageStr + '</span>';
+          html += '</div>';
+          html += '<div class="flex items-center gap-1.5 mt-1 min-w-0">';
+          html += '<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded border shrink-0 ' + gm.cls + '">' + gm.label + '</span>';
+          html += '<span class="text-[10px] font-semibold truncate ' + whenCls + '">' + getBirthdayWhenLabel(b.daysLeft) + '</span>';
+          html += '</div>';
+          html += '</div>';
+          html += '</div>';
+          html += '</button>';
         });
+
         listEl.innerHTML = html;
       }
 
@@ -2723,7 +2646,7 @@
           html += '<div class="bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">';
           html += '<div class="min-w-0">';
           html += '<div class="flex items-center gap-2 flex-wrap"><strong class="text-white">🎂 ' + escapeHtml(b.name) + '</strong><span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[10px]">' + getGroupLabel(b.group) + '</span></div>';
-          html += '<div class="text-zinc-400 text-[11px] mt-0.5">' + b.day + ' ' + (MONTHS_GEN_RU[(b.month || 1) - 1] || '') + age + (b.daysLeft === 0 ? ' · <strong class="text-red-400">Сегодня!</strong>' : (' · через ' + b.daysLeft + ' дн.')) + (b.note ? (' · ' + escapeHtml(b.note)) : '') + '</div>';
+          html += '<div class="text-zinc-400 text-[11px] mt-0.5">' + clampBirthdayDay(b.day, b.month, b.targetYear) + ' ' + (MONTHS_GEN_RU[(parseInt(b.month, 10) || 1) - 1] || '') + age + (b.daysLeft <= 0 ? ' · <strong class="text-red-400">Сегодня!</strong>' : (' · через ' + b.daysLeft + ' дн.')) + (b.note ? (' · ' + escapeHtml(b.note)) : '') + '</div>';
           html += '</div>';
           if (canManageEvents()) {
             html += '<button type="button" data-delete-bday="' + escapeHtml(b.id) + '" class="text-zinc-500 hover:text-red-400 font-bold px-1.5" title="Удалить">✕</button>';
@@ -2859,7 +2782,7 @@
           // Birthdays layer
           if (state.authUser && state.showBirthdaysLayer) {
             const dayBdays = state.birthdays.filter(function (b) {
-              return parseInt(b.day, 10) === cd && parseInt(b.month, 10) === (cm + 1);
+              return clampBirthdayDay(b.day, b.month, cy) === cd && (parseInt(b.month, 10) || 1) === (cm + 1);
             });
             dayBdays.forEach(function (b) {
               html += '<div data-open-bdays="1" title="День рождения: ' + escapeHtml(b.name) + ' (' + getGroupLabel(b.group) + ')" class="w-full text-left px-1.5 py-0.5 rounded-md border border-amber-500/45 bg-amber-500/15 text-amber-200 text-[10px] font-semibold truncate cursor-pointer">🎂 ' + escapeHtml(b.name) + '</div>';
@@ -4005,12 +3928,14 @@
           e.preventDefault();
           if (!canManageEvents() || !fbDb) return;
           const id = 'bday_' + Date.now();
+          const monthVal = Math.min(12, Math.max(1, parseInt(document.getElementById('bdayMonth').value, 10) || 1));
+          const dayVal = clampBirthdayDay(document.getElementById('bdayDay').value, monthVal);
           const rec = {
             id: id,
             name: document.getElementById('bdayName').value.trim(),
             group: document.getElementById('bdayGroup').value,
-            day: Math.min(31, Math.max(1, parseInt(document.getElementById('bdayDay').value, 10) || 1)),
-            month: Math.min(12, Math.max(1, parseInt(document.getElementById('bdayMonth').value, 10) || 1)),
+            day: dayVal,
+            month: monthVal,
             year: document.getElementById('bdayYear').value.trim(),
             note: document.getElementById('bdayNote').value.trim()
           };
