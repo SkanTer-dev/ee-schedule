@@ -334,91 +334,101 @@
         </div>
       </div>
 
-      <!-- Billing Period Selector -->
-      <div class="mt-3.5 p-2.5 sm:p-3 rounded-xl bg-surface-950/85 border border-zinc-800/90 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs font-semibold text-zinc-400">Расчётный период:</span>
-          <div class="inline-flex bg-surface-900 p-0.5 rounded-lg border border-zinc-800">
-            <button id="periodModeMonthBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-all">Месяц календаря</button>
-            <button id="periodModeCustomBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-all">Свой период</button>
-          </div>
-          <button id="preset10to10Btn" type="button" title="Выставить период с 10-го по 10-е" class="px-2.5 py-1 rounded-lg bg-red-600/15 hover:bg-red-600/25 border border-red-500/35 text-[11px] font-semibold text-red-200 transition-colors">
-            10 → 10
-          </button>
-        </div>
+      <!-- Период + метрики: две колонки, чтобы блок не расползался на всю ширину -->
+      <div class="mt-3.5 grid grid-cols-1 lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)] gap-3 items-start">
 
-        <div id="customPeriodInputs" class="hidden flex-wrap items-center gap-2 text-xs">
-          <label for="payoutFromDate" class="text-zinc-400">С:</label>
-          <input id="payoutFromDate" type="date" class="bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-red-500" />
-          <label for="payoutToDate" class="text-zinc-400">По:</label>
-          <input id="payoutToDate" type="date" class="bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-red-500" />
-        </div>
-      </div>
-
-      <!-- Мини-календарь выбора расчётного периода -->
-      <div id="payoutMiniCalWrap" class="hidden mt-2.5 rounded-xl bg-surface-950/85 border border-zinc-800/90 p-2.5 sm:p-3">
-        <div class="max-w-[420px] mx-auto">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 whitespace-nowrap"><span class="sm:hidden">Период</span><span class="hidden sm:inline">Период по календарю</span></p>
-          <div class="flex items-center gap-1 shrink-0">
-            <button id="payoutCalPrev" type="button" aria-label="Предыдущий месяц" class="p-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-zinc-300 transition-colors"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
-            <span id="payoutCalLabel" class="text-xs font-bold text-white min-w-[104px] text-center capitalize"></span>
-            <button id="payoutCalNext" type="button" aria-label="Следующий месяц" class="p-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-zinc-300 transition-colors"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
-          </div>
-        </div>
-        <div id="payoutCalGrid" class="grid grid-cols-7 gap-0.5"></div>
-        <p id="payoutCalHint" class="text-[10px] text-zinc-500 mt-2 leading-relaxed">Кликните дату начала, затем дату окончания. Период применяется сразу и сохраняется.</p>
-        </div>
-      </div>
-
-      <!-- Payout Metrics Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3.5">
-        <div class="bg-surface-950/90 border border-emerald-500/30 rounded-xl p-3.5">
-          <p class="text-[11px] font-medium text-emerald-300/90 uppercase tracking-wider">Итого к выплате</p>
-          <p id="payoutTotal" class="text-2xl font-extrabold text-emerald-400 mt-1">0 ₽</p>
-          <p id="payoutCastsCount" class="text-[11px] text-zinc-400 mt-0.5">0 оплачиваемых матчей</p>
-        </div>
-
-        <div class="bg-surface-950/90 border border-zinc-800 rounded-xl p-3.5">
-          <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">По составам</p>
-          <div class="mt-1.5 space-y-1.5 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="text-red-300 inline-flex items-center gap-1.5 font-medium">
-                <span data-team-icon="main" class="inline-flex items-center justify-center w-4 h-4 rounded bg-red-600/25 border border-red-500/50 overflow-hidden">
-                  <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>
-                </span>
-                Основной
-              </span>
-              <span id="payoutMain" class="font-bold text-white">0 ₽</span>
+        <!-- Левая колонка: выбор периода и календарь -->
+        <div class="space-y-2.5 min-w-0">
+          <div class="p-2.5 sm:p-3 rounded-xl bg-surface-950/85 border border-zinc-800/90 space-y-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold text-zinc-400">Расчётный период:</span>
+              <div class="inline-flex bg-surface-900 p-0.5 rounded-lg border border-zinc-800">
+                <button id="periodModeMonthBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-all">Месяц календаря</button>
+                <button id="periodModeCustomBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-all">Свой период</button>
+              </div>
+              <button id="preset10to10Btn" type="button" title="Выставить период с 10-го по 10-е" class="px-2.5 py-1 rounded-lg bg-red-600/15 hover:bg-red-600/25 border border-red-500/35 text-[11px] font-semibold text-red-200 transition-colors">
+                10 → 10
+              </button>
             </div>
-            <div class="flex items-center justify-between">
-              <span class="text-zinc-200 inline-flex items-center gap-1.5 font-medium">
-                <span data-team-icon="academy" class="inline-flex items-center justify-center w-4 h-4 rounded bg-zinc-800 border border-zinc-500/60 overflow-hidden">
-                  <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>
-                </span>
-                Академия
-              </span>
-              <span id="payoutAcademy" class="font-bold text-white">0 ₽</span>
+
+            <div id="customPeriodInputs" class="hidden flex-wrap items-center gap-2 text-xs">
+              <label for="payoutFromDate" class="text-zinc-400">С:</label>
+              <input id="payoutFromDate" type="date" class="bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-red-500" />
+              <label for="payoutToDate" class="text-zinc-400">По:</label>
+              <input id="payoutToDate" type="date" class="bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-red-500" />
             </div>
           </div>
+
+          <!-- Мини-календарь: показан всегда, клик по дате переключает на свой период -->
+          <div id="payoutMiniCalWrap" class="hidden w-full max-w-[430px] mx-auto rounded-xl bg-surface-950/85 border border-zinc-800/90 p-2.5 sm:p-3 lg:max-w-none lg:mx-0">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 whitespace-nowrap"><span class="sm:hidden">Период</span><span class="hidden sm:inline">Период по календарю</span></p>
+              <div class="flex items-center gap-1 shrink-0">
+                <button id="payoutCalPrev" type="button" aria-label="Предыдущий месяц" class="p-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-zinc-300 transition-colors"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+                <span id="payoutCalLabel" class="text-xs font-bold text-white min-w-[104px] text-center capitalize"></span>
+                <button id="payoutCalNext" type="button" aria-label="Следующий месяц" class="p-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-zinc-300 transition-colors"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+            <div id="payoutCalGrid" class="grid grid-cols-7 gap-0.5"></div>
+            <p id="payoutCalHint" class="text-[10px] text-zinc-500 mt-2 leading-relaxed">Кликните дату начала, затем дату окончания. Период применяется сразу и сохраняется.</p>
+          </div>
         </div>
 
-        <div class="bg-surface-950/90 border border-zinc-800 rounded-xl p-3.5 sm:col-span-2">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Разбивка по тарифам</p>
-            <button id="openTariffsBtn" type="button" class="inline-flex items-center gap-1 text-[11px] font-semibold text-red-300 hover:text-red-200 transition-colors">
-              <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
-              <span>Настроить тарифы</span>
-            </button>
+        <!-- Правая колонка: что насчитали -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 content-start min-w-0">
+          <div class="bg-surface-950/90 border border-emerald-500/30 rounded-xl p-3.5">
+            <p class="text-[11px] font-medium text-emerald-300/90 uppercase tracking-wider">Итого к выплате</p>
+            <p id="payoutTotal" class="text-2xl font-extrabold text-emerald-400 mt-1">0 ₽</p>
+            <p id="payoutCastsCount" class="text-[11px] text-zinc-400 mt-0.5">0 оплачиваемых матчей</p>
           </div>
-          <div id="payoutTariffBreakdown" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-1.5 text-xs"></div>
+
+          <div class="bg-surface-950/90 border border-zinc-800 rounded-xl p-3.5">
+            <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">По составам</p>
+            <div class="mt-1.5 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-red-300 inline-flex items-center gap-1.5 font-medium">
+                  <span data-team-icon="main" class="inline-flex items-center justify-center w-4 h-4 rounded bg-red-600/25 border border-red-500/50 overflow-hidden">
+                    <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>
+                  </span>
+                  Основной
+                </span>
+                <span id="payoutMain" class="font-bold text-white">0 ₽</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-zinc-200 inline-flex items-center gap-1.5 font-medium">
+                  <span data-team-icon="academy" class="inline-flex items-center justify-center w-4 h-4 rounded bg-zinc-800 border border-zinc-500/60 overflow-hidden">
+                    <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>
+                  </span>
+                  Академия
+                </span>
+                <span id="payoutAcademy" class="font-bold text-white">0 ₽</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-surface-950/90 border border-zinc-800 rounded-xl p-3.5 sm:col-span-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Разбивка по тарифам</p>
+              <button id="openTariffsBtn" type="button" class="inline-flex items-center gap-1 text-[11px] font-semibold text-red-300 hover:text-red-200 transition-colors">
+                <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+                <span>Настроить тарифы</span>
+              </button>
+            </div>
+            <div id="payoutTariffBreakdown" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-1.5 text-xs"></div>
+          </div>
+
+          <!-- Шкала тарифов: на широком экране живёт в правой колонке -->
+          <div class="hidden lg:block bg-surface-950/75 border border-zinc-800/90 rounded-xl px-3 py-2 text-[11px] text-zinc-400 sm:col-span-2">
+            <span class="font-semibold text-zinc-200">Шкала тарифов:</span>
+            <span id="tariffScaleStrip" class="inline-flex flex-wrap items-center gap-x-4 gap-y-1 align-middle"></span>
+          </div>
         </div>
       </div>
 
       <!-- Compact CEO / Manager Transparency Strip -->
-      <div class="mt-3 px-3 py-2 rounded-xl bg-surface-950/75 border border-zinc-800/90 text-[11px] text-zinc-400 flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div class="mt-3 px-3 py-2 rounded-xl bg-surface-950/75 border border-zinc-800/90 text-[11px] text-zinc-400 flex flex-wrap items-center gap-x-4 gap-y-1 lg:hidden">
         <span class="font-semibold text-zinc-200">Шкала тарифов:</span>
-        <span id="tariffScaleStrip" class="inline-flex flex-wrap items-center gap-x-4 gap-y-1"></span>
+        <span id="tariffScaleStripMobile" class="inline-flex flex-wrap items-center gap-x-4 gap-y-1"></span>
       </div>
 
       <!-- Сводка за выбранный день: касты + траты -->
@@ -433,6 +443,26 @@
         </div>
         <div id="daySummaryBody" class="px-3 py-2.5 space-y-1.5 text-xs"></div>
       </div>
+    </section>
+
+    <!-- Ближайшие касты: публичный блок, виден и гостям (без сумм и заметок) -->
+    <section id="upcomingCastsSection" class="bg-surface-900 border border-zinc-800/90 rounded-2xl shadow-lg shadow-black/30 overflow-hidden">
+      <div class="px-3.5 sm:px-4 py-3 border-b border-zinc-800/90 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-red-600/15 border border-red-500/35 flex items-center justify-center text-red-400 shrink-0">
+            <i data-lucide="radio" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-xs sm:text-sm font-bold text-white leading-tight">Ближайшие касты</h2>
+            <p class="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">Что дальше по расписанию</p>
+          </div>
+        </div>
+        <button id="upcomingCastsRefreshBtn" type="button" title="К текущему месяцу" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-[11px] font-semibold text-zinc-300 transition-colors shrink-0">
+          <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Сегодня</span>
+        </button>
+      </div>
+      <div id="upcomingCastsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 p-3"></div>
     </section>
 
     <!-- Workspace: Birthdays sidebar (left) + Calendar/List (right) -->
@@ -3713,20 +3743,24 @@
         wrap.innerHTML = html;
       }
 
-      // Компактная шкала тарифов под KPI
+      // Компактная шкала тарифов: на широком экране в блоке тарифов, на мобильном — отдельной полосой
       function renderTariffScaleStrip() {
         const el = document.getElementById('tariffScaleStrip');
-        if (!el) return;
+        const elMobile = document.getElementById('tariffScaleStripMobile');
+        if (!el && !elMobile) return;
         const options = getTariffOptions(false);
+        let html;
         if (!options.length) {
-          el.innerHTML = '<span class="text-zinc-500">тарифы не настроены</span>';
-          return;
+          html = '<span class="text-zinc-500">тарифы не настроены</span>';
+        } else {
+          html = options.map(function (t) {
+            const tone = getTariffTone(t.tone);
+            return '<span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ' + tone.dot + '"></span>' +
+              '<strong class="text-zinc-200">' + formatRub(t.price) + '</strong> — ' + escapeHtml(t.label) + '</span>';
+          }).join('');
         }
-        el.innerHTML = options.map(function (t) {
-          const tone = getTariffTone(t.tone);
-          return '<span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ' + tone.dot + '"></span>' +
-            '<strong class="text-zinc-200">' + formatRub(t.price) + '</strong> — ' + escapeHtml(t.label) + '</span>';
-        }).join('');
+        if (el) el.innerHTML = html;
+        if (elMobile) elMobile.innerHTML = html;
       }
 
       /* ---------- Сводка за день: касты + траты ---------- */
@@ -4677,6 +4711,61 @@
          по ссылке ?stream=1 (удобно для browser-source в OBS). */
       let streamClockTimer = null;
 
+      /* ── Ближайшие касты (публичный блок) ─────────────────────────────────
+         Отдельная карточка под выплатами: видна всем, включая гостей —
+         только расписание, без сумм, тарифов и внутренних заметок. */
+      function renderUpcomingCasts() {
+        const listEl = document.getElementById('upcomingCastsList');
+        if (!listEl) return;
+
+        const upcoming = getStreamUpcomingEvents(6);
+        const today = TODAY_STR;
+
+        if (!upcoming.length) {
+          listEl.innerHTML = '<div class="sm:col-span-2 lg:col-span-3 text-center py-6">' +
+            '<div class="mx-auto w-10 h-10 rounded-xl bg-surface-950 border border-zinc-800 flex items-center justify-center text-zinc-600 mb-2">' +
+            '<i data-lucide="calendar-x" class="w-4 h-4"></i></div>' +
+            '<p class="text-[11px] text-zinc-500">Ближайших кастов пока нет.<br>Добавьте турнир в календарь.</p></div>';
+          return;
+        }
+
+        let html = '';
+        upcoming.forEach(function (ev, idx) {
+          const ro = getRosterMeta(ev.roster);
+          const st = getStatusMeta(ev.status);
+          const stage = getStageMeta(ev.stage);
+          const accent = getEventAccentClass(ev);
+          const daysLeft = diffDaysBetween(today, ev.startDate);
+          const isNext = idx === 0;
+          const whenLabel = daysLeft <= 0 ? 'Сегодня'
+            : (daysLeft === 1 ? 'Завтра' : 'Через ' + daysLeft + ' дн.');
+          const whenCls = daysLeft <= 1 ? 'bg-red-600 text-white border-red-400'
+            : (daysLeft <= 7 ? 'bg-amber-500/20 text-amber-200 border-amber-500/45'
+              : 'bg-surface-800 text-zinc-300 border-zinc-700');
+
+          html += '<button type="button" data-open-event="' + escapeHtml(ev.id) + '" ' +
+            'title="' + escapeHtml(ev.title) + '" ' +
+            'class="text-left w-full rounded-xl bg-surface-950/85 hover:bg-surface-950 border border-zinc-800 hover:border-zinc-700 border-l-[3px] ' + accent + ' p-2.5 transition-colors' + (isNext ? ' ring-1 ring-red-500/25' : '') + '">';
+          html += '<div class="flex items-center gap-2 mb-1 flex-wrap">';
+          html += '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ' + whenCls + '">' + escapeHtml(whenLabel) + '</span>';
+          html += '<span class="text-[10px] font-semibold text-zinc-400">' + formatDateShort(ev.startDate) + '</span>';
+          if (ev.time) html += '<span class="text-[10px] font-bold text-zinc-200">' + escapeHtml(ev.time) + '</span>';
+          html += '</div>';
+          html += '<div class="flex items-start gap-1.5 min-w-0">';
+          html += '<span class="mt-0.5 shrink-0">' + ro.iconSvg + '</span>';
+          html += '<span class="text-[11px] sm:text-xs font-semibold text-white leading-snug break-words" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' +
+            escapeHtml(ev.title) + (hasRealOpponent(ev) ? ' <span class="text-zinc-400 font-normal">vs ' + escapeHtml(ev.opponent) + '</span>' : '') + '</span>';
+          html += '</div>';
+          html += '<div class="flex items-center gap-1 flex-wrap mt-1.5">';
+          html += '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded border ' + st.badgeCls + '">' + st.label + '</span>';
+          if (stage) html += '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded border ' + stage.cls + '">' + escapeHtml(stage.short) + '</span>';
+          html += '<span class="text-[9px] font-semibold text-zinc-500">' + ro.label + '</span>';
+          html += '</div>';
+          html += '</button>';
+        });
+        listEl.innerHTML = html;
+      }
+
       function getStreamUpcomingEvents(limit) {
         const today = TODAY_STR;
         return state.events
@@ -4693,8 +4782,7 @@
       }
 
       // Соперник «-»/«—» означает «уточняется» — не показываем как «vs -»
-      function hasRealOpponent(ev) {
-        const o = String((ev && ev.opponent) || '').trim();
+      function hasRealOpponent(ev) {        const o = String((ev && ev.opponent) || '').trim();
         return o.length > 0 && o !== '-' && o !== '—' && o !== '–' && o.toLowerCase() !== 'tbd';
       }
 
@@ -4936,6 +5024,7 @@
       function renderAll() {
         renderRoleUI();
         renderStatsAndFinance();
+        renderUpcomingCasts();
         renderBirthdaysWidget();
         renderFiltersAndViewToggle();
         renderCalendarGrid();
@@ -6188,6 +6277,13 @@
           state.payoutCalPickStart = true;
           savePayoutPeriodPrefs();
           renderAll();
+        });
+
+        document.getElementById('upcomingCastsRefreshBtn').addEventListener('click', function () {
+          state.year = new Date().getFullYear();
+          state.month = new Date().getMonth();
+          renderAll();
+          showToast('Календарь переключён на текущий месяц');
         });
 
         document.getElementById('preset10to10Btn').addEventListener('click', function () {
