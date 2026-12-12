@@ -443,6 +443,273 @@
   }
 
   /* ==========================================================================
+     2.5. Контент-план: календарь постов и рубрик
+     ========================================================================== */
+
+  var CONTENT_STATUS = {
+    idea: { label: 'Идея', icon: '💡', cls: 'bg-sky-500/15 border-sky-500/45 text-sky-100', chip: 'bg-sky-500/15 border-sky-500/40 text-sky-100' },
+    draft: { label: 'Черновик', icon: '✍️', cls: 'bg-amber-500/15 border-amber-500/45 text-amber-100', chip: 'bg-amber-500/15 border-amber-500/40 text-amber-100' },
+    ready: { label: 'Готово', icon: '✅', cls: 'bg-emerald-500/15 border-emerald-500/45 text-emerald-100', chip: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-100' },
+    published: { label: 'Опубликовано', icon: '🚀', cls: 'bg-zinc-700/60 border-zinc-600 text-zinc-200', chip: 'bg-zinc-800 border-zinc-700 text-zinc-400' }
+  };
+
+  var CONTENT_PLATFORM = {
+    telegram: 'Telegram',
+    youtube: 'YouTube',
+    twitch: 'Twitch',
+    vk: 'VK',
+    reels: 'Reels / Shorts',
+    other: 'Другое'
+  };
+
+  var CONTENT_CATEGORY_PRESETS = ['Анонс матча', 'Итоги матча', 'Интерактив', 'Мем', 'Клип', 'Приветствие', 'Розыгрыш', 'День рождения'];
+
+  var contentEditor = null; // { item } | { date }
+  var contentBound = false;
+
+  function contentStatus(key) {
+    return CONTENT_STATUS[key] || CONTENT_STATUS.idea;
+  }
+
+  function contentItemsByDate(items) {
+    var map = {};
+    items.forEach(function (item) {
+      if (!item.date) return;
+      (map[item.date] || (map[item.date] = [])).push(item);
+    });
+    return map;
+  }
+
+  function renderContent(hub) {
+    var root = document.getElementById('contentPlanRoot');
+    if (!root) return;
+    var st = hub.state;
+    var canEdit = typeof hub.helpers.canEditContentPlan === 'function' ? hub.helpers.canEditContentPlan() : false;
+
+    if (!st.authUser) {
+      root.innerHTML = '<div class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-8 text-center space-y-3">' +
+        '<div class="mx-auto w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-500/35 flex items-center justify-center text-sky-300"><i data-lucide="lock" class="w-5 h-5"></i></div>' +
+        '<p class="text-sm font-semibold text-white">Контент-план доступен после входа</p>' +
+        '<p class="text-xs text-zinc-400">Войдите через Firebase, чтобы видеть календарь постов.</p></div>';
+      return;
+    }
+
+    var items = (st.contentPlan || []).slice().sort(function (a, b) {
+      return String(a.date || '').localeCompare(String(b.date || ''));
+    });
+    var map = contentItemsByDate(items);
+
+    var monthItems = items.filter(function (item) {
+      var d = parseDate(item.date);
+      return d && d.y === st.year && d.m - 1 === st.month;
+    });
+    var ideas = monthItems.filter(function (i) { return i.status === 'idea'; }).length;
+    var ready = monthItems.filter(function (i) { return i.status === 'ready' || i.status === 'draft'; }).length;
+    var published = monthItems.filter(function (i) { return i.status === 'published'; }).length;
+
+    var html = '';
+    html += '<div class="flex flex-wrap items-center justify-between gap-3">' + monthNav(st, 'amber');
+    if (canEdit) {
+      html += '<button type="button" data-content-new="1" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-200 text-xs font-semibold transition-colors"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Новый пост</span></button>';
+    }
+    html += '</div>';
+
+    html += '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">';
+    html += statCard('Постов в месяце', monthItems.length, 'Всего в плане: ' + items.length, 'zinc', 'send');
+    html += statCard('Идеи', ideas, 'Ждут проработки', 'zinc', 'lightbulb');
+    html += statCard('В работе', ready, 'Черновик или готово', 'amber', 'pen-line');
+    html += statCard('Опубликовано', published, 'Вышло в свет', 'emerald', 'check-circle-2');
+    html += '</div>';
+
+    if (contentEditor) html += contentEditorMarkup(hub);
+
+    html += '<div class="bg-surface-900 border border-zinc-800/90 rounded-2xl overflow-hidden shadow-xl shadow-black/40">';
+    html += weekdayHeader('text-sky-300/90');
+    html += '<div class="calendar-grid bg-zinc-800/60 gap-px">';
+    html += monthGrid(st.year, st.month, function (cell) {
+      var dayItems = map[cell.date] || [];
+      var extra = canEdit ? 'hover:bg-surface-850/90 cursor-pointer group' : '';
+      var addBtn = canEdit
+        ? '<button type="button" data-content-add="' + cell.date + '" title="Запланировать пост" class="sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 w-5 h-5 rounded bg-zinc-800 hover:bg-sky-500 hover:text-zinc-950 text-zinc-300 flex items-center justify-center text-xs font-bold transition-all">+</button>'
+        : '';
+      var s = cellShell(cell, extra, addBtn);
+      dayItems.forEach(function (item) {
+        var meta = contentStatus(item.status);
+        s += '<button type="button" data-content-open="' + esc(item.id) + '" title="' + esc(item.title) + (item.assignee ? ' · ' + esc(item.assignee) : '') + '" class="w-full text-left px-1.5 py-1 rounded-md border text-[10px] leading-[1.25] ' + meta.chip + ' transition-colors">' +
+          '<div class="font-semibold line-clamp-2 break-words">' + meta.icon + ' ' + esc(item.title || 'Без названия') + '</div>' +
+          '<div class="text-[9px] opacity-70 truncate mt-0.5">' + esc(CONTENT_PLATFORM[item.platform] || item.platform || '') + (item.category ? ' · ' + esc(item.category) : '') + '</div>' +
+          '</button>';
+      });
+      s += '</div></div>';
+      return s;
+    });
+    html += '</div></div>';
+
+    // Список постов месяца + подсказка по рубрикам
+    html += '<div class="grid grid-cols-1 lg:grid-cols-3 gap-3">';
+    html += '<div class="lg:col-span-2 bg-surface-900 border border-zinc-800/90 rounded-2xl p-4 space-y-2">';
+    html += '<h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="list" class="w-4 h-4 text-sky-400"></i>Посты месяца</h3>';
+    if (!monthItems.length) {
+      html += '<p class="text-xs text-zinc-500">' + (canEdit ? 'Пока пусто. Нажмите «+» в любом дне, чтобы запланировать пост.' : 'В этом месяце постов нет.') + '</p>';
+    } else {
+      monthItems.forEach(function (item) {
+        var meta = contentStatus(item.status);
+        var d = parseDate(item.date);
+        html += '<button type="button" data-content-open="' + esc(item.id) + '" class="w-full text-left flex items-start gap-2.5 bg-surface-950/70 border border-zinc-800 hover:border-sky-500/40 rounded-xl px-3 py-2 transition-colors">';
+        html += '<span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded border ' + meta.cls + '">' + meta.icon + ' ' + meta.label + '</span>';
+        html += '<span class="min-w-0 flex-1"><span class="block text-xs font-semibold text-white truncate">' + esc(item.title || 'Без названия') + '</span>';
+        html += '<span class="block text-[10px] text-zinc-400 truncate">' + (d ? (d.d + '.' + pad2(d.m)) : '') + ' · ' + esc(CONTENT_PLATFORM[item.platform] || item.platform || '') + (item.category ? ' · ' + esc(item.category) : '') + (item.assignee ? ' · ' + esc(item.assignee) : '') + '</span></span>';
+        html += '</button>';
+      });
+    }
+    html += '</div>';
+
+    html += '<div class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-4 space-y-2">';
+    html += '<h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>Рубрики и интерактивы</h3>';
+    html += '<p class="text-[11px] text-zinc-500 leading-relaxed">Шаблоны рубрик для идей. Кликните, чтобы создать пост с этой рубрикой.</p>';
+    html += '<div class="flex flex-wrap gap-1.5">';
+    CONTENT_CATEGORY_PRESETS.forEach(function (cat) {
+      html += '<button type="button" data-content-rubric="' + esc(cat) + '"' + (canEdit ? '' : ' disabled') + ' class="px-2 py-1 rounded-lg border text-[11px] font-semibold transition-colors ' +
+        (canEdit ? 'border-zinc-700 bg-surface-950 text-zinc-300 hover:border-sky-500/50 hover:text-white' : 'border-zinc-800 bg-surface-950 text-zinc-600 cursor-not-allowed') + '">' + esc(cat) + '</button>';
+    });
+    html += '</div>';
+    html += '</div></div>';
+
+    root.innerHTML = html;
+
+    if (!contentBound) {
+      contentBound = true;
+      bindContent(root, hub);
+    }
+  }
+
+  function contentEditorMarkup(hub) {
+    var canEdit = typeof hub.helpers.canEditContentPlan === 'function' ? hub.helpers.canEditContentPlan() : false;
+    if (!canEdit) return '';
+    var item = contentEditor && contentEditor.item ? contentEditor.item : {};
+    var date = item.date || (contentEditor && contentEditor.date) || todayStr();
+    var statusOpts = Object.keys(CONTENT_STATUS).map(function (k) {
+      return '<option value="' + k + '"' + ((item.status || 'idea') === k ? ' selected' : '') + '>' + CONTENT_STATUS[k].icon + ' ' + CONTENT_STATUS[k].label + '</option>';
+    }).join('');
+    var platformOpts = Object.keys(CONTENT_PLATFORM).map(function (k) {
+      return '<option value="' + k + '"' + ((item.platform || 'telegram') === k ? ' selected' : '') + '>' + CONTENT_PLATFORM[k] + '</option>';
+    }).join('');
+
+    var html = '';
+    html += '<form data-content-form="1" class="bg-surface-900 border border-sky-500/35 rounded-2xl p-4 space-y-3">';
+    html += '<div class="flex items-center justify-between gap-2">';
+    html += '<h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="pen-line" class="w-4 h-4 text-sky-400"></i>' + (contentEditor && contentEditor.item ? 'Редактировать пост' : 'Новый пост') + '</h3>';
+    html += '<button type="button" data-content-cancel="1" class="text-xs font-semibold text-zinc-400 hover:text-white px-2 py-1 rounded-lg hover:bg-zinc-800 transition-colors">Отмена</button>';
+    html += '</div>';
+    html += '<input type="hidden" data-content-field="id" value="' + esc(item.id || '') + '" />';
+    html += '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">';
+    html += '<div><label class="block text-[11px] font-medium text-zinc-400 mb-1">Дата</label><input type="date" data-content-field="date" value="' + esc(date) + '" class="w-full bg-surface-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500" /></div>';
+    html += '<div><label class="block text-[11px] font-medium text-zinc-400 mb-1">Платформа</label><select data-content-field="platform" class="w-full bg-surface-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500">' + platformOpts + '</select></div>';
+    html += '<div><label class="block text-[11px] font-medium text-zinc-400 mb-1">Статус</label><select data-content-field="status" class="w-full bg-surface-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500">' + statusOpts + '</select></div>';
+    html += '</div>';
+    html += '<div><label class="block text-[11px] font-medium text-zinc-400 mb-1">Заголовок *</label><input type="text" data-content-field="title" value="' + esc(item.title || '') + '" placeholder="Например: Анонс матча с NAVI" class="w-full bg-surface-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-sky-500" /></div>';
+    html += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">';
+    html += '<div><label class="block text-[11px] font-medium text-zinc-400 mb-1">Рубрика</label><input type="text" data-content-field="category" value="' + esc(item.category || '') + '" list="contentRubricList" placeholder="Анонс матча" class="w-full bg-surface-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-sky-500" /><datalist id="contentRubricList">' + CONTENT_CATEGORY_PRESETS.map(function (c) { return '<option value="' + esc(c) + '"></option>'; }).join('') + '</datalist></div>';
+    html += '<div><label class="block text-[11px] font-medium text-zinc-400 mb-1">Ответственный</label><input type="text" data-content-field="assignee" value="' + esc(item.assignee || '') + '" placeholder="SMM / Менеджер" class="w-full bg-surface-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-sky-500" /></div>';
+    html += '</div>';
+    html += '<div><label class="block text-[11px] font-medium text-zinc-400 mb-1">Текст / задача</label><textarea data-content-field="text" rows="2" placeholder="О чём пост, что показать, какие ссылки" class="w-full bg-surface-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-sky-500 resize-y">' + esc(item.text || '') + '</textarea></div>';
+    html += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">';
+    html += '<div><label class="block text-[11px] font-medium text-zinc-400 mb-1">Ссылка</label><input type="url" data-content-field="link" value="' + esc(item.link || '') + '" placeholder="https://..." class="w-full bg-surface-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-sky-500" /></div>';
+    html += '<div><label class="block text-[11px] font-medium text-zinc-400 mb-1">Заметка</label><input type="text" data-content-field="note" value="' + esc(item.note || '') + '" placeholder="Детали, дедлайн, договорённости" class="w-full bg-surface-950 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-sky-500" /></div>';
+    html += '</div>';
+    html += '<div class="flex items-center justify-between gap-2 pt-1 border-t border-zinc-800">';
+    html += item.id
+      ? '<button type="button" data-content-delete="' + esc(item.id) + '" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-red-400 hover:bg-red-500/15 border border-red-500/30 transition-colors">Удалить</button>'
+      : '<span></span>';
+    html += '<button type="submit" class="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-zinc-950 text-xs font-bold transition-colors">Сохранить</button>';
+    html += '</div></form>';
+    return html;
+  }
+
+  function findContentItem(hub, id) {
+    var items = hub.state.contentPlan || [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id === id) return items[i];
+    }
+    return null;
+  }
+
+  function bindContent(root, hub) {
+    root.addEventListener('click', function (e) {
+      var newBtn = e.target.closest('[data-content-new]');
+      if (newBtn) {
+        contentEditor = { date: todayStr(), item: null };
+        renderContent(hub);
+        return;
+      }
+      var addBtn = e.target.closest('[data-content-add]');
+      if (addBtn) {
+        contentEditor = { date: addBtn.getAttribute('data-content-add'), item: null };
+        renderContent(hub);
+        return;
+      }
+      var rubricBtn = e.target.closest('[data-content-rubric]');
+      if (rubricBtn) {
+        contentEditor = { date: todayStr(), item: { category: rubricBtn.getAttribute('data-content-rubric') } };
+        renderContent(hub);
+        return;
+      }
+      var openBtn = e.target.closest('[data-content-open]');
+      if (openBtn) {
+        var found = findContentItem(hub, openBtn.getAttribute('data-content-open'));
+        if (found) {
+          contentEditor = { date: found.date, item: Object.assign({}, found) };
+          renderContent(hub);
+        }
+        return;
+      }
+      var cancelBtn = e.target.closest('[data-content-cancel]');
+      if (cancelBtn) {
+        contentEditor = null;
+        renderContent(hub);
+        return;
+      }
+      var delBtn = e.target.closest('[data-content-delete]');
+      if (delBtn) {
+        var id = delBtn.getAttribute('data-content-delete');
+        contentEditor = null;
+        if (typeof hub.actions.deleteContent === 'function') hub.actions.deleteContent(id);
+        renderContent(hub);
+        return;
+      }
+    });
+
+    root.addEventListener('submit', function (e) {
+      if (!e.target.matches('[data-content-form]')) return;
+      e.preventDefault();
+      var get = function (field) {
+        var el = e.target.querySelector('[data-content-field="' + field + '"]');
+        return el ? String(el.value || '').trim() : '';
+      };
+      var title = get('title');
+      if (!title) {
+        hub.actions.toast('Укажите заголовок поста', 'error');
+        return;
+      }
+      var item = {
+        id: get('id'),
+        date: get('date') || todayStr(),
+        platform: get('platform') || 'telegram',
+        status: get('status') || 'idea',
+        title: title,
+        category: get('category'),
+        assignee: get('assignee'),
+        text: get('text'),
+        link: get('link'),
+        note: get('note')
+      };
+      contentEditor = null;
+      if (typeof hub.actions.saveContent === 'function') hub.actions.saveContent(item);
+      renderContent(hub);
+    });
+  }
+
+  /* ==========================================================================
      3. Медиа-студия (рендер постов и анонсов)
      ========================================================================== */
 
@@ -569,7 +836,7 @@
       '<h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="image" class="w-4 h-4 text-red-400"></i>Превью</h3>' +
       '<span id="mediaSizeLabel" class="text-[10px] font-semibold text-zinc-500"></span></div>' +
       '<div class="rounded-xl overflow-hidden bg-surface-950 border border-zinc-800 flex items-center justify-center p-2">' +
-      '<canvas id="mediaCanvas" class="max-w-full h-auto rounded-lg" style="max-height:72vh"></canvas></div>' +
+      '<canvas id="mediaCanvas" class="max-w-full max-h-[72vh] w-auto h-auto object-contain rounded-lg"></canvas></div>' +
       '<p class="text-[11px] text-zinc-500">Готовый файл скачивается в исходном разрешении. Подпись копируется вместе с хештегами для Telegram.</p>' +
       '</div>' +
 
@@ -901,17 +1168,17 @@
     var usedRows = 0;
 
     if (events.length) {
-      if (aspect < 0.7) {
-        // Широкий и низкий формат (баннер): карточки в колонках
+      if (aspect < 0.45) {
+        // Баннер (1500×500): карточки в три колонки
         var cols = Math.min(events.length, 3);
         var gapX = Math.round(W * 0.018);
         var totalW = W - padX * 2;
         var cardW = (totalW - gapX * (cols - 1)) / cols;
-        var cardH = Math.min(availableH * 0.92, Math.round(H * 0.42));
+        var cardH = Math.min(availableH * 0.96, Math.round(H * 0.46));
         events.slice(0, cols).forEach(function (ev, i) {
-          drawWideCard(ctx, pal, ev, padX + i * (cardW + gapX), listTop + Math.round(availableH * 0.04), cardW, cardH);
+          drawWideCard(ctx, pal, ev, padX + i * (cardW + gapX), listTop + Math.round(availableH * 0.02), cardW, cardH);
         });
-        usedRows = listTop + cardH;
+        usedRows = listTop + Math.round(availableH * 0.02) + cardH;
       } else {
         // Компактные ряды: высота ограничена и по ширине карточки, чтобы текст не обрезался
         var cardW2 = W - padX * 2;
@@ -1020,9 +1287,11 @@
     ctx.stroke();
 
     var d = parseDate(ev.startDate) || { d: 1, m: 1 };
-    var badgeH = Math.round(h * 0.62);
+    var padIn = Math.round(Math.min(w, h) * 0.09);
+    // Бейдж даты ограничен и высотой, и шириной карточки, иначе текст некуда положить
+    var badgeH = Math.round(Math.min(h * 0.58, w * 0.3));
     var badgeW = Math.round(badgeH * 1.24);
-    var bx = x + Math.round(h * 0.16);
+    var bx = x + padIn;
     var by = y + (h - badgeH) / 2;
     roundRect(ctx, bx, by, badgeW, badgeH, badgeH * 0.2);
     ctx.fillStyle = pal.accent;
@@ -1036,10 +1305,15 @@
     ctx.fillText(MONTHS_GEN[d.m - 1].toUpperCase(), bx + badgeW / 2, by + badgeH * 0.84);
     ctx.textAlign = 'left';
 
-    var tx = bx + badgeW + Math.round(h * 0.2);
-    var maxW = x + w - tx - Math.round(h * 0.16);
-    var titleSz = Math.round(h * 0.19);
-    var metaSz = Math.round(h * 0.13);
+    var tx = bx + badgeW + Math.round(padIn * 1.2);
+    var maxW = x + w - tx - padIn;
+    if (maxW < w * 0.2) {
+      // Совсем тесно: переносим текст под бейдж
+      tx = bx;
+      maxW = x + w - bx - padIn;
+    }
+    var titleSz = Math.round(Math.min(h * 0.19, Math.max(w * 0.06, 12)));
+    var metaSz = Math.round(titleSz * 0.68);
     var titleLines = wrapText(ctx, ev.title || '', maxW, 2);
     var blockH = titleLines.length * titleSz * 1.16 + metaSz * 1.9;
     var titleY = y + (h - blockH) / 2 + titleSz;
@@ -1166,6 +1440,7 @@
   window.EEViews = {
     render: function (view, hub) {
       if (view === 'tasks') renderTasks(hub);
+      else if (view === 'content') renderContent(hub);
       else if (view === 'finance') renderFinance(hub);
       else if (view === 'media') renderMedia(hub);
       if (window.lucide && typeof window.lucide.createIcons === 'function') {

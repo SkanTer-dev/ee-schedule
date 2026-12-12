@@ -205,7 +205,7 @@
 
     <!-- Hub Views: 4 calendars -->
     <nav id="hubTabs" class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-1.5 shadow-lg shadow-black/30 md:sticky md:top-2 z-20 backdrop-blur supports-[backdrop-filter]:bg-surface-900/95">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-1.5">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-1.5">
         <button type="button" data-hub-tab="casts" class="hub-tab group inline-flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
           <i data-lucide="swords" class="w-4 h-4 shrink-0"></i>
           <span class="truncate">Касты</span>
@@ -215,6 +215,11 @@
           <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i>
           <span class="truncate">Задачи</span>
           <span data-hub-count="tasks" class="ml-auto hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-black/30"></span>
+        </button>
+        <button type="button" data-hub-tab="content" class="hub-tab group inline-flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+          <i data-lucide="send" class="w-4 h-4 shrink-0"></i>
+          <span class="truncate">Контент</span>
+          <span data-hub-count="content" class="ml-auto hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-black/30"></span>
         </button>
         <button type="button" data-hub-tab="finance" class="hub-tab group inline-flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
           <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
@@ -233,7 +238,7 @@
     <section id="hubCastsSection" class="space-y-5">
 
     <!-- KPI Cards -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <section id="kpiSection" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <div class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
         <div>
           <p class="text-xs text-zinc-400 font-medium">Всего в месяце</p>
@@ -528,6 +533,12 @@
       </div>
     </section>
 
+    <!-- Режим вставки скопированного турнира -->
+    <div id="copyPasteBar" class="hidden flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-red-600/12 border border-red-500/40 text-xs sm:text-sm text-red-100">
+      <span class="flex items-center gap-2 min-w-0"><i data-lucide="copy" class="w-4 h-4 shrink-0 text-red-400"></i><span class="truncate">Копия «<strong id="copyPasteTitle"></strong>»: кликните по дню, чтобы вставить.</span></span>
+      <button id="cancelCopyPasteBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-surface-900 border border-zinc-700 hover:border-red-500/50 text-[11px] font-semibold text-zinc-300 transition-colors">Отмена</button>
+    </div>
+
     <!-- Main Content Area: Calendar or List -->
     <main id="calendarSection" class="bg-surface-900 border border-zinc-800/90 rounded-2xl overflow-hidden shadow-xl shadow-black/40">
       <!-- Weekday Headers -->
@@ -574,6 +585,11 @@
     <!-- Hub view: upcoming expenses calendar -->
     <section id="hubFinanceSection" class="hidden space-y-4">
       <div id="financeCalendarRoot"></div>
+    </section>
+
+    <!-- Hub view: content plan -->
+    <section id="hubContentSection" class="hidden space-y-4">
+      <div id="contentPlanRoot"></div>
     </section>
 
     <!-- Hub view: media studio -->
@@ -714,6 +730,7 @@
               <span id="detailRosterBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full border"></span>
               <span id="detailStatusBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full border"></span>
               <span id="detailTypeBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full border"></span>
+              <span id="detailStageBadge" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full border"></span>
             </div>
             <h3 id="detailTitle" class="text-lg sm:text-xl font-bold text-white leading-snug"></h3>
           </div>
@@ -776,13 +793,19 @@
               <label for="detailFormat" class="block text-[11px] font-medium text-zinc-400 mb-1">Формат серии</label>
               <select id="detailFormat" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-red-500"></select>
             </div>
-            <div class="sm:col-span-2">
-              <label for="detailOpponent" class="block text-[11px] font-medium text-zinc-400 mb-1">Соперник</label>
-              <div class="flex gap-1.5">
-                <input id="detailOpponent" type="text" placeholder="Например: NAVI" class="flex-1 bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
-                <input id="detailOpponentTag" type="text" placeholder="тег" class="w-20 bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
-              </div>
+            <div>
+              <label for="detailStage" class="block text-[11px] font-medium text-zinc-400 mb-1">Этап турнира</label>
+              <select id="detailStage" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-red-500"></select>
             </div>
+            <div>
+              <label for="detailOpponent" class="block text-[11px] font-medium text-zinc-400 mb-1">Соперник</label>
+              <input id="detailOpponent" type="text" placeholder="Например: NAVI (navi)" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-zinc-400 mb-1">Цвет полосы в календаре</label>
+            <div id="detailAccentPicker" class="flex items-center gap-1.5 flex-wrap"></div>
           </div>
 
           <div id="detailMoneyFields" class="space-y-3">
@@ -877,7 +900,7 @@
         </div>
 
         <!-- Separated Notes Section: Manager Note vs Caster Note -->
-        <div class="grid grid-cols-1 gap-3 pt-1">
+        <div id="detailNotesBlock" class="grid grid-cols-1 gap-3 pt-1">
           <div id="detailManagerNoteWrap" class="bg-red-950/25 border border-red-800/40 rounded-xl p-3 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <label for="detailManagerNote" class="text-xs font-semibold text-red-300 flex items-center gap-1.5">
@@ -913,10 +936,20 @@
 
         <!-- Manager Actions Footer -->
         <div id="detailManagerActions" class="flex items-center justify-between gap-2 pt-3 border-t border-zinc-800">
-          <button id="deleteEventBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-400 hover:bg-red-500/15 border border-red-500/30 transition-colors">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
-            <span>Удалить</span>
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button id="deleteEventBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-400 hover:bg-red-500/15 border border-red-500/30 transition-colors">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              <span>Удалить</span>
+            </button>
+            <button id="copyEventBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:bg-surface-800 border border-zinc-700 transition-colors">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>Копировать</span>
+            </button>
+            <button id="duplicateEventBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-zinc-300 hover:bg-surface-800 border border-zinc-700 transition-colors">
+              <i data-lucide="files" class="w-4 h-4"></i>
+              <span>Дублировать</span>
+            </button>
+          </div>
           <button id="editEventBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-surface-800 hover:bg-surface-700 text-white border border-zinc-700 transition-colors">
             <i data-lucide="pencil" class="w-4 h-4"></i>
             <span>Редактировать турнир</span>
@@ -968,16 +1001,22 @@
             <label for="formStartDate" class="block text-xs font-semibold text-zinc-300 mb-1.5">Дата начала *</label>
             <input id="formStartDate" type="date" required class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500" />
           </div>
-          <div>
-            <label for="formEndDate" class="block text-xs font-semibold text-zinc-300 mb-1.5">Дата окончания *</label>
-            <input id="formEndDate" type="date" required class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500" />
+          <div class="space-y-1.5">
+            <label class="flex items-center gap-2 cursor-pointer select-none pt-6">
+              <input id="formMultiDay" type="checkbox" class="w-4 h-4 rounded border-zinc-600 bg-surface-950 text-red-500 focus:ring-red-500" />
+              <span class="text-xs font-semibold text-zinc-300">Турнир на несколько дней</span>
+            </label>
+            <div id="formEndDateWrap" class="hidden">
+              <label for="formEndDate" class="block text-[11px] font-medium text-zinc-400 mb-1">Дата окончания</label>
+              <input id="formEndDate" type="date" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-red-500" />
+            </div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="formTime" class="block text-xs font-semibold text-zinc-300 mb-1.5">Время старта (МСК / UTC+3)</label>
-            <input id="formTime" type="text" placeholder="Например: 18:00 МСК · BO3" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+            <input id="formTime" type="text" placeholder="Например: 18:00" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
           </div>
           <div>
             <label for="formFormat" class="block text-xs font-semibold text-zinc-300 mb-1.5">Формат серии</label>
@@ -986,15 +1025,21 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_110px] gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="formStage" class="block text-xs font-semibold text-zinc-300 mb-1.5">Этап турнира</label>
+            <select id="formStage" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500"></select>
+          </div>
           <div>
             <label for="formOpponent" class="block text-xs font-semibold text-zinc-300 mb-1.5">Соперник</label>
-            <input id="formOpponent" type="text" placeholder="Например: NAVI" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+            <input id="formOpponent" type="text" placeholder="Например: NAVI (navi)" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+            <p class="text-[11px] text-zinc-500 mt-1">Тег подтянется автоматически из скобок.</p>
           </div>
-          <div>
-            <label for="formOpponentTag" class="block text-xs font-semibold text-zinc-300 mb-1.5">Тег</label>
-            <input id="formOpponentTag" type="text" placeholder="navi" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
-          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Цвет полосы в календаре</label>
+          <div id="formAccentPicker" class="flex items-center gap-1.5 flex-wrap"></div>
         </div>
 
         <div>
@@ -1325,6 +1370,8 @@
       let fbMediaSettingsRef = null;
       let fbRatesRef = null;
       let fbTariffsRef = null;
+      let fbPublicBdaysRef = null;
+      let fbContentPlanRef = null;
 
       const MONTHS_RU = [
         'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
@@ -1572,6 +1619,67 @@
           hint: 'Организаторы выдают расписание в день матча (TBA).'
         }
       };
+
+      // Этапы турнира: возврат поля stage, которое уже приходит из старой базы
+      const EVENT_STAGES = ['', 'Квалификация', 'Групповой этап', 'Швейцарская система', 'Плей-офф', 'Полуфинал', 'Финал', 'Showmatch'];
+
+      // Легаси-значения stage → человекочитаемый вид
+      const STAGE_ALIASES = {
+        'playoff': 'Плей-офф',
+        'play-off': 'Плей-офф',
+        'плейофф': 'Плей-офф',
+        'qual': 'Квалификация',
+        'qualifier': 'Квалификация',
+        'group': 'Групповой этап',
+        'group stage': 'Групповой этап',
+        'групповая стадия': 'Групповой этап',
+        'final': 'Финал',
+        'grand final': 'Финал'
+      };
+
+      function normalizeStage(raw) {
+        const s = String(raw || '').trim();
+        if (!s || s === '-') return '';
+        const alias = STAGE_ALIASES[s.toLowerCase()];
+        if (alias) return alias;
+        const hit = EVENT_STAGES.find(function (x) { return x && x.toLowerCase() === s.toLowerCase(); });
+        return hit || s;
+      }
+
+      function getStageMeta(stage) {
+        const s = normalizeStage(stage);
+        if (!s) return null;
+        if (s === 'Квалификация') return { label: s, short: 'QUAL', cls: 'bg-sky-500/12 text-sky-200 border-sky-500/40' };
+        if (s === 'Групповой этап') return { label: s, short: 'GROUP', cls: 'bg-indigo-500/12 text-indigo-200 border-indigo-500/40' };
+        if (s === 'Швейцарская система') return { label: s, short: 'SWISS', cls: 'bg-purple-500/12 text-purple-200 border-purple-500/40' };
+        if (s === 'Плей-офф') return { label: s, short: 'PLAYOFF', cls: 'bg-orange-500/12 text-orange-200 border-orange-500/40' };
+        if (s === 'Полуфинал') return { label: s, short: 'SEMI', cls: 'bg-amber-500/12 text-amber-200 border-amber-500/40' };
+        if (s === 'Финал') return { label: s, short: 'FINAL', cls: 'bg-yellow-500/15 text-yellow-100 border-yellow-500/45' };
+        if (s === 'Showmatch') return { label: s, short: 'SHOW', cls: 'bg-pink-500/12 text-pink-200 border-pink-500/40' };
+        return { label: s, short: s.slice(0, 6).toUpperCase(), cls: 'bg-zinc-700/35 text-zinc-200 border-zinc-600/60' };
+      }
+
+      // Цвет полосы турнира: 'auto' → по составу, иначе выбранный акцент
+      const EVENT_ACCENTS = {
+        auto: { label: 'Авто (по составу)', border: '', dot: '' },
+        red: { label: 'Красный', border: 'border-l-red-500', dot: 'bg-red-500' },
+        orange: { label: 'Оранжевый', border: 'border-l-orange-500', dot: 'bg-orange-500' },
+        amber: { label: 'Жёлтый', border: 'border-l-amber-400', dot: 'bg-amber-400' },
+        emerald: { label: 'Зелёный', border: 'border-l-emerald-500', dot: 'bg-emerald-500' },
+        sky: { label: 'Голубой', border: 'border-l-sky-500', dot: 'bg-sky-500' },
+        violet: { label: 'Фиолетовый', border: 'border-l-violet-500', dot: 'bg-violet-500' }
+      };
+
+      function getEventAccentClass(ev) {
+        const key = (ev && ev.accent) || 'auto';
+        const acc = EVENT_ACCENTS[key];
+        if (acc && key !== 'auto') return acc.border;
+        return getRosterMeta(ev && ev.roster).barCls;
+      }
+
+      function canSeeInternalNotes() {
+        return Boolean(state.authUser);
+      }
 
       const ROLE_LABELS = {
         admin: { label: 'Администратор', badgeCls: 'bg-amber-500/20 text-amber-300 border-amber-500/45' },
@@ -1835,7 +1943,7 @@
         firebaseConnected: false,
         initialLoadDone: false,
         rtdbNode: 'events',
-        hubView: 'casts', // 'casts' | 'tasks' | 'finance' | 'media'
+        hubView: 'casts', // 'casts' | 'tasks' | 'content' | 'finance' | 'media'
         view: 'calendar',
         year: nowInit.getFullYear(),
         month: nowInit.getMonth(),
@@ -1853,11 +1961,13 @@
         birthdays: [],
         subscriptions: [],
         expenses: [],
+        contentPlan: [], // /contentPlan — календарь постов и рубрик
         mediaSettings: null,
         rates: { USD: 95, EUR: 103 },
         tariffs: null, // пользовательские тарифы из /financeSettings/tariffs (null → DEFAULT_TARIFFS)
         daySummaryDate: TODAY_STR,
         selectedEventId: null,
+        clipboardEvent: null, // копия турнира для вставки кликом по дню
         dragPayload: null
       };
 
@@ -2185,7 +2295,8 @@
           casterNote: raw.casterNote || raw.caster_note || raw.comment || '',
           status: status,
           casted: Boolean(raw.casted),
-          stage: raw.stage || '',
+          stage: normalizeStage(raw.stage),
+          accent: EVENT_ACCENTS[raw.accent] ? raw.accent : 'auto',
           format: format,
           series: series,
           opponent: opponent,
@@ -2446,8 +2557,38 @@
         });
       }
 
+      // Гостям отдаём только «безопасную» проекцию ДР: без года рождения и заметок
+      function subscribePublicBirthdays() {
+        if (!fbDb || state.authUser || fbPublicBdaysRef) return;
+        fbPublicBdaysRef = fbDb.ref('birthdays');
+        fbPublicBdaysRef.on('value', function (snap) {
+          const val = snap.val() || {};
+          state.birthdays = Object.keys(val).map(function (k) {
+            const item = val[k] && typeof val[k] === 'object' ? val[k] : {};
+            return {
+              id: k,
+              name: String(item.name || ''),
+              group: item.group || 'main',
+              day: parseInt(item.day, 10) || 1,
+              month: parseInt(item.month, 10) || 1,
+              year: '',
+              note: ''
+            };
+          });
+          renderAll();
+        }, function () {});
+      }
+
+      function unsubscribePublicBirthdays() {
+        if (fbPublicBdaysRef) {
+          fbPublicBdaysRef.off();
+          fbPublicBdaysRef = null;
+        }
+      }
+
       function subscribeToOrgData() {
         if (!fbDb || !state.authUser) return;
+        unsubscribePublicBirthdays();
         if (fbTasksRef) fbTasksRef.off();
         if (fbBirthdaysRef) fbBirthdaysRef.off();
         if (fbSubsRef) fbSubsRef.off();
@@ -2523,6 +2664,21 @@
           cacheTariffs();
           renderAll();
         }, function () {});
+
+        // Контент-план (/contentPlan)
+        fbContentPlanRef = fbDb.ref('contentPlan');
+        fbContentPlanRef.on('value', function (snap) {
+          const val = snap.val() || {};
+          state.contentPlan = Object.keys(val).map(function (k) {
+            const item = val[k] && typeof val[k] === 'object' ? val[k] : {};
+            return Object.assign({
+              id: k, date: '', platform: 'telegram', category: '', title: '',
+              text: '', status: 'idea', assignee: '', link: '', note: ''
+            }, item, { id: k });
+          });
+          if (state.hubView === 'content') renderHubView();
+          else renderHubTabs();
+        }, function () {});
       }
 
       function unsubscribeOrgData() {
@@ -2533,10 +2689,12 @@
         if (fbMediaSettingsRef) fbMediaSettingsRef.off();
         if (fbRatesRef) fbRatesRef.off();
         if (fbTariffsRef) fbTariffsRef.off();
+        if (fbContentPlanRef) fbContentPlanRef.off();
         state.tasks = [];
         state.birthdays = [];
         state.subscriptions = [];
         state.expenses = [];
+        state.contentPlan = [];
         state.mediaSettings = null;
         state.rates = { USD: 95, EUR: 103 };
         state.tariffs = null;
@@ -2610,6 +2768,8 @@
 
           // Subscribe live to RTDB right away (public read)
           subscribeToRtdbNode(state.rtdbNode);
+          // Гости видят дни рождения без приватных полей
+          subscribePublicBirthdays();
 
           fbAuth.onAuthStateChanged(function (user) {
             if (user) {
@@ -2624,6 +2784,7 @@
               state.assignedRole = null;
               if (fbRolesRef) fbRolesRef.off();
               unsubscribeOrgData();
+              subscribePublicBirthdays();
               updateDbStatusBadge(state.firebaseConnected ? 'live' : 'demo', state.firebaseConnected ? 'Firebase · Гость (чтение)' : 'Подключение...');
               renderAll();
             }
@@ -3054,6 +3215,9 @@
         const finBtn = document.getElementById('toggleFinanceBtn');
         const finLabel = document.getElementById('toggleFinanceLabel');
         const finSec = document.getElementById('financeSection');
+        // Гостю статистика кастов не нужна: он не отмечает статусы
+        const kpiSec = document.getElementById('kpiSection');
+        if (kpiSec) kpiSec.classList.toggle('hidden', !state.authUser);
 
         // Auth button & Admin button
         if (state.authUser) {
@@ -3093,7 +3257,7 @@
 
         if (finPageBtn) finPageBtn.classList.toggle('hidden', !canAccessOrgFinance());
         if (calModeWrap) calModeWrap.classList.toggle('hidden', !state.authUser);
-        if (bdayLayerBtn) bdayLayerBtn.classList.toggle('hidden', !state.authUser);
+        if (bdayLayerBtn) bdayLayerBtn.classList.remove('hidden');
 
         if (canManageEvents()) {
           addBtn.classList.remove('hidden');
@@ -3332,7 +3496,7 @@
           html += '<div class="flex items-center gap-2 min-w-0 flex-wrap">';
           html += '<span class="shrink-0">' + ro.iconSvg + '</span>';
           html += '<span class="text-xs font-semibold text-white truncate">' + escapeHtml(ev.title) + '</span>';
-          if (ev.opponent) html += '<span class="text-[11px] text-zinc-400">vs ' + escapeHtml(ev.opponent) + (ev.opponentTag ? ' (' + escapeHtml(ev.opponentTag) + ')' : '') + '</span>';
+          if (ev.opponent) html += '<span class="text-[11px] text-zinc-400">vs ' + escapeHtml(ev.opponent) + '</span>';
           html += '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ' + st.badgeCls + '">' + st.fullLabel + '</span>';
           if (canFinance && tf.id !== 'none' && tf.id !== 'off') {
             const parts = getEventPayoutBreakdown(ev);
@@ -3433,14 +3597,14 @@
         const countEl = document.getElementById('birthdaysCountPill');
         if (!listEl || !countEl) return;
 
-        // Guests see a tidy placeholder instead of the list (data loads only after sign-in)
-        if (!state.authUser) {
+        // Гости тоже видят дни рождения — без возраста и заметок
+        if (!state.authUser && !state.birthdays.length) {
           countEl.textContent = '—';
           const allBtn = document.getElementById('openBirthdaysModalBtn');
           if (allBtn) allBtn.classList.add('hidden');
           listEl.innerHTML = '<div class="text-center px-2 py-5">' +
-            '<div class="mx-auto w-10 h-10 rounded-xl bg-surface-950 border border-zinc-800 flex items-center justify-center text-amber-400/70 mb-2"><i data-lucide="lock" class="w-4 h-4"></i></div>' +
-            '<p class="text-[11px] text-zinc-500 leading-snug">Войдите через Firebase,<br>чтобы видеть ближайшие ДР.</p>' +
+            '<div class="mx-auto w-10 h-10 rounded-xl bg-surface-950 border border-zinc-800 flex items-center justify-center text-amber-400/70 mb-2"><i data-lucide="cake" class="w-4 h-4"></i></div>' +
+            '<p class="text-[11px] text-zinc-500 leading-snug">Ближайшие дни рождения<br>скоро появятся.</p>' +
             '</div>';
           return;
         }
@@ -3458,7 +3622,7 @@
           countEl.textContent = '0';
           listEl.innerHTML = '<div class="text-center px-2 py-6">' +
             '<div class="mx-auto w-10 h-10 rounded-xl bg-surface-950 border border-zinc-800 flex items-center justify-center text-zinc-600 mb-2"><i data-lucide="cake" class="w-4 h-4"></i></div>' +
-            '<p class="text-[11px] text-zinc-500 leading-snug">Пока никого нет.<br>Добавьте игроков и стафф через «Все ДР».</p>' +
+            '<p class="text-[11px] text-zinc-500 leading-snug">' + (canSeeInternalNotes() ? 'Пока никого нет.<br>Добавьте игроков и стафф через «Все ДР».' : 'Ближайшие дни рождения<br>скоро появятся.') + '</p>' +
             '</div>';
           return;
         }
@@ -3487,10 +3651,10 @@
             : (isNear ? 'bg-amber-500/20 text-amber-100 border-amber-500/50' : 'bg-surface-800 text-zinc-200 border-zinc-700');
           const whenCls = isToday ? 'text-red-300' : (isNear ? 'text-amber-300' : 'text-zinc-400');
           const ageNum = b.year ? (b.targetYear - parseInt(b.year, 10)) : null;
-          const ageStr = (ageNum && ageNum > 0) ? (ageNum + ' лет') : '';
+          const ageStr = (ageNum && ageNum > 0 && canSeeInternalNotes()) ? (ageNum + ' лет') : '';
           const monthShort = (MONTHS_GEN_RU[(parseInt(b.month, 10) || 1) - 1] || '');
 
-          html += '<button type="button" data-open-bdays="1" title="' + escapeHtml(b.name) + ' · ' + b.day + ' ' + monthShort + (b.note ? ' · ' + escapeHtml(b.note) : '') + '"';
+          html += '<button type="button" data-open-bdays="1" title="' + escapeHtml(b.name) + ' · ' + b.day + ' ' + monthShort + (canSeeInternalNotes() && b.note ? ' · ' + escapeHtml(b.note) : '') + '"';
           html += ' class="w-full text-left rounded-xl border px-2 py-2 transition-colors group ' + rowCls + '">';
           html += '<div class="flex items-center gap-2.5">';
           html += '<div class="w-9 h-9 rounded-lg border flex flex-col items-center justify-center shrink-0 ' + dateCls + '">';
@@ -3533,12 +3697,13 @@
         });
 
         let html = '';
+        const guestView = !canSeeInternalNotes();
         sorted.forEach(function (b) {
           const age = b.year ? (' · исполнится ' + (b.targetYear - parseInt(b.year, 10))) : '';
           html += '<div class="bg-surface-950 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">';
           html += '<div class="min-w-0">';
           html += '<div class="flex items-center gap-2 flex-wrap"><strong class="text-white">🎂 ' + escapeHtml(b.name) + '</strong><span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[10px]">' + getGroupLabel(b.group) + '</span></div>';
-          html += '<div class="text-zinc-400 text-[11px] mt-0.5">' + clampBirthdayDay(b.day, b.month, b.targetYear) + ' ' + (MONTHS_GEN_RU[(parseInt(b.month, 10) || 1) - 1] || '') + age + (b.daysLeft <= 0 ? ' · <strong class="text-red-400">Сегодня!</strong>' : (' · через ' + b.daysLeft + ' дн.')) + (b.note ? (' · ' + escapeHtml(b.note)) : '') + '</div>';
+          html += '<div class="text-zinc-400 text-[11px] mt-0.5">' + clampBirthdayDay(b.day, b.month, b.targetYear) + ' ' + (MONTHS_GEN_RU[(parseInt(b.month, 10) || 1) - 1] || '') + (guestView ? '' : age) + (b.daysLeft <= 0 ? ' · <strong class="text-red-400">Сегодня!</strong>' : (' · через ' + b.daysLeft + ' дн.')) + (!guestView && b.note ? (' · ' + escapeHtml(b.note)) : '') + '</div>';
           html += '</div>';
           if (canManageEvents()) {
             html += '<button type="button" data-delete-bday="' + escapeHtml(b.id) + '" class="text-zinc-500 hover:text-red-400 font-bold px-1.5" title="Удалить">✕</button>';
@@ -3614,7 +3779,8 @@
 
         const bBtn = document.getElementById('toggleBirthdaysLayerBtn');
         if (bBtn) {
-          bBtn.className = (state.authUser ? 'inline-flex ' : 'hidden ') + 'items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors ' + (
+          bBtn.classList.remove('hidden');
+          bBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors ' + (
             state.showBirthdaysLayer
               ? 'bg-amber-500/20 border-amber-500/50 text-amber-200'
               : 'bg-surface-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'
@@ -3671,8 +3837,8 @@
 
           html += '<div class="flex flex-col gap-1 overflow-y-auto custom-scroll max-h-[106px]">';
 
-          // Birthdays layer
-          if (state.authUser && state.showBirthdaysLayer) {
+          // Birthdays layer (гости видят только имя и дату)
+          if (state.showBirthdaysLayer) {
             const dayBdays = state.birthdays.filter(function (b) {
               return clampBirthdayDay(b.day, b.month, cy) === cd && (parseInt(b.month, 10) || 1) === (cm + 1);
             });
@@ -3689,14 +3855,19 @@
               const gt = getGameTypeMeta(ev.gameType);
               const strike = ev.status === 'cannot' ? 'line-through decoration-red-400/70' : '';
               const borderStyle = gt.dashed ? 'border-dashed' : 'border-solid';
+              const accentCls = getEventAccentClass(ev);
+              const stageMeta = getStageMeta(ev.stage);
               const payout = getEventPayout(ev);
               const dragAttrs = canAdd ? (' draggable="true" data-drag-type="event" data-drag-id="' + escapeHtml(ev.id) + '" title="Перетащите на другой день для переноса даты"') : '';
 
-              html += '<button type="button"' + dragAttrs + ' data-open-event="' + escapeHtml(ev.id) + '" class="w-full text-left px-1.5 py-1 rounded-md border ' + borderStyle + ' border-l-[3px] ' + ro.barCls + ' ' + st.chipBg + ' transition-all text-[11px] leading-tight ' + (canAdd ? 'cursor-grab active:cursor-grabbing' : '') + '">';
+              html += '<button type="button"' + dragAttrs + ' data-open-event="' + escapeHtml(ev.id) + '" class="w-full text-left px-1.5 py-1 rounded-md border ' + borderStyle + ' border-l-[3px] ' + accentCls + ' ' + st.chipBg + ' transition-all text-[11px] leading-tight ' + (canAdd ? 'cursor-grab active:cursor-grabbing' : '') + '">';
               html += '<div class="flex items-center justify-between gap-1">';
               html += '<span class="inline-flex items-center gap-1 min-w-0">' + ro.iconSvg + '<span class="font-semibold truncate ' + strike + '">' + (gt.dashed ? gt.shortTag + ' ' : '') + escapeHtml(ev.title) + '</span></span>';
               html += '<span class="shrink-0 font-bold text-[10px]">' + st.icon + '</span>';
               html += '</div>';
+              if (stageMeta) {
+                html += '<div class="mt-0.5"><span class="inline-block px-1 rounded border text-[9px] font-bold uppercase tracking-wide ' + stageMeta.cls + '">' + escapeHtml(stageMeta.short) + '</span></div>';
+              }
               html += '<div class="flex items-center justify-between gap-1 mt-0.5 text-[10px] opacity-85">';
               const seriesTag = getEventSeriesCount(ev) > 1
                 ? ev.series.map(function (s) { return escapeHtml(String(s.format || '—').toUpperCase()); }).join('+')
@@ -3705,9 +3876,6 @@
               html += '<span class="shrink-0 flex items-center gap-1">';
               if (canSeeFinance() && payout > 0) {
                 html += '<span class="font-bold text-emerald-300">' + formatRub(payout) + '</span>';
-              }
-              if (ev.opponentTag) {
-                html += '<span class="px-1 rounded bg-zinc-900/70 border border-zinc-700/60 font-semibold lowercase">' + escapeHtml(ev.opponentTag) + '</span>';
               }
               if (ev.link) {
                 html += '<span title="Есть ссылка на турнир">🔗</span>';
@@ -3765,12 +3933,16 @@
           const tf = getEventTariffMeta(ev);
           const payout = getEventPayout(ev);
 
-          html += '<div class="bg-surface-900 border ' + (gt.dashed ? 'border-dashed border-zinc-700' : 'border-zinc-800/90') + ' hover:border-red-500/40 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 transition-colors">';
+          html += '<div class="bg-surface-900 border ' + (gt.dashed ? 'border-dashed border-zinc-700' : 'border-zinc-800/90') + ' border-l-4 ' + getEventAccentClass(ev) + ' hover:border-red-500/40 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 transition-colors">';
           html += '<div class="space-y-1.5 min-w-0 flex-1">';
           html += '<div class="flex items-center gap-1.5 flex-wrap">';
           html += '<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + ro.badgeCls + '">' + ro.iconSvg + ro.fullLabel + '</span>';
           html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + st.badgeCls + '">' + st.icon + ' ' + st.fullLabel + '</span>';
           html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + gt.badgeCls + '">' + gt.shortTag + ' ' + gt.label + '</span>';
+          const lvStage = getStageMeta(ev.stage);
+          if (lvStage) {
+            html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + lvStage.cls + '">' + escapeHtml(lvStage.label) + '</span>';
+          }
           if (canSeeFinance() && tf.id !== 'none' && tf.id !== 'off') {
             const parts = getEventPayoutBreakdown(ev);
             if (parts.length > 1) {
@@ -3790,7 +3962,7 @@
           }
           html += '<span class="text-xs text-zinc-400 font-medium">' + formatDateRange(ev.startDate, ev.endDate) + (ev.time ? ' · ' + escapeHtml(ev.time) : '') + '</span>';
           if (ev.opponent) {
-            html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-zinc-900 text-zinc-200 border-zinc-700">vs ' + escapeHtml(ev.opponent) + (ev.opponentTag ? ' <span class="text-zinc-500 lowercase">(' + escapeHtml(ev.opponentTag) + ')</span>' : '') + '</span>';
+            html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-zinc-900 text-zinc-200 border-zinc-700">vs ' + escapeHtml(ev.opponent) + '</span>';
           }
           html += '</div>';
 
@@ -3801,7 +3973,7 @@
           }
           html += '</div>';
 
-          if (ev.managerNote || ev.casterNote || (state.showFinance && ev.tariffReason) || (canSeeFinance() && eventHasFinance(ev))) {
+          if (canSeeInternalNotes() && (ev.managerNote || ev.casterNote || (state.showFinance && ev.tariffReason) || (canSeeFinance() && eventHasFinance(ev)))) {
             html += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">';
             if (ev.managerNote) {
               html += '<p class="text-xs text-red-200/90 bg-red-950/35 border border-red-800/35 rounded-lg px-2.5 py-1.5"><span class="text-red-400 font-semibold">Менеджер:</span> ' + escapeHtml(ev.managerNote) + '</p>';
@@ -3883,12 +4055,16 @@
             const seriesTag = ev.series.map(function (s) { return String(s.format || '').toUpperCase(); }).filter(Boolean).join('+');
             html += '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border border-zinc-600/70 bg-zinc-800/80 text-zinc-300" title="Несколько серий в одном турнире">' + escapeHtml(seriesTag || ('серий: ' + ev.series.length)) + '</span>';
           }
+          const qStage = getStageMeta(ev.stage);
+          if (qStage) {
+            html += '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ' + qStage.cls + '">' + escapeHtml(qStage.label) + '</span>';
+          }
           html += '<span class="text-[11px] text-zinc-400 shrink-0">' + formatDateRange(ev.startDate, ev.endDate) + '</span>';
           if (canSeeFinance() && payout > 0) {
             html += '<span class="text-[11px] font-bold text-emerald-400 shrink-0">· ' + formatRub(payout) + '</span>';
           }
           html += '</div>';
-          if (ev.managerNote || ev.casterNote) {
+          if (canSeeInternalNotes() && (ev.managerNote || ev.casterNote)) {
             html += '<div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5 text-[11px]">';
             if (ev.managerNote) {
               html += '<span class="text-red-300/90 truncate max-w-md">📋 Менеджер: ' + escapeHtml(ev.managerNote) + '</span>';
@@ -3954,11 +4130,12 @@
 
       /* ---------- Hub: 4 календаря и мост к hub-views.js ---------- */
 
-      const HUB_VIEWS = ['casts', 'tasks', 'finance', 'media'];
+      const HUB_VIEWS = ['casts', 'tasks', 'content', 'finance', 'media'];
 
       const HUB_TAB_META = {
         casts: { label: 'Касты', icon: 'swords', tint: 'red' },
         tasks: { label: 'Задачи', icon: 'clipboard-list', tint: 'amber' },
+        content: { label: 'Контент', icon: 'send', tint: 'sky' },
         finance: { label: 'Траты', icon: 'wallet', tint: 'emerald' },
         media: { label: 'Медиа', icon: 'image', tint: 'violet' }
       };
@@ -3966,9 +4143,17 @@
       function canAccessHubView(view) {
         if (view === 'casts') return true;
         if (view === 'tasks') return !!state.authUser;
+        if (view === 'content') return !!state.authUser;
         if (view === 'finance') return canAccessOrgFinance();
         if (view === 'media') return canUseMediaStudio();
         return false;
+      }
+
+      // Контент-план: писать могут менеджер, SMM и админ, читать — любой вошедший
+      function canEditContentPlan() {
+        if (!state.authUser) return false;
+        if (isAdminUser()) return true;
+        return state.assignedRole === 'manager' || state.assignedRole === 'smm';
       }
 
       function switchHubView(view) {
@@ -3998,7 +4183,8 @@
         renderAll();
       }
 
-      function renderHubTabs() {        const tabBtns = document.querySelectorAll('[data-hub-tab]');
+      function renderHubTabs() {
+        const tabBtns = document.querySelectorAll('[data-hub-tab]');
         tabBtns.forEach(function (btn) {
           const key = btn.getAttribute('data-hub-tab');
           const meta = HUB_TAB_META[key] || HUB_TAB_META.casts;
@@ -4019,6 +4205,7 @@
             const colorMap = {
               casts: active ? '#ffffff' : '#f87171',
               tasks: active ? '#ffffff' : '#fbbf24',
+              content: active ? '#ffffff' : '#38bdf8',
               finance: active ? '#ffffff' : '#34d399',
               media: active ? '#ffffff' : '#a78bfa'
             };
@@ -4049,6 +4236,8 @@
           count = state.tasks.filter(function (t) { return !t.done; }).length;
         } else if (key === 'casts') {
           count = state.events.filter(function (ev) { return eventInMonth(ev, state.year, state.month); }).length;
+        } else if (key === 'content') {
+          count = (state.contentPlan || []).filter(function (item) { return item.status !== 'published'; }).length;
         } else if (key === 'finance') {
           count = (state.expenses || []).filter(function (e) { return e.status !== 'paid'; }).length;
         } else if (key === 'media') {
@@ -4068,11 +4257,12 @@
         const sections = {
           casts: document.getElementById('hubCastsSection'),
           tasks: document.getElementById('hubTasksSection'),
+          content: document.getElementById('hubContentSection'),
           finance: document.getElementById('hubFinanceSection'),
           media: document.getElementById('hubMediaSection')
         };
 
-        ['casts', 'tasks', 'finance', 'media'].forEach(function (v) {
+        ['casts', 'tasks', 'content', 'finance', 'media'].forEach(function (v) {
           const sec = sections[v];
           if (sec) sec.classList.toggle('hidden', state.hubView !== v);
         });
@@ -4100,6 +4290,7 @@
               canAccessOrgFinance: canAccessOrgFinance,
               canSeeFinance: canSeeFinance,
               canUseMediaStudio: canUseMediaStudio,
+              canEditContentPlan: canEditContentPlan,
               formatRub: formatRub,
               escapeHtml: escapeHtml,
               toast: showToast,
@@ -4112,11 +4303,56 @@
               openExpense: function () { window.location.href = 'finance.html'; },
               goFinance: function () { window.location.href = 'finance.html'; },
               toast: showToast,
-              saveMediaSettings: function (settings) { persistMediaSettings(settings); }
+              saveMediaSettings: function (settings) { persistMediaSettings(settings); },
+              saveContent: function (item) { saveContentItem(item); },
+              deleteContent: function (id) { deleteContentItem(id); }
             }
           };
         }
         return hubBridge;
+      }
+
+      // Контент-план: сохранение и удаление (менеджер / SMM / админ)
+      function saveContentItem(item) {
+        if (!canEditContentPlan()) {
+          showToast('Контент-план редактируют менеджер и SMM', 'error');
+          return;
+        }
+        if (!fbDb) {
+          showToast('Нет подключения к базе', 'error');
+          return;
+        }
+        const id = item.id || ('post_' + Date.now());
+        const rec = Object.assign({}, item, {
+          id: id,
+          date: item.date || TODAY_STR,
+          updatedAt: new Date().toISOString(),
+          updatedBy: state.authUser ? state.authUser.email : ''
+        });
+        if (!Array.isArray(state.contentPlan)) state.contentPlan = [];
+        const idx = state.contentPlan.findIndex(function (x) { return x.id === id; });
+        if (idx === -1) state.contentPlan.push(rec);
+        else state.contentPlan[idx] = Object.assign({}, state.contentPlan[idx], rec);
+
+        fbDb.ref('contentPlan/' + id).set(rec).then(function () {
+          showToast('Пост сохранён');
+          if (state.hubView === 'content') renderHubView();
+        }).catch(function (err) {
+          showToast('Ошибка сохранения поста: ' + (err && err.message ? err.message : ''), 'error');
+        });
+      }
+
+      function deleteContentItem(id) {
+        if (!canEditContentPlan() || !id) return;
+        state.contentPlan = (state.contentPlan || []).filter(function (x) { return x.id !== id; });
+        if (fbDb) {
+          fbDb.ref('contentPlan/' + id).remove().then(function () {
+            showToast('Пост удалён');
+          }).catch(function (err) {
+            showToast('Ошибка удаления: ' + (err && err.message ? err.message : ''), 'error');
+          });
+        }
+        if (state.hubView === 'content') renderHubView();
       }
 
       function persistMediaSettings(settings) {
@@ -4214,7 +4450,7 @@
         const st = getStatusMeta(ev.status);
         const gt = getGameTypeMeta(ev.gameType);
 
-        document.getElementById('detailHeaderAccent').className = 'h-1.5 w-full ' + ro.accentBg;
+        document.getElementById('detailHeaderAccent').className = 'h-1.5 w-full ' + (EVENT_ACCENTS[ev.accent] && ev.accent !== 'auto' ? EVENT_ACCENTS[ev.accent].dot : ro.accentBg);
 
         const roBadge = document.getElementById('detailRosterBadge');
         roBadge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full border ' + ro.badgeCls;
@@ -4227,6 +4463,16 @@
         const typeBadge = document.getElementById('detailTypeBadge');
         typeBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full border ' + gt.badgeCls;
         typeBadge.textContent = gt.shortTag + ' ' + gt.label;
+
+        const stgBadge = document.getElementById('detailStageBadge');
+        const stgMeta = getStageMeta(ev.stage);
+        if (stgMeta) {
+          stgBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full border ' + stgMeta.cls;
+          stgBadge.textContent = stgMeta.label;
+          stgBadge.classList.remove('hidden');
+        } else {
+          stgBadge.classList.add('hidden');
+        }
 
         document.getElementById('detailTitle').textContent = ev.title;
         document.getElementById('detailDates').textContent = formatDateRange(ev.startDate, ev.endDate);
@@ -4346,6 +4592,10 @@
         cstInput.disabled = !editCst;
         cstSaveBtn.classList.toggle('hidden', !editCst);
         cstModeBadge.textContent = editCst ? 'Редактирование доступно' : 'Поле кастера (только чтение)';
+
+        // Гость не видит внутренние заметки: там бывают личные данные и договорённости
+        const notesBlock = document.getElementById('detailNotesBlock');
+        if (notesBlock) notesBlock.classList.toggle('hidden', !canSeeInternalNotes());
 
         const mgrActions = document.getElementById('detailManagerActions');
         mgrActions.classList.toggle('hidden', !canManageEvents());
@@ -4476,7 +4726,6 @@
       function renderDetailMatchFinance(ev, allowMark) {
         const e = ev || {};
         const fin = getEventFinance(e);
-
         const fmtSel = document.getElementById('detailFormat');
         if (fmtSel) {
           const formats = getMatchFormats();
@@ -4495,8 +4744,24 @@
 
         const opp = document.getElementById('detailOpponent');
         if (opp) { opp.value = e.opponent || ''; opp.disabled = !allowMark; }
-        const oppTag = document.getElementById('detailOpponentTag');
-        if (oppTag) { oppTag.value = e.opponentTag || ''; oppTag.disabled = !allowMark; }
+
+        const stageSel = document.getElementById('detailStage');
+        if (stageSel) {
+          const cur = normalizeStage(e.stage);
+          let opts = '<option value="">— не указан —</option>';
+          EVENT_STAGES.forEach(function (st) {
+            if (!st) return;
+            opts += '<option value="' + escapeHtml(st) + '"' + (st === cur ? ' selected' : '') + '>' + escapeHtml(st) + '</option>';
+          });
+          if (cur && EVENT_STAGES.indexOf(cur) === -1) {
+            opts += '<option value="' + escapeHtml(cur) + '" selected>' + escapeHtml(cur) + '</option>';
+          }
+          stageSel.innerHTML = opts;
+          stageSel.disabled = !allowMark;
+        }
+
+        detailAccentDraft = EVENT_ACCENTS[e.accent] ? e.accent : 'auto';
+        renderDetailAccentPicker(allowMark);
 
         const curSel = document.getElementById('detailFinCurrency');
         if (curSel) { curSel.value = fin.currency; curSel.disabled = !allowMark; }
@@ -4513,6 +4778,28 @@
         if (saveBtn) saveBtn.classList.toggle('hidden', !allowMark);
 
         updateDetailFinanceSummary();
+      }
+
+      // Палитра акцента в модалке деталей
+      let detailAccentDraft = 'auto';
+
+      function renderDetailAccentPicker(allowEdit) {
+        const wrap = document.getElementById('detailAccentPicker');
+        if (!wrap) return;
+        let html = '';
+        Object.keys(EVENT_ACCENTS).forEach(function (key) {
+          const acc = EVENT_ACCENTS[key];
+          const active = detailAccentDraft === key;
+          const swatch = key === 'auto'
+            ? '<span class="w-3.5 h-3.5 rounded-full border border-zinc-500 bg-gradient-to-br from-red-500 to-zinc-300"></span>'
+            : '<span class="w-3.5 h-3.5 rounded-full ' + acc.dot + '"></span>';
+          html += '<button type="button" data-detail-accent="' + escapeHtml(key) + '"' + (allowEdit ? '' : ' disabled') +
+            ' title="' + escapeHtml(acc.label) + '" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-semibold transition-colors ' +
+            (active ? 'border-red-500/60 bg-red-600/15 text-red-100' : 'border-zinc-700 bg-surface-950 text-zinc-400 hover:text-zinc-200') +
+            (allowEdit ? '' : ' opacity-60 cursor-not-allowed') + '">' +
+            swatch + escapeHtml(key === 'auto' ? 'Авто' : acc.label) + '</button>';
+        });
+        wrap.innerHTML = html;
       }
 
       // Пересчёт сводки «призовые / расходы / выплата / маржа» по полям формы
@@ -4786,12 +5073,99 @@
         renderTariffsEditor();
       }
 
+      // ---------- Копирование турнира ----------
+
+      // Копия турнира на новую дату: деньги, заметки и статус не переносим
+      function makeEventCopy(ev, dateStr) {
+        const span = ev.endDate && ev.endDate > ev.startDate ? Math.max(0, diffDaysBetween(ev.startDate, ev.endDate)) : 0;
+        const payload = {
+          title: ev.title,
+          roster: ev.roster,
+          gameType: ev.gameType,
+          time: ev.time,
+          format: ev.format,
+          stage: ev.stage,
+          accent: ev.accent,
+          series: Array.isArray(ev.series) ? ev.series.map(function (s) { return Object.assign({}, s); }) : [],
+          opponent: ev.opponent,
+          opponentTag: ev.opponentTag,
+          tariff: ev.tariff,
+          gamesCount: ev.gamesCount,
+          tariffReason: '',
+          link: ev.link,
+          managerNote: '',
+          casterNote: '',
+          finance: null,
+          startDate: dateStr,
+          endDate: span > 0 ? addDaysToDateStr(dateStr, span) : dateStr,
+          status: 'pending',
+          casted: false
+        };
+        return normalizeEvent(payload, 'ev-' + Date.now() + '-' + Math.floor(Math.random() * 10000));
+      }
+
+      function startCopyPaste(ev) {
+        if (!ev || !canManageEvents()) return;
+        state.clipboardEvent = {
+          title: ev.title,
+          startDate: ev.startDate,
+          endDate: ev.endDate,
+          data: JSON.parse(JSON.stringify({
+            title: ev.title, roster: ev.roster, gameType: ev.gameType, time: ev.time,
+            format: ev.format, stage: ev.stage, accent: ev.accent, series: ev.series,
+            opponent: ev.opponent, opponentTag: ev.opponentTag, tariff: ev.tariff,
+            gamesCount: ev.gamesCount, link: ev.link,
+            startDate: ev.startDate, endDate: ev.endDate
+          }))
+        };
+        const bar = document.getElementById('copyPasteBar');
+        const titleEl = document.getElementById('copyPasteTitle');
+        if (titleEl) titleEl.textContent = ev.title;
+        if (bar) bar.classList.remove('hidden');
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+        closeDetailModal();
+        showToast('Копия готова — кликните по дню календаря, чтобы вставить');
+      }
+
+      function cancelCopyPaste() {
+        state.clipboardEvent = null;
+        const bar = document.getElementById('copyPasteBar');
+        if (bar) bar.classList.add('hidden');
+      }
+
+      function pasteEventToDate(dateStr) {
+        if (!state.clipboardEvent || !canManageEvents()) return false;
+        const src = state.clipboardEvent.data;
+        const copy = makeEventCopy(normalizeEvent(src, 'copy-src'), dateStr);
+        state.events.push(copy);
+        persistEventToBackend(copy);
+        cancelCopyPaste();
+        const parts = String(dateStr).split('-');
+        state.year = parseInt(parts[0], 10);
+        state.month = parseInt(parts[1], 10) - 1;
+        renderAll();
+        showToast('Турнир скопирован на ' + formatDateRange(copy.startDate, copy.endDate));
+        openDetailModal(copy.id);
+        return true;
+      }
+
+      function duplicateEvent(ev) {
+        if (!ev || !canManageEvents()) return;
+        const copy = makeEventCopy(ev, ev.startDate);
+        state.events.push(copy);
+        persistEventToBackend(copy);
+        renderAll();
+        showToast('Создана копия турнира — поправьте дату и детали');
+        openFormModal(copy);
+      }
+
       function openFormModal(eventOrDate) {
         const modal = document.getElementById('formModal');
         const titleEl = document.getElementById('formModalTitle');
 
         fillFormTariffSelect();
         fillFormFormatSelect();
+        fillFormStageSelect();
 
         if (eventOrDate && typeof eventOrDate === 'object') {
           titleEl.textContent = 'Редактировать турнир';
@@ -4801,11 +5175,12 @@
           document.getElementById('formGameType').value = eventOrDate.gameType || 'confirmed';
           document.getElementById('formTime').value = eventOrDate.time || '';
           document.getElementById('formFormat').value = eventOrDate.format || '';
+          document.getElementById('formStage').value = normalizeStage(eventOrDate.stage);
           document.getElementById('formOpponent').value = eventOrDate.opponent || '';
-          document.getElementById('formOpponentTag').value = eventOrDate.opponentTag || '';
           document.getElementById('formTariff').value = eventOrDate.tariff || 'auto';
           document.getElementById('formStartDate').value = eventOrDate.startDate;
-          document.getElementById('formEndDate').value = eventOrDate.endDate || eventOrDate.startDate;
+          setFormMultiDay(eventOrDate.endDate && eventOrDate.endDate > eventOrDate.startDate, eventOrDate.startDate, eventOrDate.endDate);
+          formAccentDraft = EVENT_ACCENTS[eventOrDate.accent] ? eventOrDate.accent : 'auto';
           document.getElementById('formLink').value = eventOrDate.link || '';
           document.getElementById('formManagerNote').value = eventOrDate.managerNote || '';
           document.getElementById('formCasterNote').value = eventOrDate.casterNote || '';
@@ -4826,11 +5201,12 @@
           document.getElementById('formGameType').value = 'confirmed';
           document.getElementById('formTime').value = '';
           document.getElementById('formFormat').value = getMatchFormats()[0] || '';
+          document.getElementById('formStage').value = '';
           document.getElementById('formOpponent').value = '';
-          document.getElementById('formOpponentTag').value = '';
           document.getElementById('formTariff').value = 'auto';
           document.getElementById('formStartDate').value = defaultDate;
-          document.getElementById('formEndDate').value = defaultDate;
+          setFormMultiDay(false, defaultDate, defaultDate);
+          formAccentDraft = 'auto';
           document.getElementById('formLink').value = '';
           document.getElementById('formManagerNote').value = '';
           document.getElementById('formCasterNote').value = '';
@@ -4842,6 +5218,8 @@
         }
 
         renderFormSeries();
+        renderFormAccentPicker();
+        fillFormStageSelect();
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         document.getElementById('formTitle').focus();
@@ -4859,6 +5237,69 @@
         });
         sel.innerHTML = html;
         if (Array.prototype.some.call(sel.options, function (o) { return o.value === current; })) sel.value = current;
+      }
+
+      // Селект этапов турнира
+      function fillFormStageSelect() {
+        const sel = document.getElementById('formStage');
+        if (!sel) return;
+        const current = sel.value || '';
+        let html = '<option value="">— не указан —</option>';
+        EVENT_STAGES.forEach(function (st) {
+          if (!st) return;
+          html += '<option value="' + escapeHtml(st) + '">' + escapeHtml(st) + '</option>';
+        });
+        sel.innerHTML = html;
+        if (current) sel.value = current;
+      }
+
+      // Палитра акцента карточки: авто по составу + 6 цветов
+      let formAccentDraft = 'auto';
+
+      function renderFormAccentPicker() {
+        const wrap = document.getElementById('formAccentPicker');
+        if (!wrap) return;
+        let html = '';
+        Object.keys(EVENT_ACCENTS).forEach(function (key) {
+          const acc = EVENT_ACCENTS[key];
+          const active = formAccentDraft === key;
+          const swatch = key === 'auto'
+            ? '<span class="w-4 h-4 rounded-full border border-zinc-500 bg-gradient-to-br from-red-500 to-zinc-300"></span>'
+            : '<span class="w-4 h-4 rounded-full ' + acc.dot + '"></span>';
+          html += '<button type="button" data-form-accent="' + escapeHtml(key) + '" title="' + escapeHtml(acc.label) + '" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[11px] font-semibold transition-colors ' +
+            (active ? 'border-red-500/60 bg-red-600/15 text-red-100' : 'border-zinc-700 bg-surface-950 text-zinc-400 hover:text-zinc-200 hover:border-zinc-600') + '">' +
+            swatch + escapeHtml(key === 'auto' ? 'Авто' : acc.label) + '</button>';
+        });
+        wrap.innerHTML = html;
+      }
+
+      // Дата окончания показывается только при включённом чекбоксе
+      function syncFormEndDateVisibility() {
+        const cb = document.getElementById('formMultiDay');
+        const wrap = document.getElementById('formEndDateWrap');
+        if (!cb || !wrap) return;
+        wrap.classList.toggle('hidden', !cb.checked);
+      }
+
+      function setFormMultiDay(active, startDate, endDate) {
+        const cb = document.getElementById('formMultiDay');
+        const startEl = document.getElementById('formStartDate');
+        const endEl = document.getElementById('formEndDate');
+        if (!cb || !startEl || !endEl) return;
+        const multi = Boolean(active) && endDate && endDate > (startDate || '');
+        cb.checked = multi;
+        endEl.value = multi ? endDate : (startDate || startEl.value || TODAY_STR);
+        syncFormEndDateVisibility();
+      }
+
+      // «NAVI (navi)» → navi; «Team Spirit» → team
+      function extractOpponentTag(text) {
+        const s = String(text || '').trim();
+        if (!s) return '';
+        const paren = s.match(/\(\s*([^)]+)\s*\)/);
+        if (paren) return paren[1].trim().toLowerCase();
+        const first = s.split(/\s+/)[0] || '';
+        return first.toLowerCase();
       }
 
       // Селект форматов серии в форме турнира
@@ -5288,8 +5729,9 @@
             return;
           }
 
-          const dayCell = e.target.closest('[data-day-cell]');
+          const dayCell = e.target.closest('#calendarGrid [data-day-cell]');
           if (dayCell && canManageEvents()) {
+            if (state.clipboardEvent && pasteEventToDate(dayCell.getAttribute('data-day-cell'))) return;
             openFormModal(dayCell.getAttribute('data-day-cell'));
           }
         });
@@ -5400,6 +5842,16 @@
         }
 
         // Тариф и финансы турнира в модалке деталей
+        const detailAccentWrap = document.getElementById('detailAccentPicker');
+        if (detailAccentWrap) {
+          detailAccentWrap.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-detail-accent]');
+            if (!btn || !canMarkCasterStatus()) return;
+            detailAccentDraft = btn.getAttribute('data-detail-accent') || 'auto';
+            renderDetailAccentPicker(canMarkCasterStatus());
+          });
+        }
+
         document.getElementById('detailFormat').addEventListener('change', function () {
           if (!state.selectedEventId || !canMarkCasterStatus()) return;
           const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
@@ -5427,8 +5879,12 @@
             const v = el ? Number(el.value) : 0;
             return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0;
           };
-          ev.opponent = (document.getElementById('detailOpponent') || {}).value.trim();
-          ev.opponentTag = (document.getElementById('detailOpponentTag') || {}).value.trim();
+          const oppVal = (document.getElementById('detailOpponent') || {}).value || '';
+          ev.opponent = oppVal.trim();
+          ev.opponentTag = extractOpponentTag(oppVal);
+          const stageSel = document.getElementById('detailStage');
+          if (stageSel) ev.stage = normalizeStage(stageSel.value);
+          ev.accent = EVENT_ACCENTS[detailAccentDraft] ? detailAccentDraft : 'auto';
           const finance = {
             currency: (document.getElementById('detailFinCurrency') || {}).value || 'RUB',
             prize: num('detailFinPrize'),
@@ -5467,7 +5923,8 @@
 
         // Модалка настройки тарифов
         const openTariffs = document.getElementById('openTariffsBtn');
-        if (openTariffs) openTariffs.addEventListener('click', openTariffsModal);        document.getElementById('closeTariffsBtn').addEventListener('click', closeTariffsModal);
+        if (openTariffs) openTariffs.addEventListener('click', openTariffsModal);
+        document.getElementById('closeTariffsBtn').addEventListener('click', closeTariffsModal);
         document.getElementById('tariffsModal').addEventListener('click', function (e) {
           if (e.target === this) closeTariffsModal();
         });
@@ -5565,6 +6022,21 @@
           openFormModal(ev);
         });
 
+        document.getElementById('copyEventBtn').addEventListener('click', function () {
+          const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
+          if (!ev) return;
+          startCopyPaste(ev);
+        });
+
+        document.getElementById('duplicateEventBtn').addEventListener('click', function () {
+          const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
+          if (!ev) return;
+          closeDetailModal();
+          duplicateEvent(ev);
+        });
+
+        document.getElementById('cancelCopyPasteBtn').addEventListener('click', cancelCopyPaste);
+
         document.getElementById('deleteEventBtn').addEventListener('click', function () {
           if (!state.selectedEventId || !canManageEvents()) return;
           const targetId = state.selectedEventId;
@@ -5628,17 +6100,19 @@
             const roName = ev.roster === 'academy' ? '[Eclipse Academy]' : '[Eclipse Enforces]';
             // Турнир с несколькими сериями — расписываем каждую с её форматом
             const parts = getEventPayoutBreakdown(ev);
+            const stageMeta = getStageMeta(ev.stage);
+            const stageSuffix = stageMeta ? ' · ' + stageMeta.label : '';
             let line;
             if (parts.length > 1) {
               const detail = parts.map(function (p) {
                 return p.meta.label + (p.count > 1 ? ' ×' + p.count : '') + ' = ' + formatRub(p.sum);
               }).join(' + ');
-              line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' ' + ev.title + ' — ' + detail + ' → ' + formatRub(sum);
+              line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' ' + ev.title + stageSuffix + ' — ' + detail + ' → ' + formatRub(sum);
             } else {
               const tf = getEventTariffMeta(ev);
               const cnt = getEventGamesTotal(ev);
               const cntLabel = cnt > 1 ? ' ×' + cnt : '';
-              line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' ' + ev.title + ' — ' + tf.label + cntLabel + ' = ' + formatRub(sum);
+              line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' ' + ev.title + stageSuffix + ' — ' + tf.label + cntLabel + ' = ' + formatRub(sum);
             }
             if (ev.opponent) line += ' | Соперник: ' + ev.opponent + (ev.opponentTag ? ' (' + ev.opponentTag + ')' : '');
             if (ev.tariffReason) line += ' | Пометка: ' + ev.tariffReason;
@@ -5667,6 +6141,22 @@
           }
         });
 
+        document.getElementById('formMultiDay').addEventListener('change', function () {
+          const startEl = document.getElementById('formStartDate');
+          const endEl = document.getElementById('formEndDate');
+          if (this.checked && endEl && (!endEl.value || endEl.value < startEl.value)) {
+            endEl.value = startEl.value;
+          }
+          syncFormEndDateVisibility();
+        });
+
+        document.getElementById('formAccentPicker').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-form-accent]');
+          if (!btn) return;
+          formAccentDraft = btn.getAttribute('data-form-accent') || 'auto';
+          renderFormAccentPicker();
+        });
+
         document.getElementById('eventForm').addEventListener('submit', function (e) {
           e.preventDefault();
           if (!canManageEvents()) return;
@@ -5676,12 +6166,17 @@
           const gameType = document.getElementById('formGameType').value;
           const time = document.getElementById('formTime').value.trim();
           const format = document.getElementById('formFormat').value;
+          const stage = normalizeStage(document.getElementById('formStage').value);
           const opponent = document.getElementById('formOpponent').value.trim();
-          const opponentTag = document.getElementById('formOpponentTag').value.trim();
           const tariff = document.getElementById('formTariff').value;
           const startDate = document.getElementById('formStartDate').value;
-          let endDate = document.getElementById('formEndDate').value || startDate;
-          if (endDate < startDate) endDate = startDate;
+          const multiDay = document.getElementById('formMultiDay').checked;
+          let endDate = startDate;
+          if (multiDay) {
+            endDate = document.getElementById('formEndDate').value || startDate;
+            if (endDate < startDate) endDate = startDate;
+          }
+          const accent = EVENT_ACCENTS[formAccentDraft] ? formAccentDraft : 'auto';
           const link = document.getElementById('formLink').value.trim();
           const managerNote = document.getElementById('formManagerNote').value.trim();
           const casterNote = document.getElementById('formCasterNote').value.trim();
@@ -5713,8 +6208,10 @@
               existing.gameType = gameType;
               existing.time = time;
               existing.format = series.length ? (series[0].format || format) : format;
+              existing.stage = stage;
+              existing.accent = accent;
               existing.opponent = opponent;
-              existing.opponentTag = opponentTag;
+              existing.opponentTag = extractOpponentTag(opponent);
               existing.tariff = tariff;
               existing.series = series;
               existing.startDate = startDate;
@@ -5734,8 +6231,10 @@
               gameType: gameType,
               time: time,
               format: series.length ? (series[0].format || format) : format,
+              stage: stage,
+              accent: accent,
               opponent: opponent,
-              opponentTag: opponentTag,
+              opponentTag: extractOpponentTag(opponent),
               tariff: tariff,
               series: series,
               startDate: startDate,
@@ -5776,7 +6275,9 @@
             const fmtTag = getEventSeriesCount(ev) > 1
               ? ev.series.map(function (s) { return String(s.format || '').toUpperCase(); }).filter(Boolean).join(' + ')
               : String(ev.format || '').toUpperCase();
+            const stageMeta = getStageMeta(ev.stage);
             let line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' [' + gt.label + '] ' + ev.title;
+            if (stageMeta) line += ' · ' + stageMeta.label;
             if (fmtTag) line += ' — ' + fmtTag;
             if (ev.opponent) line += ' — ' + ev.opponent + (ev.opponentTag ? ' (' + ev.opponentTag + ')' : '');
             line += ' — ' + stIcon;
@@ -6004,7 +6505,8 @@
             e.stopPropagation();
             if (canManageEvents()) openTaskModal(hubTaskAdd.getAttribute('data-task-add'));
             return;
-          }          const hubTaskOpen = e.target.closest('[data-task-open]');
+          }
+          const hubTaskOpen = e.target.closest('[data-task-open]');
           if (hubTaskOpen) {
             e.stopPropagation();
             const t = state.tasks.find(function (x) { return x.id === hubTaskOpen.getAttribute('data-task-open'); });
