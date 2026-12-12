@@ -1289,7 +1289,7 @@
     var d = parseDate(ev.startDate) || { d: 1, m: 1 };
     var padIn = Math.round(Math.min(w, h) * 0.09);
     // Бейдж даты ограничен и высотой, и шириной карточки, иначе текст некуда положить
-    var badgeH = Math.round(Math.min(h * 0.58, w * 0.3));
+    var badgeH = Math.round(Math.min(h * 0.52, w * 0.26));
     var badgeW = Math.round(badgeH * 1.24);
     var bx = x + padIn;
     var by = y + (h - badgeH) / 2;
@@ -1312,13 +1312,16 @@
       tx = bx;
       maxW = x + w - bx - padIn;
     }
-    var titleSz = Math.round(Math.min(h * 0.19, Math.max(w * 0.06, 12)));
+    var titleSz = Math.round(Math.min(h * 0.19, Math.max(w * 0.055, 12)));
     var metaSz = Math.round(titleSz * 0.68);
+
+    // Шрифт заголовка выставляем ДО замера переносов: иначе wrapText меряет
+    // мелким шрифтом бейджа и строка вылезает за карточку.
+    ctx.font = '800 ' + titleSz + 'px Inter, system-ui, sans-serif';
     var titleLines = wrapText(ctx, ev.title || '', maxW, 2);
     var blockH = titleLines.length * titleSz * 1.16 + metaSz * 1.9;
     var titleY = y + (h - blockH) / 2 + titleSz;
 
-    ctx.font = '800 ' + titleSz + 'px Inter, system-ui, sans-serif';
     ctx.fillStyle = pal.text;
     titleLines.forEach(function (line, i) {
       ctx.fillText(line, tx, titleY + i * titleSz * 1.16);
@@ -1344,17 +1347,33 @@
   function wrapText(ctx, text, maxW, maxLines) {
     var words = String(text || '').split(/\s+/);
     var lines = [], line = '';
+    var truncated = false;
     for (var i = 0; i < words.length; i++) {
       var test = line ? line + ' ' + words[i] : words[i];
       if (ctx.measureText(test).width > maxW && line) {
         lines.push(line);
         line = words[i];
-        if (lines.length === maxLines) break;
+        if (lines.length === maxLines) {
+          truncated = true;
+          break;
+        }
       } else {
         line = test;
       }
     }
-    if (line && lines.length < maxLines) lines.push(line);
+    if (line && lines.length < maxLines) {
+      lines.push(line);
+      truncated = i < words.length;
+    }
+    // Если текст не поместился целиком — показываем многоточие на последней
+    // строке, чтобы не создавать впечатление полного названия.
+    if (truncated && lines.length) {
+      var last = lines[lines.length - 1];
+      while (last.length > 1 && ctx.measureText(last + '…').width > maxW) {
+        last = last.slice(0, -1);
+      }
+      lines[lines.length - 1] = last.replace(/[\s,·-]+$/, '') + '…';
+    }
     return lines.length ? lines : [''];
   }
 

@@ -165,7 +165,8 @@
       </section>
 
       <!-- Мини-календарь выбора периода -->
-      <section id="finPeriodMiniCal" class="hidden bg-surface-900 border border-zinc-800/90 rounded-2xl p-3 sm:p-4 w-full max-w-[420px]">
+      <section id="finPeriodMiniCal" class="hidden bg-surface-900 border border-zinc-800/90 rounded-2xl p-3 sm:p-4">
+        <div class="max-w-[420px] mx-auto">
         <div class="flex items-center justify-between gap-2 mb-2">
           <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 whitespace-nowrap"><span class="sm:hidden">Период</span><span class="hidden sm:inline">Период по календарю</span></p>
           <div class="flex items-center gap-1 shrink-0">
@@ -176,6 +177,7 @@
         </div>
         <div id="finCalGrid" class="grid grid-cols-7 gap-0.5"></div>
         <p id="finCalHint" class="text-[10px] text-zinc-500 mt-2 leading-relaxed">Кликните дату начала, затем дату окончания.</p>
+        </div>
       </section>
 
       <!-- Summary KPIs -->
