@@ -165,16 +165,16 @@
       </section>
 
       <!-- Мини-календарь выбора периода -->
-      <section id="finPeriodMiniCal" class="hidden bg-surface-900 border border-zinc-800/90 rounded-2xl p-3 sm:p-4">
-        <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
-          <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Выберите период по календарю</p>
-          <div class="flex items-center gap-1">
+      <section id="finPeriodMiniCal" class="hidden bg-surface-900 border border-zinc-800/90 rounded-2xl p-3 sm:p-4 w-full max-w-[420px]">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 whitespace-nowrap"><span class="sm:hidden">Период</span><span class="hidden sm:inline">Период по календарю</span></p>
+          <div class="flex items-center gap-1 shrink-0">
             <button id="finCalPrev" type="button" aria-label="Предыдущий месяц" class="p-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-zinc-300 transition-colors"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
             <span id="finCalLabel" class="text-xs font-bold text-white min-w-[110px] text-center capitalize"></span>
             <button id="finCalNext" type="button" aria-label="Следующий месяц" class="p-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-zinc-300 transition-colors"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
           </div>
         </div>
-        <div id="finCalGrid" class="grid grid-cols-7 gap-0.5 max-w-[380px]"></div>
+        <div id="finCalGrid" class="grid grid-cols-7 gap-0.5"></div>
         <p id="finCalHint" class="text-[10px] text-zinc-500 mt-2 leading-relaxed">Кликните дату начала, затем дату окончания.</p>
       </section>
 
