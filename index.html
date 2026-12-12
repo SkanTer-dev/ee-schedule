@@ -111,8 +111,8 @@
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
 
     <!-- Top Header -->
-    <header class="bg-surface-900/95 border border-red-900/45 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/50 relative overflow-hidden">
-      <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-red-600 to-transparent"></div>
+    <header class="bg-surface-900/95 border border-red-900/45 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/50 relative">
+      <div class="absolute inset-x-0 top-0 h-[2px] rounded-t-2xl bg-gradient-to-r from-transparent via-red-600 to-transparent"></div>
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-center gap-3.5">
           <!-- Eclipse Enforces Crest Logo (uses logo-main.png from repo if available) -->
@@ -156,20 +156,18 @@
             <span>Финансы орги</span>
           </button>
 
-          <!-- Role Switcher (Visible for Admin: Админ [all rights] / Менеджер / Кастер) -->
-          <div id="roleSwitcherWrap" class="inline-flex items-center bg-surface-950 p-1 rounded-xl border border-zinc-800" role="group" aria-label="Переключатель роли">
-            <button id="roleAdminAllBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all" title="Все права одновременно: Менеджер + Кастер">
-              <i data-lucide="crown" class="w-4 h-4"></i>
-              <span>Админ</span>
+          <!-- Режим просмотра (только для админа): компактное меню вместо ряда кнопок -->
+          <div id="roleSwitcherWrap" class="hidden relative">
+            <button id="roleSwitcherBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Показать интерфейс от лица другой роли" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-950 hover:bg-surface-800 text-zinc-200 border border-zinc-700/80 text-xs font-semibold transition-colors">
+              <i data-lucide="user-cog" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span id="roleSwitcherLabel">Админ</span>
+              <i data-lucide="chevron-down" id="roleSwitcherChevron" class="w-3.5 h-3.5 text-zinc-500 transition-transform"></i>
             </button>
-            <button id="roleManagerBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
-              <i data-lucide="briefcase" class="w-4 h-4"></i>
-              <span>Менеджер</span>
-            </button>
-            <button id="roleCasterBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
-              <i data-lucide="headphones" class="w-4 h-4"></i>
-              <span>Кастер</span>
-            </button>
+            <div id="roleSwitcherMenu" class="hidden absolute right-0 top-full mt-2 z-40 w-64 bg-surface-900 border border-zinc-700 rounded-2xl shadow-2xl shadow-black/60 p-1.5">
+              <p class="px-2.5 pt-1 pb-2 text-[10px] font-bold uppercase tracking-wider text-zinc-500">Просмотр от лица роли</p>
+              <div id="roleSwitcherOptions" class="space-y-0.5"></div>
+              <p class="px-2.5 pt-2 pb-1 text-[10px] text-zinc-500 leading-relaxed">Права в базе не меняются — это только предпросмотр интерфейса.</p>
+            </div>
           </div>
 
           <button id="addEventHeaderBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-xs sm:text-sm transition-colors shadow-md shadow-red-600/30">
@@ -1689,6 +1687,57 @@
         smm: { label: 'SMM / Медиа', badgeCls: 'bg-amber-500/15 text-amber-200 border-amber-500/40' }
       };
 
+      /*
+       * Режимы предпросмотра интерфейса (переключатель в шапке, только для админа).
+       * Новая роль добавляется одной строкой: key совпадает со state.role.
+       */
+      const ROLE_PREVIEWS = {
+        admin_all: {
+          label: 'Админ', icon: 'crown', tone: 'amber',
+          hint: 'Все права сразу: менеджер + кастер'
+        },
+        manager: {
+          label: 'Менеджер', icon: 'briefcase', tone: 'red',
+          hint: 'Турниры, задачи, ДР, тарифы'
+        },
+        caster: {
+          label: 'Кастер', icon: 'headphones', tone: 'zinc',
+          hint: 'Отметки кастов и заметка кастера'
+        },
+        ceo: {
+          label: 'CEO', icon: 'landmark', tone: 'emerald',
+          hint: 'Просмотр выплат и обоснований'
+        },
+        smm: {
+          label: 'SMM', icon: 'image', tone: 'amber',
+          hint: 'Медиа-студия и контент-план'
+        }
+      };
+
+      /*
+       * Права по режиму предпросмотра (для админа).
+       * events — создание/перенос турниров, caster — отметки кастов и заметка кастера,
+       * managerNote — заметка менеджера, media — медиа-студия, content — правка контент-плана,
+       * orgFinance — страница финансов организации.
+       */
+      const ROLE_PREVIEW_ACCESS = {
+        admin_all: { events: true, caster: true, managerNote: true, casterNote: true, media: true, content: true, orgFinance: true },
+        manager: { events: true, caster: true, managerNote: true, casterNote: true, media: true, content: true, orgFinance: true },
+        caster: { events: false, caster: true, managerNote: false, casterNote: true, media: false, content: false, orgFinance: false },
+        ceo: { events: false, caster: false, managerNote: false, casterNote: false, media: false, content: false, orgFinance: true },
+        smm: { events: false, caster: false, managerNote: false, casterNote: false, media: true, content: true, orgFinance: false }
+      };
+
+      function getRolePreview(role) {
+        return ROLE_PREVIEWS[role] || ROLE_PREVIEWS.caster;
+      }
+
+      // Админ в режиме предпросмотра: применяем урезанные права выбранной роли
+      function getPreviewAccess() {
+        if (!isAdminUser()) return null;
+        return ROLE_PREVIEW_ACCESS[state.role] || ROLE_PREVIEW_ACCESS.admin_all;
+      }
+
       const DEFAULT_EVENTS = [
         {
           id: 'ev-0a',
@@ -2057,35 +2106,44 @@
 
       function canAccessOrgFinance() {
         if (!state.authUser) return false;
+        const preview = getPreviewAccess();
+        if (preview) return preview.orgFinance;
         return isAdminUser() || state.assignedRole === 'manager' || state.assignedRole === 'ceo';
       }
 
       function canUseMediaStudio() {
         if (!state.authUser) return false;
-        if (isAdminUser()) return true;
-        return state.assignedRole === 'smm' || state.assignedRole === 'manager';
+        const preview = getPreviewAccess();
+        if (preview) return preview.media;
+        return isAdminUser() || state.assignedRole === 'smm' || state.assignedRole === 'manager';
       }
 
       function canManageEvents() {
         if (!state.authUser) return false;
-        if (isAdminUser()) return state.role === 'admin_all' || state.role === 'manager';
-        return state.assignedRole === 'manager';
+        const preview = getPreviewAccess();
+        if (preview) return preview.events;
+        return isAdminUser() ? (state.role === 'admin_all' || state.role === 'manager') : state.assignedRole === 'manager';
       }
 
       function canMarkCasterStatus() {
         if (!state.authUser) return false;
-        if (isAdminUser()) return true;
-        return state.assignedRole === 'caster' || state.assignedRole === 'manager';
+        const preview = getPreviewAccess();
+        if (preview) return preview.caster;
+        return isAdminUser() || state.assignedRole === 'caster' || state.assignedRole === 'manager';
       }
 
       function canEditManagerNote() {
+        if (!state.authUser) return false;
+        const preview = getPreviewAccess();
+        if (preview) return preview.managerNote;
         return canManageEvents();
       }
 
       function canEditCasterNote() {
         if (!state.authUser) return false;
-        if (isAdminUser()) return state.role === 'admin_all' || state.role === 'caster';
-        return state.assignedRole === 'caster';
+        const preview = getPreviewAccess();
+        if (preview) return preview.casterNote;
+        return isAdminUser() ? (state.role === 'admin_all' || state.role === 'caster') : state.assignedRole === 'caster';
       }
 
       function parseFlexibleDate(val) {
@@ -3204,9 +3262,6 @@
       }
 
       function renderRoleUI() {
-        const admAllBtn = document.getElementById('roleAdminAllBtn');
-        const mgrBtn = document.getElementById('roleManagerBtn');
-        const cstBtn = document.getElementById('roleCasterBtn');
         const switcherWrap = document.getElementById('roleSwitcherWrap');
         const addBtn = document.getElementById('addEventHeaderBtn');
         const adminBtn = document.getElementById('adminRolesBtn');
@@ -3267,28 +3322,50 @@
           if (addTaskBtn) addTaskBtn.classList.add('hidden');
         }
 
-        const showAdmTab = isAdminUser();
-        if (admAllBtn) {
-          admAllBtn.className = (showAdmTab ? 'flex ' : 'hidden ') + 'items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ' + (
-            state.role === 'admin_all'
-              ? 'bg-amber-500 text-zinc-950 shadow-sm shadow-amber-500/30'
-              : 'text-amber-300/80 hover:text-amber-200'
-          );
+        // Меню «Просмотр от лица роли» — только админу
+        const switcherBtn = document.getElementById('roleSwitcherBtn');
+        const switcherLabel = document.getElementById('roleSwitcherLabel');
+        const switcherOptions = document.getElementById('roleSwitcherOptions');
+        if (switcherOptions && isAdminUser()) {
+          let optsHtml = '';
+          Object.keys(ROLE_PREVIEWS).forEach(function (key) {
+            const meta = ROLE_PREVIEWS[key];
+            const active = state.role === key;
+            optsHtml += '<button type="button" data-role-preview="' + escapeHtml(key) + '" class="w-full text-left flex items-start gap-2.5 px-2.5 py-2 rounded-xl border transition-colors ' +
+              (active
+                ? 'bg-amber-500/15 border-amber-500/45 text-amber-100'
+                : 'bg-transparent border-transparent text-zinc-300 hover:bg-surface-800 hover:border-zinc-700') + '">' +
+              '<i data-lucide="' + meta.icon + '" class="w-4 h-4 mt-0.5 shrink-0 ' + (active ? 'text-amber-300' : 'text-zinc-500') + '"></i>' +
+              '<span class="min-w-0"><span class="block text-xs font-semibold">' + escapeHtml(meta.label) + '</span>' +
+              '<span class="block text-[10px] leading-snug ' + (active ? 'text-amber-200/80' : 'text-zinc-500') + '">' + escapeHtml(meta.hint) + '</span></span>' +
+              (active ? '<i data-lucide="check" class="w-3.5 h-3.5 mt-0.5 ml-auto shrink-0 text-amber-300"></i>' : '') +
+              '</button>';
+          });
+          switcherOptions.innerHTML = optsHtml;
         }
-        mgrBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ' + (
-          state.role === 'manager'
-            ? 'bg-red-600 text-white shadow-sm shadow-red-600/30'
-            : 'text-zinc-400 hover:text-white'
-        );
-        cstBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ' + (
-          state.role === 'caster'
-            ? 'bg-red-600 text-white shadow-sm shadow-red-600/30'
-            : 'text-zinc-400 hover:text-white'
-        );
+        if (switcherBtn) {
+          const activeMeta = getRolePreview(state.role);
+          const inPreview = isAdminUser() && state.role !== 'admin_all';
+          switcherBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors ' +
+            (inPreview
+              ? 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-500/40'
+              : 'bg-surface-950 hover:bg-surface-800 text-zinc-200 border-zinc-700/80');
+          if (switcherLabel) {
+            switcherLabel.textContent = inPreview ? ('Просмотр: ' + activeMeta.label) : activeMeta.label;
+            switcherLabel.className = inPreview ? 'hidden sm:inline' : '';
+          }
+          switcherBtn.title = 'Просмотр от лица роли: ' + activeMeta.label;
+        }
 
         if (isAdminUser() && state.role === 'admin_all') {
           banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-amber-500/10 border-amber-500/35 text-amber-100';
           banner.innerHTML = '<span><strong class="text-amber-300">Режим Администратора (Все права):</strong> доступны все функции Менеджера и Кастера одновременно — создание/перенос событий, задачи, ДР, отметки кастов, тарифы и оба поля заметок без переключения ролей.</span>';
+        } else if (isAdminUser() && state.role === 'ceo') {
+          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-emerald-500/10 border-emerald-500/30 text-emerald-100';
+          banner.innerHTML = '<span><strong class="text-white">Админ · Просмотр как CEO:</strong> расписание, предварительные выплаты, обоснования по тяжёлым BO3 и регламент тарификации. Редактирование турниров скрыто — вернитесь в меню роли.</span>';
+        } else if (isAdminUser() && state.role === 'smm') {
+          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-amber-500/10 border-amber-500/30 text-amber-100';
+          banner.innerHTML = '<span><strong class="text-amber-300">Админ · Просмотр как SMM:</strong> доступны разделы «Медиа» и «Контент», календарь кастов — только чтение.</span>';
         } else if (state.assignedRole === 'ceo') {
           banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-emerald-500/10 border-emerald-500/30 text-emerald-100';
           banner.innerHTML = '<span><strong class="text-white">Режим CEO:</strong> просмотр расписания, предварительных выплат, обоснований по тяжёлым BO3 и регламента тарификации.</span>';
@@ -4152,8 +4229,9 @@
       // Контент-план: писать могут менеджер, SMM и админ, читать — любой вошедший
       function canEditContentPlan() {
         if (!state.authUser) return false;
-        if (isAdminUser()) return true;
-        return state.assignedRole === 'manager' || state.assignedRole === 'smm';
+        const preview = getPreviewAccess();
+        if (preview) return preview.content;
+        return isAdminUser() || state.assignedRole === 'manager' || state.assignedRole === 'smm';
       }
 
       function switchHubView(view) {
@@ -5542,24 +5620,63 @@
           });
         });
 
-        document.getElementById('roleAdminAllBtn').addEventListener('click', function () {
-          if (!isAdminUser()) return;
-          state.role = 'admin_all';
-          renderAll();
-          showToast('Включен режим Администратора (все права)');
+        // Меню «Просмотр от лица роли»
+        const roleSwitcherBtn = document.getElementById('roleSwitcherBtn');
+        const roleSwitcherMenu = document.getElementById('roleSwitcherMenu');
+        const roleSwitcherChevron = document.getElementById('roleSwitcherChevron');
+
+        function setRoleMenuOpen(open) {
+          if (!roleSwitcherMenu || !roleSwitcherBtn) return;
+          roleSwitcherMenu.classList.toggle('hidden', !open);
+          roleSwitcherBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (roleSwitcherChevron) roleSwitcherChevron.classList.toggle('rotate-180', open);
+          if (open) {
+            if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+            // Держим меню в пределах экрана: у кнопки у правого края иначе уезжает влево
+            roleSwitcherMenu.style.left = '';
+            roleSwitcherMenu.style.right = '';
+            const rect = roleSwitcherMenu.getBoundingClientRect();
+            const margin = 8;
+            if (rect.left < margin) {
+              roleSwitcherMenu.style.left = '0';
+              roleSwitcherMenu.style.right = 'auto';
+            } else if (rect.right > window.innerWidth - margin) {
+              roleSwitcherMenu.style.left = 'auto';
+              roleSwitcherMenu.style.right = '0';
+            }
+          }
+        }
+
+        if (roleSwitcherBtn) {
+          roleSwitcherBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setRoleMenuOpen(roleSwitcherMenu && roleSwitcherMenu.classList.contains('hidden'));
+          });
+        }
+
+        document.addEventListener('click', function (e) {
+          if (!roleSwitcherMenu || roleSwitcherMenu.classList.contains('hidden')) return;
+          if (roleSwitcherMenu.contains(e.target) || (roleSwitcherBtn && roleSwitcherBtn.contains(e.target))) return;
+          setRoleMenuOpen(false);
         });
 
-        document.getElementById('roleManagerBtn').addEventListener('click', function () {
-          state.role = 'manager';
-          renderAll();
-          showToast('Включен режим Менеджера');
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') setRoleMenuOpen(false);
         });
 
-        document.getElementById('roleCasterBtn').addEventListener('click', function () {
-          state.role = 'caster';
-          renderAll();
-          showToast('Включен режим Кастера');
-        });
+        const roleOptionsEl = document.getElementById('roleSwitcherOptions');
+        if (roleOptionsEl) {
+          roleOptionsEl.addEventListener('click', function (e) {
+            const opt = e.target.closest('[data-role-preview]');
+            if (!opt || !isAdminUser()) return;
+            const role = opt.getAttribute('data-role-preview');
+            if (!ROLE_PREVIEWS[role]) return;
+            state.role = role;
+            setRoleMenuOpen(false);
+            renderAll();
+            showToast('Просмотр: ' + getRolePreview(role).label);
+          });
+        }
 
         document.getElementById('toggleFinanceBtn').addEventListener('click', function () {
           state.showFinance = !state.showFinance;
