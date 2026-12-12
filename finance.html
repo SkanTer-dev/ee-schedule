@@ -164,6 +164,20 @@
         </div>
       </section>
 
+      <!-- Мини-календарь выбора периода -->
+      <section id="finPeriodMiniCal" class="hidden bg-surface-900 border border-zinc-800/90 rounded-2xl p-3 sm:p-4">
+        <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Выберите период по календарю</p>
+          <div class="flex items-center gap-1">
+            <button id="finCalPrev" type="button" aria-label="Предыдущий месяц" class="p-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-zinc-300 transition-colors"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+            <span id="finCalLabel" class="text-xs font-bold text-white min-w-[110px] text-center capitalize"></span>
+            <button id="finCalNext" type="button" aria-label="Следующий месяц" class="p-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-zinc-700 text-zinc-300 transition-colors"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+        <div id="finCalGrid" class="grid grid-cols-7 gap-0.5 max-w-[380px]"></div>
+        <p id="finCalHint" class="text-[10px] text-zinc-500 mt-2 leading-relaxed">Кликните дату начала, затем дату окончания.</p>
+      </section>
+
       <!-- Summary KPIs -->
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-surface-900 border border-red-500/35 rounded-2xl p-4">
@@ -544,6 +558,9 @@
         periodMode: 'month',
         from: '',
         to: '',
+        calYear: now.getFullYear(),
+        calMonth: now.getMonth(),
+        calPickStart: true,
         rates: { USD: 95, EUR: 103 },
         filterCat: 'all',
         filterDiv: 'all',
@@ -629,6 +646,8 @@
           const r = JSON.parse(localStorage.getItem(RATES_KEY) || 'null');
           if (r && r.USD && r.EUR) state.rates = r;
         } catch (e) {}
+        const fp = String(state.from || '').split('-');
+        if (fp.length === 3) { state.calYear = parseInt(fp[0], 10); state.calMonth = parseInt(fp[1], 10) - 1; }
         document.getElementById('rateUsdInput').value = state.rates.USD;
         document.getElementById('rateEurInput').value = state.rates.EUR;
       }
@@ -657,6 +676,98 @@
 
       function canEdit() {
         return state.role === 'admin' || state.role === 'manager';
+      }
+
+      /* ── Мини-календарь периода ─────────────────────────────────────────
+         Клик по первой дате ставит начало, по второй — конец. */
+      function renderPeriodCalendar() {
+        const wrap = document.getElementById('finPeriodMiniCal');
+        if (!wrap) return;
+        const isCustom = state.periodMode === 'custom';
+        wrap.classList.toggle('hidden', !isCustom);
+        if (!isCustom) return;
+
+        const y = state.calYear;
+        const m = state.calMonth;
+        const labelEl = document.getElementById('finCalLabel');
+        if (labelEl) labelEl.textContent = MONTHS_RU[m] + ' ' + y;
+
+        const grid = document.getElementById('finCalGrid');
+        if (!grid) return;
+
+        const bounds = getBounds();
+        const from = bounds.from;
+        const to = bounds.to;
+
+        let html = '';
+        ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].forEach((wd, i) => {
+          html += '<div class="text-center text-[9px] font-bold uppercase tracking-wider py-0.5 ' + (i > 4 ? 'text-red-300/80' : 'text-zinc-500') + '">' + wd + '</div>';
+        });
+
+        const firstOfMonth = new Date(y, m, 1);
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const startOffset = (firstOfMonth.getDay() + 6) % 7;
+        const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+
+        for (let i = 0; i < totalCells; i++) {
+          const cellDate = new Date(y, m, 1 - startOffset + i);
+          const cy = cellDate.getFullYear();
+          const cm = cellDate.getMonth();
+          const cd = cellDate.getDate();
+          const dateStr = cy + '-' + pad2(cm + 1) + '-' + pad2(cd);
+          const isCurrentMonth = cm === m;
+          const isToday = dateStr === TODAY_STR;
+          const isFrom = dateStr === from;
+          const isTo = dateStr === to;
+          const inRange = dateStr >= from && dateStr <= to;
+          const expCount = state.expenses.filter(x => x.date === dateStr).length;
+
+          let cls = 'relative flex items-center justify-center rounded-md text-[11px] font-semibold h-7 transition-colors ';
+          if (isFrom || isTo) cls += 'bg-red-600 text-white shadow-sm shadow-red-600/40';
+          else if (inRange) cls += 'bg-red-500/20 text-red-100';
+          else cls += isCurrentMonth ? 'text-zinc-300 hover:bg-surface-800' : 'text-zinc-600 hover:bg-surface-800/60';
+          if (isToday && !isFrom && !isTo) cls += ' ring-1 ring-red-400/70';
+
+          const dot = expCount
+            ? '<span class="absolute bottom-0.5 w-1 h-1 rounded-full ' + (isFrom || isTo ? 'bg-white/80' : 'bg-amber-400/80') + '"></span>'
+            : '';
+
+          html += '<button type="button" data-fin-cal-day="' + dateStr + '" title="' + dateStr +
+            (expCount ? ' · операций: ' + expCount : '') + '" class="' + cls + '">' + cd + dot + '</button>';
+        }
+        grid.innerHTML = html;
+
+        const hint = document.getElementById('finCalHint');
+        if (hint) {
+          if (!state.calPickStart) {
+            hint.textContent = 'Начало: ' + formatShortDate(from) + '. Теперь кликните дату окончания.';
+          } else if (from && to && from !== to) {
+            hint.textContent = 'Текущий период: ' + formatShortDate(from) + ' — ' + formatShortDate(to) +
+              '. Клик по дате начнёт новый выбор.';
+          } else {
+            hint.textContent = 'Кликните дату начала периода.';
+          }
+        }
+      }
+
+      function handleCalDayClick(dateStr) {
+        if (!dateStr) return;
+        if (state.calPickStart) {
+          state.from = dateStr;
+          state.to = dateStr;
+          state.calPickStart = false;
+        } else {
+          if (dateStr < state.from) {
+            state.to = state.from;
+            state.from = dateStr;
+          } else {
+            state.to = dateStr;
+          }
+          state.calPickStart = true;
+        }
+        state.periodMode = 'custom';
+        savePeriodPrefs();
+        render();
       }
 
       function computeCasterPayoutForBounds(bounds) {
@@ -726,6 +837,7 @@
         cDates.classList.toggle('flex', state.periodMode === 'custom');
         document.getElementById('finFromDate').value = state.from;
         document.getElementById('finToDate').value = state.to;
+        renderPeriodCalendar();
 
         // Filter expenses in period
         const inPeriod = state.expenses.filter(x => x.date >= bounds.from && x.date <= bounds.to);
@@ -982,10 +1094,23 @@
       });
 
       document.getElementById('finPeriodMonthBtn').addEventListener('click', () => { state.periodMode = 'month'; savePeriodPrefs(); render(); });
-      document.getElementById('finPeriodCustomBtn').addEventListener('click', () => { state.periodMode = 'custom'; savePeriodPrefs(); render(); });
+      document.getElementById('finPeriodCustomBtn').addEventListener('click', () => {
+        state.periodMode = 'custom';
+        if (!state.from || !state.to) {
+          const d = getDefault10to10(state.year, state.month);
+          state.from = d.from; state.to = d.to;
+        }
+        const fp = String(state.from || '').split('-');
+        if (fp.length === 3) { state.calYear = parseInt(fp[0], 10); state.calMonth = parseInt(fp[1], 10) - 1; }
+        state.calPickStart = true;
+        savePeriodPrefs(); render();
+      });
       document.getElementById('finPreset10Btn').addEventListener('click', () => {
         const d = getDefault10to10(state.year, state.month);
         state.periodMode = 'custom'; state.from = d.from; state.to = d.to;
+        const fp = String(d.from).split('-');
+        state.calYear = parseInt(fp[0], 10); state.calMonth = parseInt(fp[1], 10) - 1;
+        state.calPickStart = true;
         savePeriodPrefs(); render();
         showToast('Период: ' + formatShortDate(d.from) + ' — ' + formatShortDate(d.to));
       });
@@ -993,6 +1118,30 @@
       document.getElementById('finNextMonthBtn').addEventListener('click', () => { state.month++; if (state.month > 11) { state.month = 0; state.year++; } render(); });
       document.getElementById('finFromDate').addEventListener('change', function () { state.from = this.value; state.periodMode = 'custom'; savePeriodPrefs(); render(); });
       document.getElementById('finToDate').addEventListener('change', function () { state.to = this.value; state.periodMode = 'custom'; savePeriodPrefs(); render(); });
+
+      // Мини-календарь периода
+      const finCalGrid = document.getElementById('finCalGrid');
+      if (finCalGrid) {
+        finCalGrid.addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-fin-cal-day]');
+          if (!btn) return;
+          handleCalDayClick(btn.getAttribute('data-fin-cal-day'));
+        });
+      }
+      const finCalPrev = document.getElementById('finCalPrev');
+      if (finCalPrev) {
+        finCalPrev.addEventListener('click', () => {
+          state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+          renderPeriodCalendar();
+        });
+      }
+      const finCalNext = document.getElementById('finCalNext');
+      if (finCalNext) {
+        finCalNext.addEventListener('click', () => {
+          state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+          renderPeriodCalendar();
+        });
+      }
 
       document.getElementById('saveRatesBtn').addEventListener('click', () => {
         const usd = parseFloat(document.getElementById('rateUsdInput').value) || 95;
