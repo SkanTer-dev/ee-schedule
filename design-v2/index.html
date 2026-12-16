@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EE Hub — редизайн, 3 варианта</title>
+<style>
+  :root{
+    --bg:#0a0a0b;
+    --panel:#0f0f11;
+    --line:#232327;
+    --line-2:#1a1a1e;
+    --ink:#ededef;
+    --ink-2:#a6a6ad;
+    --ink-3:#797981;
+    --ink-4:#52525a;
+    --red:#c9202c;
+    --amber:#bb8639;
+    --green:#5c8a6a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg)}
+  body{
+    font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+    color:var(--ink);font-size:13px;line-height:1.5;
+    font-variant-numeric:tabular-nums;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:48px;
+  }
+  .wrap{max-width:1620px;margin:0 auto;padding:0 20px}
+
+  /* HEAD */
+  .top{padding:30px 0 22px;border-bottom:1px solid var(--line)}
+  .kick{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+  h1{font-size:27px;font-weight:700;letter-spacing:-.03em;margin-top:7px;line-height:1.15}
+  .lede{font-size:13px;color:var(--ink-3);margin-top:9px;max-width:720px;line-height:1.6}
+
+  /* NAV */
+  .toc{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;margin:18px 0 26px;border:1px solid var(--line);border-radius:2px;overflow:hidden;background:var(--line)}
+  .toc a{
+    padding:9px 13px;background:var(--panel);text-decoration:none;
+    color:var(--ink-3);font-size:11.5px;font-weight:550;display:flex;align-items:center;gap:8px;
+    white-space:nowrap;overflow:hidden;
+  }
+  .toc a:hover{background:#151518;color:var(--ink)}
+  .toc a .n{font-size:9px;font-weight:700;color:var(--ink-4);letter-spacing:.06em}
+  .toc a.on{background:#17171b;color:var(--ink);box-shadow:inset 0 -2px 0 var(--red)}
+  .toc a.on .n{color:var(--red)}
+
+  /* SLIDE */
+  .slide{
+    display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;
+    padding:26px 0 34px;border-bottom:1px solid var(--line);
+    align-items:start;
+  }
+  .slide:last-of-type{border-bottom:0}
+  .shot{border:1px solid var(--line);border-radius:2px;overflow:hidden;background:var(--panel);position:relative}
+  .shot img{width:100%;height:auto;display:block}
+  .shot .badge{
+    position:absolute;top:0;left:0;
+    background:var(--bg);border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+    padding:4px 9px;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-3);border-radius:0 0 2px 0;
+  }
+  .shot .badge.a{color:var(--red);border-color:rgba(201,32,44,.4)}
+
+  .shot.crop{max-height:780px}
+  .shot.crop img{width:100%}
+  .shot .fade{
+    position:absolute;left:0;right:0;bottom:0;height:190px;
+    background:linear-gradient(to bottom,rgba(10,10,11,0),#0a0a0b 78%);
+    pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;
+  }
+  .shot .fade span{
+    font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-4);
+  }
+
+  .side{display:flex;flex-direction:column;gap:13px;padding-top:2px}
+  .side .hd{display:flex;align-items:center;gap:9px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+  .side .hd .num{font-size:9.5px;font-weight:800;letter-spacing:.1em;color:var(--red)}
+  .side .hd h2{font-size:16px;font-weight:700;letter-spacing:-.02em}
+  .side .desc{font-size:12px;color:var(--ink-3);line-height:1.6;margin-top:-3px}
+
+  .card{border:1px solid var(--line);border-radius:2px;padding:11px 13px;background:var(--panel)}
+  .card h3{
+    font-size:8.5px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-4);margin-bottom:8px;
+  }
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+  .card li{
+    font-size:11.5px;line-height:1.5;color:var(--ink-2);
+    padding-left:11px;position:relative;
+  }
+  .card li:before{
+    content:'';position:absolute;left:0;top:6.5px;width:4px;height:1px;background:var(--ink-4);
+  }
+  .card li b{color:var(--ink);font-weight:600}
+  .card.good{border-color:#26382c}
+  .card.good h3{color:#6f9f7c}
+  .card.good li:before{background:#3d6647}
+  .card.warn{border-color:#3a2a1c}
+  .card.warn h3{color:#9a6f38}
+  .card.warn li:before{background:#6b4c26}
+
+  .kv{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+  .kv .r{display:flex;align-items:center;justify-content:space-between;padding:6px 11px;border-bottom:1px solid var(--line-2);font-size:11px;background:var(--panel)}
+  .kv .r:last-child{border-bottom:0}
+  .kv .r span{color:var(--ink-3)}
+  .kv .r b{font-weight:650;color:var(--ink)}
+  .kv .r b.g{color:#6f9f7c}
+  .kv .r b.y{color:#b08a45}
+  .kv .r b.r{color:#c8545c}
+
+  .tagline{
+    padding:26px 0 8px;
+  }
+  .tagline .t{font-size:10px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-4);margin-bottom:12px}
+
+  /* COMPARE */
+  .cmp{width:100%;border-collapse:collapse;font-size:11.5px;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+  .cmp th{
+    text-align:left;padding:8px 11px;background:var(--bg);
+    font-size:8.5px;font-weight:750;letter-spacing:.11em;text-transform:uppercase;
+    color:var(--ink-4);border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  .cmp td{padding:8px 11px;border-bottom:1px solid var(--line-2);color:var(--ink-2)}
+  .cmp tr:last-child td{border-bottom:0}
+  .cmp td:first-child{color:var(--ink-3)}
+  .cmp .c{font-weight:600;color:var(--ink)}
+  .cmp .g{color:#6f9f7c;font-weight:600}
+  .cmp .y{color:#b08a45;font-weight:600}
+  .cmp .r{color:#c8545c;font-weight:600}
+
+  .note{border:1px solid var(--line);border-radius:2px;padding:13px 15px;background:var(--panel);font-size:11.5px;color:var(--ink-3);line-height:1.65}
+  .note b{color:var(--ink-2);font-weight:600}
+  .note.rec{border-color:rgba(201,32,44,.42);background:#120d0e}
+  .note.rec b{color:#e05760}
+
+  .files{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+  .f{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--panel);text-decoration:none;color:var(--ink-2);font-size:11.5px}
+  .f:hover{background:#151518}
+  .f .ic{font-size:8px;font-weight:750;letter-spacing:.05em;color:var(--ink-4);width:26px;flex:none}
+  .f .nm{font-weight:550}
+  .f .kb{margin-left:auto;font-size:10px;color:var(--ink-4)}
+
+  .foot{padding-top:22px;font-size:10.5px;color:var(--ink-4);line-height:1.7;border-top:1px solid var(--line);margin-top:8px}
+
+  @media (max-width:1100px){
+    .slide{grid-template-columns:1fr;gap:16px}
+    .toc{grid-template-columns:repeat(3,1fr)}
+  }
+
+  /* ---------- PRINT / PDF ---------- */
+  @page{size:A4 landscape;margin:0}
+  @media print{
+    html,body{background:#0a0a0b !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .wrap{max-width:none;padding:0}
+    .top{padding:22px 26px 16px}
+    h1{font-size:24px}
+    .lede{font-size:11.5px;max-width:none}
+    .toc{margin:12px 26px 0;grid-template-columns:repeat(6,1fr)}
+    .slide{
+      display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;
+      padding:20px 26px 22px;border-bottom:0;
+      page-break-after:always;break-after:page;
+      page-break-inside:avoid;break-inside:avoid;
+      min-height:0;
+    }
+    .slide:last-of-type{page-break-after:auto;break-after:auto}
+    .shot.crop{max-height:520px}
+    .shot .fade{height:120px;padding-bottom:12px}
+    .side .hd h2{font-size:14px}
+    .card li{font-size:10px}
+    .card h3{font-size:7.5px}
+    .kv .r{font-size:9.5px;padding:4px 9px}
+    .desc{font-size:10.5px}
+    .cmp{font-size:9.5px}
+    .cmp th{font-size:7.5px;padding:5px 8px}
+    .cmp td{padding:5px 8px}
+    .note{font-size:9.5px;padding:9px 11px}
+    .files{gap:1px}
+    .f{font-size:9.5px;padding:6px 9px}
+    .foot{font-size:8.5px}
+    .tagline{padding:10px 0 6px}
+    .slide#cmp, .slide#files{page-break-before:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="kick">Дизайн-ревью · 16 декабря 2026</div>
+    <h1>EE Hub — три варианта редизайна</h1>
+    <p class="lede">Только визуальный слой. Функциональность, все страницы, модалки и права доступа остаются без изменений. Новые вкладки — единственное допустимое дополнение, если нужно разгрузить экран.</p>
+  </div>
+
+  <nav class="toc">
+    <a href="#now" class="on"><span class="n">01</span>Сейчас</a>
+    <a href="#v1"><span class="n">02</span>Ledger</a>
+    <a href="#v2"><span class="n">03</span>Editorial</a>
+    <a href="#v3"><span class="n">04</span>Rundown</a>
+    <a href="#cmp"><span class="n">05</span>Сравнение</a>
+    <a href="#files"><span class="n">06</span>Файлы</a>
+  </nav>
+
+  <!-- 01 NOW -->
+  <section class="slide" id="now">
+    <div class="shot crop">
+      <div class="badge">как есть</div>
+      <img src="1-now.png" alt="Текущий интерфейс хаба">
+      <div class="fade"><span>продолжение — ещё 1,5 экрана</span></div>
+    </div>
+    <div class="side">
+      <div class="hd"><span class="num">01</span><h2>Точка отсчёта</h2></div>
+      <p class="desc">Реальный хаб на живых данных. Измерено в браузере.</p>
+      <div class="card warn">
+        <h3>Что мешает</h3>
+        <ul>
+          <li><b>484</b> надписи размером 9–12px — единый кегль, иерархии нет</li>
+          <li><b>484</b> скруглённых блока и <b>92</b> оттенка рамок</li>
+          <li>Календарь начинается на <b>1098px</b> — за 1,5 экрана</li>
+          <li>Каждый турнир — отдельная карточка</li>
+        </ul>
+      </div>
+      <div class="kv">
+        <div class="r"><span>Высота страницы</span><b>2724 px</b></div>
+        <div class="r"><span>Максимальный кегль</span><b>24 px</b></div>
+        <div class="r"><span>До календаря</span><b class="r">1098 px</b></div>
+        <div class="r"><span>Скруглений</span><b class="r">484</b></div>
+      </div>
+      <div class="card">
+        <h3>Вывод</h3>
+        <ul>
+          <li>Проблема не в цвете, а в <b>отсутствии типографической шкалы</b></li>
+          <li>Всё оформлено рамками вместо линий и фона</li>
+          <li>Главный инструмент — календарь — уведён вниз</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 V1 -->
+  <section class="slide" id="v1">
+    <div class="shot">
+      <div class="badge">вариант 1</div>
+      <img src="2-ledger.png" alt="Вариант 1 — Ledger">
+    </div>
+    <div class="side">
+      <div class="hd"><span class="num">02</span><h2>Ledger</h2></div>
+      <p class="desc">Плотный табличный язык. Горизонтальные табы, статус-полоса с цифрами, календарь-сетка с линиями вместо карточек.</p>
+
+      <div class="card good">
+        <h3>Что даёт</h3>
+        <ul>
+          <li>Все цифры периода — <b>одной строкой</b> под шапкой</li>
+          <li>Календарь и панели — <b>на первом экране</b></li>
+          <li>Типографика в 4 ступени: 9 / 11 / 13 / 26</li>
+          <li>Плотный список всех событий — сразу, без переключений</li>
+        </ul>
+      </div>
+
+      <div class="kv">
+        <div class="r"><span>Высота</span><b class="g">1114 px</b></div>
+        <div class="r"><span>Экранов</span><b class="g">1,1</b></div>
+        <div class="r"><span>Скруглений</span><b class="g">~0</b></div>
+        <div class="r"><span>Совместимость со стример-модом</span><b class="g">полная</b></div>
+      </div>
+
+      <div class="card warn">
+        <h3>Риск</h3>
+        <ul>
+          <li>Выглядит сухо — внутренний инструмент, не витрина</li>
+          <li>Мелкий кегль в ячейках календаря требует привыкания</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 V2 -->
+  <section class="slide" id="v2">
+    <div class="shot">
+      <div class="badge a">вариант 2 · рекомендуется</div>
+      <img src="3-editorial.png" alt="Вариант 2 — Editorial">
+    </div>
+    <div class="side">
+      <div class="hd"><span class="num">03</span><h2>Editorial</h2></div>
+      <p class="desc">Боковая навигация, крупная цифра выплаты, календарь без рамок. Главный экран отвечает «сколько и когда» за один взгляд.</p>
+
+      <div class="card good">
+        <h3>Что даёт</h3>
+        <ul>
+          <li>Сумма выплаты — <b>56px</b>, читается за секунду</li>
+          <li><b>Покрытие месяца</b>: 4 откащу · 3 ждёт · 1 не смогу</li>
+          <li>Календарь без рамок, даты крупные, воздух</li>
+          <li>«Требует внимания» — отметить каст <b>одной кнопкой</b></li>
+        </ul>
+      </div>
+
+      <div class="kv">
+        <div class="r"><span>Высота</span><b class="y">1297 px</b></div>
+        <div class="r"><span>Главная цифра</span><b class="g">56 px</b></div>
+        <div class="r"><span>Совместимость со стример-модом</span><b class="g">полная</b></div>
+        <div class="r"><span>Объём работ</span><b class="y">средний</b></div>
+      </div>
+
+      <div class="card warn">
+        <h3>Риск</h3>
+        <ul>
+          <li>Боковое меню — новая привычка, но освобождает шапку</li>
+          <li>Длинные названия занимают две строки</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 V3 -->
+  <section class="slide" id="v3">
+    <div class="shot">
+      <div class="badge">вариант 3</div>
+      <img src="4-rundown.png" alt="Вариант 3 — Rundown">
+    </div>
+    <div class="side">
+      <div class="hd"><span class="num">04</span><h2>Rundown</h2></div>
+      <p class="desc">Недельный вид вместо месячной сетки. Как эфирная программа: крупные карточки по дням, мини-календарь месяца рядом.</p>
+
+      <div class="card good">
+        <h3>Что даёт</h3>
+        <ul>
+          <li>На неделю видно <b>состав дня целиком</b>, а не факт каста</li>
+          <li>Статус меняется <b>прямо в карточке дня</b></li>
+          <li>Мини-календарь месяца — навигация без переключений</li>
+          <li>Дни рождения встроены в неделю</li>
+        </ul>
+      </div>
+
+      <div class="kv">
+        <div class="r"><span>Высота</span><b class="y">1207 px</b></div>
+        <div class="r"><span>Горизонт</span><b>1 неделя</b></div>
+        <div class="r"><span>Совместимость со стример-модом</span><b class="g">полная</b></div>
+        <div class="r"><span>Объём работ</span><b class="y">средний</b></div>
+      </div>
+
+      <div class="card warn">
+        <h3>Риск</h3>
+        <ul>
+          <li>Месячная перспектива только через мини-календарь</li>
+          <li>Переключатель Неделя / Месяц / Список — три вида вместо двух</li>
+          <li>Требует больше кликов при переносе на другой день</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 COMPARE -->
+  <section class="slide" id="cmp" style="grid-template-columns:1fr">
+    <div>
+      <div class="tagline"><div class="t">Сравнение</div></div>
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th style="width:220px">Критерий</th>
+            <th>1 · Ledger</th>
+            <th>2 · Editorial</th>
+            <th>3 · Rundown</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Плотность информации</td><td class="c">высокая</td><td class="c">средняя</td><td class="c">средняя</td></tr>
+          <tr><td>Иерархия</td><td>через линии</td><td class="g">через кегль</td><td>через блоки дня</td></tr>
+          <tr><td>Главная цифра на виду</td><td class="y">в полосе</td><td class="g">56px, доминирует</td><td class="y">в полосе</td></tr>
+          <tr><td>Календарь на 1-м экране</td><td class="g">да</td><td class="g">да</td><td class="g">да</td></tr>
+          <tr><td>Список событий сразу</td><td class="g">да</td><td class="g">да</td><td class="g">да</td></tr>
+          <tr><td>Совместимость со стример-модом</td><td class="g">полная</td><td class="g">полная</td><td class="g">полная</td></tr>
+          <tr><td>Для гостей</td><td class="y">сухо</td><td class="g">понятно</td><td class="g">понятно</td></tr>
+          <tr><td>Новая привычка для кастера</td><td class="g">минимальная</td><td class="y">боковое меню</td><td class="y">недельный вид</td></tr>
+          <tr><td>Объём работ</td><td class="g">меньше</td><td class="y">средний</td><td class="y">средний</td></tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:18px" class="note rec">
+        <b>Рекомендация: вариант 2 — Editorial.</b> Он единственный даёт визуальную иерархию, а не просто упорядочивает плотность. Крупная цифра и полоса покрытия отвечают на главный вопрос кастера и менеджера без чтения таблицы. Плотность добирается таблицей событий, которая есть в каждом из трёх вариантов.
+      </div>
+
+      <div style="margin-top:11px" class="note">
+        <b>Что сохраняется во всех трёх:</b> 5 вкладок хаба (Касты, Задачи, Контент, Траты, Медиа), отдельная страница финансов, 9 модальных окон, фильтры по составу / статусу / типу игры, режимы слоёв календаря, вид Календарь / Список, слой дней рождения, быстрая отметка, копирование турниров, стример-мод, период выплат с мини-календарём, переключение ролей, гостевые ограничения, canvas-превью в медиа-студии.
+      </div>
+
+      <div style="margin-top:11px" class="note">
+        <b>Что меняется только в оформлении:</b> типографическая шкала (4–5 ступеней вместо одного кегля), границы (линии вместо 92 оттенков рамок), скругления (2px вместо 484 крупных), отступы. Ни одна функция не удаляется и не переносится на другой экран без сохранения исходной.
+      </div>
+
+      <div class="tagline" style="margin-top:20px"><div class="t">Высота экрана и главная цифра</div></div>
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th style="width:220px">Показатель</th>
+            <th>Сейчас</th>
+            <th>1 · Ledger</th>
+            <th>2 · Editorial</th>
+            <th>3 · Rundown</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Высота страницы</td>
+            <td class="r">2724 px</td>
+            <td class="g">1114 px</td>
+            <td class="g">1297 px</td>
+            <td class="g">1207 px</td>
+          </tr>
+          <tr>
+            <td>Сколько экранов листать</td>
+            <td class="r">3,9</td>
+            <td class="g">1,1</td>
+            <td class="g">1,3</td>
+            <td class="g">1,2</td>
+          </tr>
+          <tr>
+            <td>Размер главной цифры</td>
+            <td>18 px</td>
+            <td class="y">26 px</td>
+            <td class="g">56 px</td>
+            <td class="y">24 px</td>
+          </tr>
+          <tr>
+            <td>Ступеней в типографике</td>
+            <td class="r">9 разбросанных</td>
+            <td class="g">4</td>
+            <td class="g">5</td>
+            <td class="g">5</td>
+          </tr>
+          <tr>
+            <td>Скруглённых блоков</td>
+            <td class="r">484</td>
+            <td class="g">~0</td>
+            <td class="g">~0</td>
+            <td class="g">~0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 06 FILES -->
+  <section class="slide" id="files" style="grid-template-columns:1fr">
+    <div>
+      <div class="tagline"><div class="t">Файлы</div></div>
+      <div class="files">
+        <a class="f" href="1-now.png"><span class="ic">PNG</span><span class="nm">01 · Как есть</span><span class="kb">371 KB</span></a>
+        <a class="f" href="2-ledger.png"><span class="ic">PNG</span><span class="nm">02 · Ledger</span><span class="kb">113 KB</span></a>
+        <a class="f" href="3-editorial.png"><span class="ic">PNG</span><span class="nm">03 · Editorial</span><span class="kb">126 KB</span></a>
+        <a class="f" href="4-rundown.png"><span class="ic">PNG</span><span class="nm">04 · Rundown</span><span class="kb">138 KB</span></a>
+        <a class="f" href="mock-1-ledger.html"><span class="ic">HTML</span><span class="nm">Макет 1 · живой</span><span class="kb">—</span></a>
+        <a class="f" href="mock-2-editorial.html"><span class="ic">HTML</span><span class="nm">Макет 2 · живой</span><span class="kb">—</span></a>
+        <a class="f" href="mock-3-rundown.html"><span class="ic">HTML</span><span class="nm">Макет 3 · живой</span><span class="kb">—</span></a>
+        <a class="f" href="README.md"><span class="ic">MD</span><span class="nm">Описание</span><span class="kb">—</span></a>
+      </div>
+
+      <div class="foot">
+        Живые макеты открываются в любом браузере без интернета и без Firebase —<br>
+        это статичная вёрстка на демо-данных, нужна для оценки плотности и типографики.<br>
+        Скриншоты сняты при ширине 1440px.
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

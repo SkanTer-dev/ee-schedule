@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вариант 1 — Ledger</title>
+<style>
+  :root{
+    --bg:#0a0a0b;
+    --panel:#0f0f11;
+    --raised:#151518;
+    --line:#232327;
+    --line-2:#1a1a1d;
+    --ink:#ededef;
+    --ink-2:#a3a3aa;
+    --ink-3:#71717a;
+    --ink-4:#4c4c54;
+    --red:#c2202b;
+    --red-bg:rgba(194,32,43,.13);
+    --amber:#b8873a;
+    --green:#4f8060;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg)}
+  body{
+    font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+    color:var(--ink);
+    font-size:13px;
+    line-height:1.45;
+    font-variant-numeric:tabular-nums;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:40px;
+  }
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+  .cap{font-size:9.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+
+  /* ---------- TOP BAR ---------- */
+  header{
+    display:flex;align-items:center;gap:26px;
+    padding:0 20px;height:54px;
+    border-bottom:1px solid var(--line);
+    background:var(--panel);
+  }
+  .brand{display:flex;align-items:center;gap:9px;flex:none}
+  .mark{
+    width:26px;height:26px;border-radius:3px;
+    background:var(--red);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:800;letter-spacing:-.02em;
+  }
+  .brand .t{font-size:12.5px;font-weight:650;letter-spacing:-.01em;line-height:1.15}
+  .brand .s{font-size:9.5px;color:var(--ink-4);letter-spacing:.03em;line-height:1.2}
+
+  nav{display:flex;gap:2px;align-self:stretch;flex:1;min-width:0}
+  nav a{
+    display:flex;align-items:center;gap:6px;
+    padding:0 13px;font-size:12.5px;font-weight:500;
+    color:var(--ink-3);text-decoration:none;
+    border-bottom:2px solid transparent;
+    transition:color .12s;
+  }
+  nav a:hover{color:var(--ink-2)}
+  nav a.on{color:var(--ink);border-bottom-color:var(--red);font-weight:600}
+  nav a .c{
+    font-size:10px;font-weight:600;color:var(--ink-4);
+    background:var(--raised);border-radius:2px;padding:1px 4px;
+  }
+  nav a.on .c{color:var(--ink-2)}
+
+  .acts{display:flex;align-items:center;gap:6px;flex:none}
+  .btn{
+    font-family:inherit;font-size:11.5px;font-weight:550;
+    color:var(--ink-2);background:transparent;
+    border:1px solid var(--line);border-radius:3px;
+    padding:5px 10px;cursor:pointer;line-height:1.3;
+  }
+  .btn:hover{border-color:#34343a;color:var(--ink)}
+  .btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+  .btn.pri:hover{background:#d02531}
+  .user{
+    display:flex;align-items:center;gap:6px;
+    padding:4px 9px 4px 5px;border-radius:3px;border:1px solid var(--line);
+    font-size:11.5px;color:var(--ink-2);
+  }
+  .user .av{width:18px;height:18px;border-radius:2px;background:#2a2a30;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--ink-2)}
+
+  /* ---------- STATUS STRIP ---------- */
+  .strip{
+    display:flex;align-items:stretch;
+    padding:0 20px;border-bottom:1px solid var(--line);
+    background:var(--panel);
+  }
+  .s{
+    display:flex;flex-direction:column;justify-content:center;gap:1px;
+    padding:9px 20px 9px 0;margin-right:20px;
+    border-right:1px solid var(--line-2);
+  }
+  .s:last-child{border-right:0;margin-right:0}
+  .s .k{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}
+  .s .v{font-size:13px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+  .s .v.lg{font-size:18px;font-weight:650;letter-spacing:-.02em}
+  .s .v .u{font-size:11px;font-weight:500;color:var(--ink-3);margin-left:1px}
+  .s.red .v{color:#e2555e}
+  .s.mut .v{color:var(--ink-2)}
+
+  /* ---------- LAYOUT ---------- */
+  .page{padding:16px 20px 0;display:flex;flex-direction:column;gap:14px}
+
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+
+  /* ---------- CALENDAR ---------- */
+  .box{border:1px solid var(--line);background:var(--panel);border-radius:3px}
+  .box-h{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 14px;border-bottom:1px solid var(--line);
+  }
+  .box-h .l{display:flex;align-items:center;gap:10px;min-width:0}
+  .box-h h2{font-size:13px;font-weight:650;letter-spacing:-.01em;text-transform:capitalize}
+  .box-h .hint{font-size:11px;color:var(--ink-4)}
+
+  .mnav{display:flex;align-items:center;gap:2px}
+  .mnav button{
+    font-family:inherit;font-size:11px;font-weight:500;color:var(--ink-3);
+    background:transparent;border:1px solid var(--line);border-radius:3px;
+    width:22px;height:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    padding:0;line-height:1;
+  }
+  .mnav button.w{width:auto;padding:0 8px}
+  .mnav button:hover{border-color:#34343a;color:var(--ink)}
+
+  .cal-head{
+    display:grid;grid-template-columns:repeat(7,1fr);
+    border-bottom:1px solid var(--line);
+    background:var(--bg);
+  }
+  .cal-head div{
+    padding:6px 0;text-align:center;
+    font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink-4);border-right:1px solid var(--line-2);
+  }
+  .cal-head div:last-child{border-right:0}
+  .cal-head div.wk{color:#8d5d64}
+
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);background:var(--line-2);gap:1px}
+  .d{
+    background:var(--panel);min-height:84px;padding:5px 5px 6px;
+    display:flex;flex-direction:column;gap:2px;position:relative;
+  }
+  .d.out{background:#0c0c0e}
+  .d.out .dn{color:var(--ink-4);opacity:.5}
+  .d.today{background:#131316;box-shadow:inset 0 0 0 1px rgba(194,32,43,.5)}
+  .d.today .dn{color:#e2555e;font-weight:700}
+  .dn{font-size:10.5px;font-weight:500;color:var(--ink-3);line-height:1.2;padding:0 1px}
+  .d.today .dn:after{content:'';display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--red);margin-left:3px;vertical-align:middle;margin-bottom:1px}
+
+  .ev{
+    display:flex;align-items:flex-start;gap:4px;
+    padding:2px 3px 2px 4px;border-left:2px solid;
+    background:var(--raised);border-radius:0 2px 2px 0;
+    font-size:9.5px;line-height:1.3;color:var(--ink-2);
+    overflow:hidden;
+  }
+  .ev b{font-weight:600;color:var(--ink);flex:none;font-size:9px}
+  .ev span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ev.can{border-left-color:var(--red)}
+  .ev.pend{border-left-color:#5a5a63}
+  .ev.cant{border-left-color:#3a3a40}
+  .ev.cant span{color:var(--ink-4);text-decoration:line-through}
+
+  /* ---------- RIGHT COLUMN ---------- */
+  .rail{display:flex;flex-direction:column;gap:14px}
+
+  .att{display:flex;flex-direction:column;gap:0}
+  .att-i{
+    display:flex;align-items:flex-start;gap:8px;
+    padding:9px 14px;border-bottom:1px solid var(--line-2);
+  }
+  .att-i:last-child{border-bottom:0}
+  .att-i .dt{
+    font-size:9.5px;font-weight:600;color:var(--ink-4);
+    width:38px;flex:none;padding-top:1px;letter-spacing:.02em;
+  }
+  .att-i .bd{min-width:0;flex:1}
+  .att-i .tt{font-size:11.5px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .att-i .mt{font-size:10px;color:var(--ink-4);margin-top:2px;display:flex;gap:5px;align-items:center}
+  .att-i .go{
+    font-family:inherit;font-size:9.5px;font-weight:600;color:var(--ink-2);
+    background:transparent;border:1px solid var(--line);border-radius:3px;
+    padding:2px 6px;cursor:pointer;flex:none;
+  }
+  .att-i .go:hover{border-color:var(--red);color:#e2555e}
+
+  /* payouts */
+  .pay{padding:13px 14px;border-bottom:1px solid var(--line)}
+  .pay .row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px}
+  .pay .big{font-size:26px;font-weight:650;letter-spacing:-.03em;line-height:1.1}
+  .pay .big .cur{font-size:13px;font-weight:500;color:var(--ink-3);margin-left:2px}
+  .pay .per{font-size:10px;color:var(--ink-4)}
+  .bar{height:3px;background:var(--line-2);border-radius:2px;display:flex;overflow:hidden;margin:10px 0 8px}
+  .bar i{display:block;height:100%}
+  .legend{display:flex;gap:12px;flex-wrap:wrap}
+  .legend span{font-size:10px;color:var(--ink-3);display:flex;align-items:center;gap:4px}
+  .legend em{width:5px;height:5px;border-radius:1px;display:block}
+
+  .split{padding:0}
+  .split .r{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--line-2);font-size:11.5px}
+  .split .r:last-child{border-bottom:0}
+  .split .r span{color:var(--ink-3);display:flex;align-items:center;gap:6px}
+  .split .r b{font-weight:600;color:var(--ink)}
+
+  .bday{padding:9px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line-2);font-size:11.5px}
+  .bday:last-child{border-bottom:0}
+  .bday .dt{font-size:10px;color:var(--amber);font-weight:600;width:36px;flex:none}
+  .bday .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bday .tm{font-size:10px;color:var(--ink-4)}
+
+  /* ---------- TABLE ---------- */
+  .tbl{width:100%;border-collapse:collapse;font-size:12px}
+  .tbl th{
+    text-align:left;padding:7px 12px;
+    font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink-4);border-bottom:1px solid var(--line);
+    background:var(--bg);white-space:nowrap;
+  }
+  .tbl th.r,.tbl td.r{text-align:right}
+  .tbl td{padding:8px 12px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:middle}
+  .tbl tr:last-child td{border-bottom:0}
+  .tbl tr:hover td{background:#111114}
+  .tbl .ttl{color:var(--ink);font-weight:550;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tbl .dt{font-size:11px;color:var(--ink-3);white-space:nowrap}
+  .tbl .fmt{font-size:10.5px;font-weight:600;color:var(--ink-2);font-family:ui-monospace,Menlo,monospace}
+  .tbl .money{font-weight:600;color:var(--ink);white-space:nowrap}
+  .tbl .money.z{color:var(--ink-4);font-weight:500}
+
+  .st{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;white-space:nowrap}
+  .st:before{content:'';width:5px;height:5px;border-radius:1px;flex:none}
+  .st.can{color:#d95862}.st.can:before{background:var(--red)}
+  .st.pend{color:var(--ink-2)}.st.pend:before{background:#5a5a63}
+  .st.cant{color:var(--ink-4)}.st.cant:before{background:#3a3a40}
+
+  .rs{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--ink-3);white-space:nowrap}
+  .rs i{width:7px;height:7px;border-radius:1px;display:block;flex:none}
+
+  /* ---------- GUEST ---------- */
+  .guest{
+    margin:0 20px;padding:10px 14px;border:1px dashed #2e2e34;border-radius:3px;
+    display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--ink-4);
+  }
+  .guest b{color:var(--ink-2);font-weight:600}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="mark">EE</div>
+    <div>
+      <div class="t">Eclipse Enforces</div>
+      <div class="s">Org &amp; Cast Hub</div>
+    </div>
+  </div>
+  <nav>
+    <a class="on">Касты <span class="c">8</span></a>
+    <a>Задачи <span class="c">7</span></a>
+    <a>Контент <span class="c">4</span></a>
+    <a>Траты <span class="c">2</span></a>
+    <a>Медиа</a>
+  </nav>
+  <div class="acts">
+    <button class="btn">Стример-мод</button>
+    <button class="btn">Финансы</button>
+    <button class="btn pri">Добавить турнир</button>
+    <div class="user"><span class="av">СК</span><span>Кастер</span></div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="s"><span class="k">Период</span><span class="v mono">2 — 20 дек</span></div>
+  <div class="s red"><span class="k">К выплате</span><span class="v lg mono">3 300 <span class="u">₽</span></span></div>
+  <div class="s mut"><span class="k">Событий</span><span class="v mono">8</span></div>
+  <div class="s mut"><span class="k">Откащу</span><span class="v mono">4</span></div>
+  <div class="s mut"><span class="k">Ждёт</span><span class="v mono">3</span></div>
+  <div class="s mut"><span class="k">Не смогу</span><span class="v mono">1</span></div>
+  <div class="s"><span class="k">Ближайший каст</span><span class="v mono">17 дек · 20:00</span></div>
+</div>
+
+<div class="page">
+
+  <div class="cols">
+
+    <!-- CALENDAR -->
+    <div class="box">
+      <div class="box-h">
+        <div class="l">
+          <h2>Декабрь 2026</h2>
+          <span class="hint">Матчи</span>
+        </div>
+        <div class="mnav">
+          <button>&#8249;</button>
+          <button class="w">Сегодня</button>
+          <button>&#8250;</button>
+        </div>
+      </div>
+
+      <div class="cal-head">
+        <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div class="wk">Сб</div><div class="wk">Вс</div>
+      </div>
+
+      <div class="cal">
+        <!-- week 1 -->
+        <div class="d out"><span class="dn">30</span></div>
+        <div class="d"><span class="dn">1</span></div>
+        <div class="d"><span class="dn">2</span>
+          <div class="ev can"><b>17:00</b><span>CCT Europe #15</span></div>
+        </div>
+        <div class="d"><span class="dn">3</span></div>
+        <div class="d"><span class="dn">4</span>
+          <div class="ev can"><b>15:00</b><span>EPL Div 2</span></div>
+        </div>
+        <div class="d"><span class="dn">5</span></div>
+        <div class="d"><span class="dn">6</span>
+          <div class="ev can"><b>20:00</b><span>ESL Challenger</span></div>
+        </div>
+
+        <!-- week 2 -->
+        <div class="d"><span class="dn">7</span></div>
+        <div class="d"><span class="dn">8</span>
+          <div class="ev cant"><b>19:30</b><span>WePlay Academy</span></div>
+        </div>
+        <div class="d"><span class="dn">9</span></div>
+        <div class="d"><span class="dn">10</span></div>
+        <div class="d"><span class="dn">11</span>
+          <div class="ev can"><b>17:00</b><span>CCT Season 3 #14</span></div>
+        </div>
+        <div class="d"><span class="dn">12</span></div>
+        <div class="d"><span class="dn">13</span></div>
+
+        <!-- week 3 -->
+        <div class="d"><span class="dn">14</span></div>
+        <div class="d"><span class="dn">15</span></div>
+        <div class="d today"><span class="dn">16</span></div>
+        <div class="d"><span class="dn">17</span>
+          <div class="ev pend"><b>20:00</b><span>BetBoom Battle</span></div>
+        </div>
+        <div class="d"><span class="dn">18</span></div>
+        <div class="d"><span class="dn">19</span>
+          <div class="ev pend"><b>18:00</b><span>ESEA Advanced</span></div>
+        </div>
+        <div class="d"><span class="dn">20</span></div>
+
+        <!-- week 4 -->
+        <div class="d"><span class="dn">21</span></div>
+        <div class="d"><span class="dn">22</span>
+          <div class="ev pend"><b>20:00</b><span>ESL Challenger PO</span></div>
+        </div>
+        <div class="d"><span class="dn">23</span></div>
+        <div class="d"><span class="dn">24</span></div>
+        <div class="d"><span class="dn">25</span></div>
+        <div class="d"><span class="dn">26</span></div>
+        <div class="d"><span class="dn">27</span></div>
+
+        <!-- week 5 -->
+        <div class="d"><span class="dn">28</span></div>
+        <div class="d"><span class="dn">29</span></div>
+        <div class="d"><span class="dn">30</span></div>
+        <div class="d"><span class="dn">31</span></div>
+        <div class="d out"><span class="dn">1</span></div>
+        <div class="d out"><span class="dn">2</span></div>
+        <div class="d out"><span class="dn">3</span></div>
+      </div>
+    </div>
+
+    <!-- RAIL -->
+    <div class="rail">
+
+      <div class="box">
+        <div class="box-h">
+          <div class="l"><h2>Требует внимания</h2><span class="hint">3</span></div>
+        </div>
+        <div class="att">
+          <div class="att-i">
+            <span class="dt mono">17 дек</span>
+            <div class="bd">
+              <div class="tt">BetBoom Streamers Battle</div>
+              <div class="mt">BO3 · Основной · 20:00</div>
+            </div>
+            <button class="go">Откащу</button>
+          </div>
+          <div class="att-i">
+            <span class="dt mono">19 дек</span>
+            <div class="bd">
+              <div class="tt">ESEA Advanced Season 55</div>
+              <div class="mt">BO3 · Академия · 18:00</div>
+            </div>
+            <button class="go">Откащу</button>
+          </div>
+          <div class="att-i">
+            <span class="dt mono">22 дек</span>
+            <div class="bd">
+              <div class="tt">ESL Challenger League S51</div>
+              <div class="mt">BO3 · Основной · 20:00</div>
+            </div>
+            <button class="go">Откащу</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="pay">
+          <div class="row">
+            <span class="cap">К выплате</span>
+          </div>
+          <div class="row">
+            <span class="big mono">3 300<span class="cur">₽</span></span>
+          </div>
+          <div class="per mono">2 — 20 декабря 2026</div>
+          <div class="bar">
+            <i style="width:50%;background:var(--red)"></i>
+            <i style="width:37.5%;background:#5a5a63"></i>
+            <i style="width:12.5%;background:#3a3a40"></i>
+          </div>
+          <div class="legend">
+            <span><em style="background:var(--red)"></em>4 откащу</span>
+            <span><em style="background:#5a5a63"></em>3 ждёт</span>
+            <span><em style="background:#3a3a40"></em>1 не смогу</span>
+          </div>
+        </div>
+        <div class="split">
+          <div class="r"><span><i style="width:6px;height:6px;border-radius:1px;background:#ef4444;display:block"></i>Основной</span><b class="mono">2 500 ₽</b></div>
+          <div class="r"><span><i style="width:6px;height:6px;border-radius:1px;background:#e4e4e7;display:block"></i>Академия</span><b class="mono">800 ₽</b></div>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-h"><div class="l"><h2>Дни рождения</h2></div></div>
+        <div class="bday"><span class="dt mono">18 дек</span><span class="nm">Артём «s1mple» К.</span><span class="tm">23</span></div>
+        <div class="bday"><span class="dt mono">26 дек</span><span class="nm">Данил «chopper» О.</span><span class="tm">21</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="box">
+    <div class="box-h">
+      <div class="l"><h2>События периода</h2><span class="hint">8 записей</span></div>
+      <div class="mnav">
+        <button class="w">Копировать отчёт</button>
+        <button class="w">CSV</button>
+      </div>
+    </div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:64px">Дата</th>
+          <th>Турнир</th>
+          <th style="width:70px">Формат</th>
+          <th style="width:110px">Состав</th>
+          <th style="width:96px">Статус</th>
+          <th style="width:110px">Тариф</th>
+          <th class="r" style="width:84px">Выплата</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="dt mono">02.12</td>
+          <td class="ttl">CCT Europe Series #15 — раунд 1</td>
+          <td class="fmt">BO1</td>
+          <td><span class="rs"><i style="background:#ef4444"></i>Основной</span></td>
+          <td><span class="st can">Откащу</span></td>
+          <td class="fmt" style="color:#71717a">BO1</td>
+          <td class="r money">800 ₽</td>
+        </tr>
+        <tr>
+          <td class="dt mono">04.12</td>
+          <td class="ttl">European Pro League Division 2</td>
+          <td class="fmt">BO1</td>
+          <td><span class="rs"><i style="background:#e4e4e7"></i>Академия</span></td>
+          <td><span class="st can">Откащу</span></td>
+          <td class="fmt" style="color:#71717a">BO1</td>
+          <td class="r money">400 ₽</td>
+        </tr>
+        <tr>
+          <td class="dt mono">06.12</td>
+          <td class="ttl">ESL Challenger League S51</td>
+          <td class="fmt">BO3</td>
+          <td><span class="rs"><i style="background:#ef4444"></i>Основной</span></td>
+          <td><span class="st can">Откащу</span></td>
+          <td class="fmt" style="color:#71717a">BO3 простой</td>
+          <td class="r money">900 ₽</td>
+        </tr>
+        <tr>
+          <td class="dt mono">08.12</td>
+          <td class="ttl">WePlay Academy League S9</td>
+          <td class="fmt">BO3</td>
+          <td><span class="rs"><i style="background:#e4e4e7"></i>Академия</span></td>
+          <td><span class="st cant">Не смогу</span></td>
+          <td class="fmt" style="color:#4c4c54">—</td>
+          <td class="r money z">—</td>
+        </tr>
+        <tr>
+          <td class="dt mono">11.12</td>
+          <td class="ttl">CCT Season 3 Europe Series #14</td>
+          <td class="fmt">BO3</td>
+          <td><span class="rs"><i style="background:#ef4444"></i>Основной</span></td>
+          <td><span class="st can">Откащу</span></td>
+          <td class="fmt" style="color:#71717a">BO3 сложный</td>
+          <td class="r money">1 200 ₽</td>
+        </tr>
+        <tr>
+          <td class="dt mono">17.12</td>
+          <td class="ttl">BetBoom Streamers Battle</td>
+          <td class="fmt">BO3</td>
+          <td><span class="rs"><i style="background:#ef4444"></i>Основной</span></td>
+          <td><span class="st pend">Ждёт</span></td>
+          <td class="fmt" style="color:#71717a">BO3 простой</td>
+          <td class="r money z">—</td>
+        </tr>
+        <tr>
+          <td class="dt mono">19.12</td>
+          <td class="ttl">ESEA Advanced Season 55</td>
+          <td class="fmt">BO3</td>
+          <td><span class="rs"><i style="background:#e4e4e7"></i>Академия</span></td>
+          <td><span class="st pend">Ждёт</span></td>
+          <td class="fmt" style="color:#71717a">BO3 простой</td>
+          <td class="r money z">—</td>
+        </tr>
+        <tr>
+          <td class="dt mono">22.12</td>
+          <td class="ttl">ESL Challenger League S51 — плей-офф</td>
+          <td class="fmt">BO3</td>
+          <td><span class="rs"><i style="background:#ef4444"></i>Основной</span></td>
+          <td><span class="st pend">Ждёт</span></td>
+          <td class="fmt" style="color:#71717a">BO3 простой</td>
+          <td class="r money z">—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="guest">
+    <b>Гостевой вид:</b> блоки выплат, тарифы и внутренние заметки скрыты полностью — остаются касты, календарь и дни рождения.
+  </div>
+
+</div>
+</body>
+</html>
