@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EE Hub — итерация 2 · Editorial</title>
+<style>
+  :root{
+    --bg:#0a0a0c; --panel:#101013; --line:#23232a; --line2:#191920;
+    --ink:#f0f0f2; --ink2:#a8a8b2; --ink3:#7a7a84; --ink4:#55555e;
+    --red:#d0202c; --reds:#e2686f; --sky:#4aa8d8; --amber:#c08a3e;
+    --emerald:#4f9e6e; --violet:#8b6fc4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg)}
+  body{
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink);font-size:13.5px;line-height:1.55;
+    font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+    padding-bottom:60px;
+  }
+  .wrap{max-width:1680px;margin:0 auto;padding:0 24px}
+
+  .top{padding:34px 0 24px;border-bottom:1px solid var(--line)}
+  .kick{font-size:9.5px;font-weight:750;letter-spacing:.15em;text-transform:uppercase;color:var(--red)}
+  h1{font-size:30px;font-weight:750;letter-spacing:-.03em;margin-top:8px;line-height:1.1}
+  .lede{font-size:13px;color:var(--ink3);margin-top:11px;max-width:760px;line-height:1.65}
+
+  .toc{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;margin:20px 0 30px;
+       border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--line)}
+  .toc a{flex:1;padding:10px 13px;background:var(--panel);text-decoration:none;color:var(--ink3);
+         font-size:11.5px;font-weight:550;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden}
+  .toc a:hover{background:#151519;color:var(--ink)}
+  .toc a .n{font-size:9px;font-weight:750;color:var(--ink4);letter-spacing:.06em}
+  .toc a.on{background:#17171c;color:var(--ink);box-shadow:inset 0 -2px 0 var(--red)}
+  .toc a.on .n{color:var(--red)}
+
+  .slide{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:30px;align-items:start;
+         padding:28px 0 36px;border-bottom:1px solid var(--line)}
+  .slide:last-of-type{border-bottom:0}
+  .slide.full{grid-template-columns:1fr}
+
+  .shot{border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--panel)}
+  .shot img{width:100%;height:auto;display:block}
+  .shot .cap{padding:8px 12px;font-size:10.5px;color:var(--ink4);border-top:1px solid var(--line2);
+             display:flex;justify-content:space-between;gap:12px}
+
+  .side{display:flex;flex-direction:column;gap:14px}
+  .hd{display:flex;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .hd .num{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--red)}
+  .hd h2{font-size:20px;font-weight:700;letter-spacing:-.025em;line-height:1.2}
+  .desc{font-size:12.5px;color:var(--ink3);line-height:1.6;margin-top:-3px}
+
+  .card{border:1px solid var(--line);border-radius:3px;padding:12px 14px;background:var(--panel)}
+  .card h3{font-size:8.5px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;
+           color:var(--ink4);margin-bottom:9px}
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+  .card li{font-size:12px;line-height:1.5;color:var(--ink2);padding-left:12px;position:relative}
+  .card li:before{content:'';position:absolute;left:0;top:7.5px;width:4px;height:1px;background:var(--ink4)}
+  .card li b{color:var(--ink);font-weight:650}
+  .card.good{border-color:#243a2a}
+  .card.good h3{color:#6f9f7c}
+  .card.good li:before{background:#3d6647}
+  .card.warn{border-color:#3a2a1c}
+  .card.warn h3{color:#a07540}
+  .card.warn li:before{background:#6b4c26}
+
+  .kv{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  .kv .r{display:flex;align-items:center;justify-content:space-between;gap:10px;
+         padding:7px 12px;border-bottom:1px solid var(--line2);font-size:11.5px;background:var(--panel)}
+  .kv .r:last-child{border-bottom:0}
+  .kv .r span{color:var(--ink3)}
+  .kv .r b{font-weight:650;white-space:nowrap}
+  .kv .r b.g{color:#6f9f7c}
+  .kv .r b.r{color:var(--reds)}
+  .kv .r b.y{color:#c19a52}
+
+  .tagline{padding:26px 0 10px}
+  .tagline .t{font-size:9.5px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--ink4)}
+
+  .cmp{width:100%;border-collapse:collapse;font-size:12px;border:1px solid var(--line)}
+  .cmp th{text-align:left;padding:9px 12px;background:var(--bg);font-size:8.5px;font-weight:750;
+          letter-spacing:.11em;text-transform:uppercase;color:var(--ink4);
+          border-bottom:1px solid var(--line);white-space:nowrap}
+  .cmp td{padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink2);vertical-align:top}
+  .cmp tr:last-child td{border-bottom:0}
+  .cmp td:first-child{color:var(--ink3);white-space:nowrap}
+  .cmp .g{color:#6f9f7c;font-weight:600}
+  .cmp .r{color:var(--reds);font-weight:600}
+  .cmp .y{color:#c19a52;font-weight:600}
+
+  .note{border:1px solid var(--line);border-radius:3px;padding:14px 16px;background:var(--panel);
+        font-size:12px;color:var(--ink3);line-height:1.65}
+  .note b{color:var(--ink2);font-weight:600}
+  .note.ask{border-color:rgba(192,138,62,.4);background:#12100b}
+  .note.ask b{color:#c19a52}
+
+  .foot{padding-top:24px;margin-top:10px;border-top:1px solid var(--line);
+        font-size:10.5px;color:var(--ink4);line-height:1.75}
+
+  @media (max-width:1200px){
+    .slide{grid-template-columns:1fr;gap:18px}
+    .toc{grid-template-columns:repeat(6,1fr)}
+    .toc a{font-size:10.5px;padding:9px 8px;gap:5px}
+  }
+  @media (max-width:900px){
+    .toc{grid-template-columns:repeat(3,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="kick">Итерация 2 · 18 декабря 2026</div>
+    <h1>Editorial — с учётом фидбека</h1>
+    <p class="lede">Календарь перестал быть таблицей. Вкладка «Касты» сокращена до выплаты, календаря и списка. Задачи получили канбан. Показаны все пять вкладок — посмотрите, что ещё предстоит решить.</p>
+  </div>
+
+  <nav class="toc">
+    <a href="#casts"><span class="n">01</span>Касты</a>
+    <a href="#tasks"><span class="n">02</span>Задачи</a>
+    <a href="#content"><span class="n">03</span>Контент</a>
+    <a href="#finance"><span class="n">04</span>Траты</a>
+    <a href="#media"><span class="n">05</span>Медиа</a>
+    <a href="#answers"><span class="n">06</span>Ответы</a>
+  </nav>
+
+  <!-- 01 CASTS -->
+  <section class="slide" id="casts">
+    <div class="shot">
+      <img src="_shots/1-casts.png" alt="Вкладка Касты">
+      <div class="cap"><span>Вкладка «Касты» — 1440px</span><span>3 блока вместо 6</span></div>
+    </div>
+    <div class="side">
+      <div class="hd"><span class="num">01</span><h2>Касты</h2></div>
+      <p class="desc">То, зачем сюда заходят: сколько заплатят, что в календаре и куда добавить новый турнир.</p>
+
+      <div class="card good">
+        <h3>Календарь стал цветным</h3>
+        <ul>
+          <li>Цвет = <b>этап турнира</b>: группа красная, Swiss фиолетовый, плей-офф янтарный, финал зелёный</li>
+          <li>Внутри чипа — <b>время, формат, соперник и тег</b> по формату таблицы</li>
+          <li>Плитки вместо линий сетки, дни с событиями подсвечены</li>
+          <li>День рождения — отдельная янтарная метка на числе</li>
+          <li>Легенда цветов под календарём</li>
+        </ul>
+      </div>
+
+      <div class="card good">
+        <h3>Вкладка сокращена</h3>
+        <ul>
+          <li>4 KPI-карточки <b>свернуты в одну полосу покрытия</b> под суммой</li>
+          <li>Финансы турнира и «Итог дня» — <b>в карточку события</b>, не на главный экран</li>
+          <li>Убрана быстрая панель — то же действие делает «+ Каст»</li>
+          <li>Осталось три блока: выплата → календарь → список</li>
+        </ul>
+      </div>
+
+      <div class="kv">
+        <div class="r"><span>Блоков на экране</span><b class="g">3 вместо 6</b></div>
+        <div class="r"><span>Высота до календаря</span><b class="g">300 px</b></div>
+        <div class="r"><span>Высота страницы</span><b class="g">960 px</b></div>
+        <div class="r"><span>Читаемый кегль</span><b class="g">от 9 px</b></div>
+      </div>
+
+      <div class="card">
+        <h3>Сохраняется</h3>
+        <ul>
+          <li>Переключатель Календарь / Список</li>
+          <li>Слои: Матчи / Задачи / Всё</li>
+          <li>Фильтры состава и статуса</li>
+          <li>«Требует внимания» с отметкой в один клик</li>
+          <li>Стример-мод, копирование отчёта, экспорт</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 TASKS -->
+  <section class="slide" id="tasks">
+    <div class="shot">
+      <img src="_shots/2-tasks.png" alt="Вкладка Задачи — канбан">
+      <div class="cap"><span>Вкладка «Задачи» — канбан</span><span>To do · In progress · Готово</span></div>
+    </div>
+    <div class="side">
+      <div class="hd"><span class="num">02</span><h2>Задачи</h2></div>
+      <p class="desc">Канбан по умолчанию, прежний календарь остался переключателем справа.</p>
+
+      <div class="card good">
+        <h3>Что добавилось</h3>
+        <ul>
+          <li>Три колонки: <b>К выполнению</b> · <b>В работе</b> · <b>Готово</b></li>
+          <li>Приоритет — цветная метка <b>высокий / средний / низкий</b></li>
+          <li>Просроченный дедлайн <b>красным</b></li>
+          <li>Цвет левой полосы — категория: орга, взнос, медиа, составы</li>
+          <li>Перетаскивание карточки меняет статус</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Как ложится на данные</h3>
+        <ul>
+          <li><code>done: true</code> → колонка «Готово»</li>
+          <li>Новое поле <code>status: 'doing'</code> → «В работе»</li>
+          <li>Задачи без статуса → «К выполнению»</li>
+          <li><b>Старые записи читаются без миграции</b></li>
+        </ul>
+      </div>
+
+      <div class="kv">
+        <div class="r"><span>Календарь задач</span><b class="g">остался</b></div>
+        <div class="r"><span>Миграция данных</span><b class="g">не нужна</b></div>
+        <div class="r"><span>Просрочка видна</span><b class="g">сразу</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 CONTENT -->
+  <section class="slide" id="content">
+    <div class="shot">
+      <img src="_shots/3-content.png" alt="Вкладка Контент">
+      <div class="cap"><span>Вкладка «Контент»</span><span>тот же канбан, 4 стадии</span></div>
+    </div>
+    <div class="side">
+      <div class="hd"><span class="num">03</span><h2>Контент</h2></div>
+      <p class="desc">Та же логика, что в задачах — чтобы не учить два разных интерфейса.</p>
+
+      <div class="card good">
+        <h3>Стадии</h3>
+        <ul>
+          <li><b>Идея</b> → <b>Черновик</b> → <b>Готово</b> → <b>Опубликовано</b></li>
+          <li>Платформа меткой: Telegram, Twitch, YouTube, Reels</li>
+          <li>Дата публикации — рядом с платформой</li>
+          <li>Опубликованное приглушено и перечёркнуто</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Без изменений</h3>
+        <ul>
+          <li>Редактор поста и рубрики</li>
+          <li>Привязка к платформе</li>
+          <li>Доступ только после входа в Firebase</li>
+        </ul>
+      </div>
+
+      <div class="kv">
+        <div class="r"><span>Стадий было</span><b>4 плитки-счётчика</b></div>
+        <div class="r"><span>Стало</span><b class="g">4 колонки</b></div>
+        <div class="r"><span>Постов видно сразу</span><b class="g">все</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 FINANCE -->
+  <section class="slide" id="finance">
+    <div class="shot">
+      <img src="_shots/4-finance.png" alt="Вкладка Траты">
+      <div class="cap"><span>Вкладка «Траты»</span><span>календарь по категориям</span></div>
+    </div>
+    <div class="side">
+      <div class="hd"><span class="num">04</span><h2>Траты</h2></div>
+      <p class="desc">Единый язык с календарём кастов — но цвет означает категорию расхода.</p>
+
+      <div class="card good">
+        <h3>Что изменилось</h3>
+        <ul>
+          <li>Четыре цифры периода — <b>одной полосой</b>, без карточек-иконок</li>
+          <li>Календарь плитками: <b>ЗП</b> красным, <b>подписки</b> янтарным, <b>взносы</b> зелёным</li>
+          <li>В ячейке видна <b>сумма</b>, а не только название</li>
+          <li>Таблица платежей с фильтром «только неоплаченные»</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Доступ</h3>
+        <ul>
+          <li>Только менеджер, CEO, администратор</li>
+          <li>Гостям раздел не показывается</li>
+          <li>Внутренние заметки и обоснования тарифов скрыты</li>
+        </ul>
+      </div>
+
+      <div class="kv">
+        <div class="r"><span>Расчёт периода</span><b class="g">как в finance.html</b></div>
+        <div class="r"><span>Мини-календарь</span><b class="g">на месте</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 MEDIA -->
+  <section class="slide" id="media">
+    <div class="shot">
+      <img src="_shots/5-media.png" alt="Вкладка Медиа">
+      <div class="cap"><span>Вкладка «Медиа»</span><span>конструктор постера</span></div>
+    </div>
+    <div class="side">
+      <div class="hd"><span class="num">05</span><h2>Медиа</h2></div>
+      <p class="desc">Показываю как есть — но с вопросом, нужна ли она вам в таком виде.</p>
+
+      <div class="card good">
+        <h3>Что умеет сейчас</h3>
+        <ul>
+          <li>Форматы: пост 1:1, сторис 9:16, баннер 1500×500, широкий 16:9</li>
+          <li>6 палитр, свой цвет, своя картинка фоном</li>
+          <li>Заголовок, подзаголовок, подпись, число матчей</li>
+          <li>Скачивание PNG прямо из браузера</li>
+        </ul>
+      </div>
+
+      <div class="card warn">
+        <h3>Вопрос к вам</h3>
+        <ul>
+          <li><b>Пользуетесь ли вы ей?</b> Если постеры делает дизайнер во внешнем редакторе — вкладка мёртвая</li>
+          <li>Вариант: свернуть в кнопку <b>«Сделать постер»</b> внутри «Контента»</li>
+          <li>Функциональность сохранится целиком, уйдёт отдельный экран</li>
+        </ul>
+      </div>
+
+      <div class="note ask">
+        <b>Нужно ваше решение.</b> Оставить как отдельную вкладку, свернуть в «Контент» или убрать совсем. Без ответа оставляю как есть — ничего не удаляю.
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 ANSWERS -->
+  <section class="slide full" id="answers">
+    <div>
+      <div class="tagline"><div class="t">Ответы на фидбек</div></div>
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th style="width:270px">Замечание</th>
+            <th style="width:130px">Статус</th>
+            <th>Что сделано</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Вариант 2 привлекательный за счёт боковой панели</td>
+            <td class="g">принято</td>
+            <td>Editorial взят за основу, боковая навигация сохранена во всех вкладках</td>
+          </tr>
+          <tr>
+            <td>Календарь красочнее и не похож на Google Таблицы</td>
+            <td class="g">сделано</td>
+            <td>Цветовое кодирование по этапу, плитки вместо сетки, легенда, подсветка дней с событиями</td>
+          </tr>
+          <tr>
+            <td>Дублирование информации в «Кастах»</td>
+            <td class="g">сделано</td>
+            <td>4 KPI-карточки свёрнуты в полосу покрытия; убрана быстрая панель; три блока вместо шести</td>
+          </tr>
+          <tr>
+            <td>«Касты» — главная вкладка: выплата и новые турниры</td>
+            <td class="g">сделано</td>
+            <td>Порядок: сумма выплаты → календарь → список событий. Кнопка «+ Каст» в шапке</td>
+          </tr>
+          <tr>
+            <td>Задачи: канбан To do / In progress / Done</td>
+            <td class="g">сделано</td>
+            <td>Канбан по умолчанию, календарь остался переключателем. Миграция не нужна</td>
+          </tr>
+          <tr>
+            <td>Нужна ли вкладка «Медиа»</td>
+            <td class="y">вопрос</td>
+            <td>Показана как есть. Жду решения: оставить, свернуть в «Контент» или убрать</td>
+          </tr>
+          <tr>
+            <td>«Остальные мысли по ходу работы»</td>
+            <td class="y">открыто</td>
+            <td>Готов добавлять по мере разбора вкладок — напишите, что ещё мешает</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="tagline" style="margin-top:26px"><div class="t">До и после</div></div>
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th style="width:270px">Показатель</th>
+            <th>Сейчас</th>
+            <th>Итерация 2</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Блоков на вкладке «Касты»</td><td class="r">6</td><td class="g">3</td></tr>
+          <tr><td>Высота до календаря</td><td class="r">1098 px</td><td class="g">300 px</td></tr>
+          <tr><td>Высота всей вкладки</td><td class="r">2724 px</td><td class="g">960 px</td></tr>
+          <tr><td>Скруглений</td><td class="r">484</td><td class="g">~40</td></tr>
+          <tr><td>Оттенков границ</td><td class="r">92</td><td class="g">4</td></tr>
+          <tr><td>Вид задач</td><td>только календарь</td><td class="g">канбан + календарь</td></tr>
+          <tr><td>Цвет в календаре</td><td>только статус</td><td class="g">этап + состав + ДР</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note" style="margin-top:18px">
+        <b>Пока это макет на демо-данных, не рабочий хаб.</b> Функциональность не тронута — на реальном хабе ничего не менялось. Когда согласуем, переношу этот язык в <code>index.html</code>, <code>finance.html</code> и все четыре раздела, с сохранением 5 вкладок, 9 модалок, фильтров, слоёв календаря, стример-мода, периода выплат, ролей и гостевых ограничений.
+      </div>
+
+      <div class="note ask" style="margin-top:11px">
+        <b>Что нужно от вас:</b> 1) решение по «Медиа»; 2) годится ли канбан в задачах; 3) хватает ли цвета в календаре или добавить ещё. После этого начинаю перенос.
+      </div>
+
+      <div class="foot">
+        Живой макет: <b>app.html</b> — переключайте вкладки в левой панели, работает без интернета и Firebase.<br>
+        Скриншоты сняты при ширине 1440px.
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
