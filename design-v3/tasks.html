@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EE — Задачи · доска</title>
+<style>
+  :root{
+    --bg:#0b0b0d; --bg2:#0e0e11; --panel:#111114; --panel2:#16161b;
+    --line:#23232a; --line2:#191920;
+    --ink:#f2f2f4; --ink2:#b0b0b8; --ink3:#7c7c85; --ink4:#54545c;
+    --red:#d0202c; --reds:#e2686f; --redbg:rgba(208,32,44,.13);
+    --sky:#4aa8d8; --skys:#7fc4e8;
+    --amber:#c08a3e; --ambers:#d9a862; --amberbg:rgba(192,138,62,.13);
+    --emerald:#4f9e6e; --emeralds:#7cc296; --emeraldop:rgba(79,158,110,.13);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg)}
+  body{
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink);font-size:13.5px;line-height:1.5;
+    font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+    padding-bottom:50px;
+  }
+  .num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  button{font-family:inherit}
+
+  .wrap{max-width:1600px;margin:0 auto;padding:0 30px}
+
+  /* ---------- header ---------- */
+  .bar{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:20px 0 16px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:var(--bg);z-index:20;
+  }
+  .bar .l{display:flex;align-items:center;gap:13px;min-width:0}
+  .mark{
+    width:30px;height:30px;border-radius:2px;background:var(--red);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:800;letter-spacing:-.02em;flex:none;
+  }
+  .bar h1{font-size:19px;font-weight:700;letter-spacing:-.025em}
+  .bar .sub{font-size:11.5px;color:var(--ink4);margin-top:2px}
+  .bar .acts{display:flex;gap:6px;align-items:center;flex:none}
+
+  .tbtn{
+    font-size:11.5px;font-weight:550;color:var(--ink3);
+    background:transparent;border:1px solid var(--line);border-radius:3px;
+    padding:5px 10px;cursor:pointer;line-height:1.35;white-space:nowrap;
+    text-decoration:none;display:inline-flex;align-items:center;gap:5px;
+  }
+  .tbtn:hover{border-color:#3a3a42;color:var(--ink)}
+  .tbtn.on{background:var(--panel2);color:var(--ink);border-color:#3a3a42}
+  .tbtn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+  .tbtn.pri:hover{background:#e02634}
+  .tbtn.sq{width:26px;padding:0;height:26px;justify-content:center;font-size:13px}
+  .tbtn.sm{font-size:10.5px;padding:3px 8px}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;
+         background:var(--line2);border:1px solid var(--line2);border-radius:3px;
+         overflow:hidden;margin:20px 0 6px}
+  .stat{background:var(--panel);padding:12px 14px}
+  .stat .k{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink4)}
+  .stat .v{font-size:22px;font-weight:700;letter-spacing:-.03em;margin-top:4px;line-height:1.15}
+  .stat .d2{font-size:10.5px;color:var(--ink4);margin-top:3px}
+  .stat .v.r{color:var(--reds)}
+  .stat .v.a{color:var(--ambers)}
+  .stat .v.e{color:var(--emeralds)}
+
+  /* ---------- section head ---------- */
+  .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+         padding:20px 0 12px;flex-wrap:wrap}
+  .sec-h h2{font-size:14.5px;font-weight:700;letter-spacing:-.015em;display:flex;align-items:baseline;gap:9px}
+  .sec-h h2 .n{font-size:11px;font-weight:500;color:var(--ink4);letter-spacing:.02em}
+  .sec-h .tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .sep{width:8px}
+
+  /* ---------- kanban ---------- */
+  .kan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+  .col{background:var(--bg2);border:1px solid var(--line2);border-radius:3px;padding:10px 10px 12px;min-height:140px}
+  .col.drag-over{border-color:#3a3a42;background:#101014}
+  .col-h{display:flex;align-items:center;justify-content:space-between;
+         padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid var(--line2)}
+  .col-h .t{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:750;
+            letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+  .col-h .dot{width:6px;height:6px;border-radius:50%;flex:none}
+  .col-h .k{font-size:10.5px;font-weight:650;color:var(--ink4)}
+  .col-h .add{font-size:14px;color:var(--ink4);background:none;border:0;cursor:pointer;line-height:1;padding:0 2px}
+  .col-h .add:hover{color:var(--ink2)}
+
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-left-width:2px;border-radius:3px;
+    padding:9px 10px;margin-bottom:7px;cursor:grab;
+  }
+  .card:hover{border-color:#34343c}
+  .card:active{cursor:grabbing}
+  .card.dragging{opacity:.4}
+  .card .ct{font-size:12px;font-weight:600;line-height:1.35;letter-spacing:-.005em}
+  .card .cm{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:10px;color:var(--ink4);flex-wrap:wrap}
+  .card .pill{font-size:8.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:1px 4px;border-radius:2px}
+  .pill.hi{background:var(--redbg);color:var(--reds)}
+  .pill.md{background:var(--amberbg);color:var(--ambers)}
+  .pill.lo{background:rgba(255,255,255,.06);color:var(--ink3)}
+  .card .due{color:var(--ink4)}
+  .card .due.over{color:var(--reds);font-weight:600}
+  .card.done .ct{color:var(--ink4);text-decoration:line-through}
+
+  .card.k-org{border-left-color:var(--red)}
+  .card.k-fee{border-left-color:var(--amber)}
+  .card.k-media{border-left-color:var(--sky)}
+  .card.k-roster{border-left-color:var(--emerald)}
+
+  /* ---------- calendar view ---------- */
+  .tcal{display:none}
+  .tcal.on{display:block}
+  .kan.off{display:none}
+  .tc-head{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding-bottom:6px}
+  .tc-head div{min-width:0;font-size:9px;font-weight:700;letter-spacing:.12em;
+               text-transform:uppercase;color:var(--ink4);padding-left:5px;overflow:hidden}
+  .tc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  .tcd{min-width:0;min-height:86px;padding:5px;border-radius:4px;background:rgba(255,255,255,.028);
+       display:flex;flex-direction:column;gap:2px}
+  .tcd.wk{background:rgba(255,255,255,.055)}
+  .tcd.out{background:transparent}
+  .tcd.has{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+  .tcd.today{background:rgba(208,32,44,.1);box-shadow:inset 0 0 0 1px rgba(208,32,44,.45)}
+  .tcd .td{font-size:14px;font-weight:600;color:var(--ink3);line-height:1;margin-bottom:2px;letter-spacing:-.02em}
+  .tcd.today .td{color:var(--reds);font-weight:750}
+  .tcd.out .td{opacity:.35}
+
+  .tch{font-size:8.5px;line-height:1.3;padding:3px 5px 3px 6px;border-left:2px solid;border-radius:3px;
+        overflow:hidden;font-weight:600}
+  .tch.over{background:rgba(208,32,44,.2);border-left-color:var(--red);color:#fadcdd}
+  .tch.soon{background:rgba(192,138,62,.2);border-left-color:var(--amber);color:#f2e0c4}
+  .tch.plan{background:rgba(255,255,255,.06);border-left-color:#4a4a52;color:var(--ink2)}
+
+  /* ---------- filters row ---------- */
+  .filters{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+
+  .guest-note{
+    margin-top:22px;padding:12px 15px;border:1px dashed #2a2a30;border-radius:3px;
+    font-size:11.5px;color:var(--ink4);display:flex;gap:9px;align-items:flex-start;
+  }
+  .guest-note b{color:var(--ink2);font-weight:600}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;
+       background:rgba(255,255,255,.06);padding:1px 4px;border-radius:2px;color:var(--ink2)}
+
+  @media (max-width:1100px){
+    .kan{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .wrap{padding:0 16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="bar">
+    <div class="l">
+      <div class="mark">EE</div>
+      <div>
+        <h1>Задачи</h1>
+        <div class="sub">Доска · декабрь 2026 · 14 открытых</div>
+      </div>
+    </div>
+    <div class="acts">
+      <a class="tbtn" href="app.html#tasks">‹ В хаб</a>
+      <button class="tbtn on" id="btnKan">Канбан</button>
+      <button class="tbtn" id="btnCal">Календарь</button>
+      <span class="sep"></span>
+      <button class="tbtn pri">+ Задача</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">К выполнению</div><div class="v num">5</div><div class="d2">из 14 открытых</div></div>
+    <div class="stat"><div class="k">В работе</div><div class="v a num">3</div><div class="d2">у 2 исполнителей</div></div>
+    <div class="stat"><div class="k">Просрочено</div><div class="v r num">3</div><div class="d2">самое старое — 17.12</div></div>
+    <div class="stat"><div class="k">Закрыто в декабре</div><div class="v e num">6</div><div class="d2">за 18 дней</div></div>
+  </div>
+
+  <div class="sec-h">
+    <h2>Декабрь 2026 <span class="n" id="viewNote">канбан · перетаскивание между колонками</span></h2>
+    <div class="tools filters">
+      <button class="tbtn">Все категории</button>
+      <button class="tbtn">Все исполнители</button>
+      <button class="tbtn">По приоритету</button>
+      <span class="sep"></span>
+      <button class="tbtn">Только мои</button>
+      <button class="tbtn">Скрыть готовые</button>
+    </div>
+  </div>
+
+  <!-- KANBAN -->
+  <div class="kan" id="kan">
+    <div class="col" data-status="todo">
+      <div class="col-h"><div class="t"><span class="dot" style="background:#56565f"></span>К выполнению</div><span class="k" data-count>5</span></div>
+
+      <div class="card k-org" draggable="true">
+        <div class="ct">Согласовать состав на CCT Europe #16</div>
+        <div class="cm"><span class="pill hi">Высокий</span><span class="due over">просрочено 17.12</span></div>
+        <div class="cm">Менеджер · Орга</div>
+      </div>
+      <div class="card k-fee" draggable="true">
+        <div class="ct">Оплатить взнос ESEA Advanced S55</div>
+        <div class="cm"><span class="pill md">Средний</span><span class="due">19.12</span></div>
+        <div class="cm">CEO · Взнос</div>
+      </div>
+      <div class="card k-media" draggable="true">
+        <div class="ct">Баннер на анонс плей-офф</div>
+        <div class="cm"><span class="pill md">Средний</span><span class="due">20.12</span></div>
+        <div class="cm">SMM · Медиа</div>
+      </div>
+      <div class="card k-roster" draggable="true">
+        <div class="ct">Подтвердить замену на 17.12</div>
+        <div class="cm"><span class="pill hi">Высокий</span><span class="due over">просрочено 17.12</span></div>
+        <div class="cm">Менеджер · Составы</div>
+      </div>
+      <div class="card k-org" draggable="true">
+        <div class="ct">Запросить слот у организаторов CCT</div>
+        <div class="cm"><span class="pill lo">Низкий</span><span class="due">24.12</span></div>
+        <div class="cm">Менеджер · Орга</div>
+      </div>
+    </div>
+
+    <div class="col" data-status="doing">
+      <div class="col-h"><div class="t"><span class="dot" style="background:var(--amber)"></span>В работе</div><span class="k" data-count>3</span></div>
+
+      <div class="card k-media" draggable="true">
+        <div class="ct">Монтаж клипа с матча 11.12</div>
+        <div class="cm"><span class="pill md">Средний</span><span class="due over">сегодня</span></div>
+        <div class="cm">SMM · Медиа</div>
+      </div>
+      <div class="card k-fee" draggable="true">
+        <div class="ct">Сверить выплаты за первую половину</div>
+        <div class="cm"><span class="pill hi">Высокий</span><span class="due">20.12</span></div>
+        <div class="cm">CEO · Взнос</div>
+      </div>
+      <div class="card k-roster" draggable="true">
+        <div class="ct">Обновить ростер на сайте лиги</div>
+        <div class="cm"><span class="pill lo">Низкий</span><span class="due">23.12</span></div>
+        <div class="cm">Менеджер · Составы</div>
+      </div>
+    </div>
+
+    <div class="col" data-status="done">
+      <div class="col-h"><div class="t"><span class="dot" style="background:var(--emerald)"></span>Готово</div><span class="k" data-count>3</span></div>
+
+      <div class="card k-org done" draggable="true">
+        <div class="ct">Заявка на BetBoom Streamers Battle</div>
+        <div class="cm"><span class="due">сдано 14.12</span></div>
+        <div class="cm">Менеджер · Орга</div>
+      </div>
+      <div class="card k-media done" draggable="true">
+        <div class="ct">Постер к матчу 11.12</div>
+        <div class="cm"><span class="due">сдано 10.12</span></div>
+        <div class="cm">SMM · Медиа</div>
+      </div>
+      <div class="card k-fee done" draggable="true">
+        <div class="ct">Оплата подписок за ноябрь</div>
+        <div class="cm"><span class="due">сдано 05.12</span></div>
+        <div class="cm">CEO · Взнос</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="tcal" id="tcal">
+    <div class="tc-head">
+      <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+    </div>
+    <div class="tc" id="tcc"></div>
+  </div>
+
+  <div class="guest-note"><span>◇</span><div><b>Совместимость с текущей моделью:</b> «Готово» — это <code>done: true</code>, «В работе» — новое поле <code>status: 'doing'</code>, задачи без статуса попадают в «К выполнению». Миграция не требуется, старые записи читаются как есть. Доступ — только после входа, как у остальных внутренних разделов.</div></div>
+
+  <div class="guest-note" style="margin-top:10px"><span>◇</span><div><b>Как в финансах:</b> вкладка в хабе — обзор (сколько горит, загрузка по исполнителям), полная доска живёт здесь, на отдельной странице <code>tasks.html</code>. Данные одни и те же — <code>state.tasks</code>.</div></div>
+
+</div>
+
+<script>
+(function(){
+  /* ---------- ПЕРЕКЛЮЧАТЕЛЬ КАНБАН / КАЛЕНДАРЬ ---------- */
+  var kan = document.getElementById('kan');
+  var tcal = document.getElementById('tcal');
+  var btnKan = document.getElementById('btnKan');
+  var btnCal = document.getElementById('btnCal');
+  var note = document.getElementById('viewNote');
+
+  function setView(v){
+    var isKan = v === 'kan';
+    kan.classList.toggle('off', !isKan);
+    tcal.classList.toggle('on', !isKan);
+    btnKan.classList.toggle('on', isKan);
+    btnCal.classList.toggle('on', !isKan);
+    note.textContent = isKan
+      ? 'канбан · перетаскивание между колонками'
+      : 'календарь · по дедлайнам';
+  }
+  btnKan.addEventListener('click', function(){ setView('kan'); });
+  btnCal.addEventListener('click', function(){ setView('cal'); });
+
+  /* ---------- DRAG & DROP ---------- */
+  var dragged = null;
+  document.querySelectorAll('.card[draggable]').forEach(function(card){
+    card.addEventListener('dragstart', function(){
+      dragged = card;
+      card.classList.add('dragging');
+    });
+    card.addEventListener('dragend', function(){
+      card.classList.remove('dragging');
+      dragged = null;
+      document.querySelectorAll('.col').forEach(function(c){ c.classList.remove('drag-over'); });
+      recount();
+    });
+  });
+
+  document.querySelectorAll('.col').forEach(function(col){
+    col.addEventListener('dragover', function(e){
+      e.preventDefault();
+      if (dragged) col.classList.add('drag-over');
+    });
+    col.addEventListener('dragleave', function(){ col.classList.remove('drag-over'); });
+    col.addEventListener('drop', function(e){
+      e.preventDefault();
+      col.classList.remove('drag-over');
+      if (!dragged) return;
+      var status = col.dataset.status;
+      col.appendChild(dragged);
+      dragged.classList.toggle('done', status === 'done');
+      recount();
+    });
+  });
+
+  function recount(){
+    document.querySelectorAll('.col').forEach(function(col){
+      var n = col.querySelectorAll('.card').length;
+      var k = col.querySelector('[data-count]');
+      if (k) k.textContent = n;
+    });
+  }
+
+  /* ---------- КАЛЕНДАРЬ ЗАДАЧ ---------- */
+  var T = [
+    { d:17, t:'Согласовать состав на CCT #16', cls:'over' },
+    { d:17, t:'Подтвердить замену', cls:'over' },
+    { d:18, t:'Анонс матча 19.12 — ESEA', cls:'over' },
+    { d:18, t:'Монтаж клипа 11.12', cls:'soon' },
+    { d:19, t:'Оплатить взнос ESEA S55', cls:'soon' },
+    { d:20, t:'Баннер на анонс плей-офф', cls:'soon' },
+    { d:20, t:'Сверить выплаты', cls:'soon' },
+    { d:23, t:'Обновить ростер на сайте', cls:'plan' },
+    { d:24, t:'Запросить слот у CCT', cls:'plan' }
+  ];
+  var Y = 2026, M = 11, TODAY = 18;
+  var first = new Date(Y, M, 1);
+  var offset = (first.getDay() + 6) % 7;
+  var dim = new Date(Y, M + 1, 0).getDate();
+  var pd = new Date(Y, M, 0).getDate();
+
+  var cells = [];
+  for (var i = offset - 1; i >= 0; i--) cells.push({ d: pd - i, out: true });
+  for (var d = 1; d <= dim; d++) cells.push({ d: d, out: false });
+  while (cells.length % 7 !== 0) cells.push({ d: cells.length - offset - dim + 1, out: true });
+
+  var h = '';
+  cells.forEach(function(c, idx){
+    var wk = (idx % 7) >= 5;
+    var cls = 'tcd';
+    if (c.out) cls += ' out';
+    if (wk) cls += ' wk';
+    if (!c.out && c.d === TODAY) cls += ' today';
+    var items = c.out ? [] : T.filter(function(x){ return x.d === c.d; });
+    if (items.length) cls += ' has';
+    h += '<div class="' + cls + '"><span class="td">' + c.d + '</span>';
+    items.forEach(function(x){
+      h += '<div class="tch ' + x.cls + '">' + x.t + '</div>';
+    });
+    h += '</div>';
+  });
+  document.getElementById('tcc').innerHTML = h;
+
+  recount();
+})();
+</script>
+</body>
+</html>

@@ -63,6 +63,8 @@
   .nav .ic{width:14px;height:14px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--ink4);font-size:11px}
   .nav .cnt{margin-left:auto;font-size:11px;color:var(--ink4);font-weight:500}
   .nav .cnt.hot{color:var(--reds)}
+  .nav .out{font-size:10px;color:var(--ink4);margin-left:5px;line-height:1}
+  .nav a:hover .out{color:var(--ink2)}
 
   .aside-foot{margin-top:auto;padding:14px 16px 0;border-top:1px solid var(--line2)}
   .who{display:flex;align-items:center;gap:8px}
@@ -292,6 +294,28 @@
   .card.k-media{border-left-color:var(--sky)}
   .card.k-roster{border-left-color:var(--emerald)}
 
+  /* ================= TASKS OVERVIEW ================= */
+  .ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:34px;align-items:start}
+  .ov .sec-h{padding-top:0}
+  .ov > div:last-child{padding-left:34px;border-left:1px solid var(--line2)}
+  .ov > div:last-child .sec-h{padding-top:0}
+
+  .hot-list{display:flex;flex-direction:column;border-top:1px solid var(--line2)}
+  .hot-i{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
+  .hot-l{flex:none;width:62px}
+  .hot-m{flex:1;min-width:0}
+  .hot-t{font-size:12.5px;font-weight:600;letter-spacing:-.008em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hot-s{font-size:10.5px;color:var(--ink4);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hot-r{flex:none;font-size:10.5px}
+
+  .load{display:flex;flex-direction:column;gap:13px;padding-top:2px}
+  .load-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:5px}
+  .load-n{font-size:12px;font-weight:600;color:var(--ink2)}
+  .load-c{font-size:11.5px;font-weight:650;color:var(--ink3)}
+  .load-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.055);overflow:hidden}
+  .load-bar i{display:block;height:4px;border-radius:2px}
+  .load-s{font-size:10.5px;color:var(--ink4);margin-top:5px}
+
   /* ================= FINANCE ================= */
   .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line2);border:1px solid var(--line2);border-radius:3px;overflow:hidden;margin-bottom:6px;align-items:start}
   .stat{background:var(--panel);padding:12px 14px;align-self:start}
@@ -384,10 +408,9 @@
   </div>
   <div class="nav">
     <a class="on" data-tab="casts"><span class="ic">◆</span><span class="lbl">Касты</span><span class="cnt">12</span></a>
-    <a data-tab="tasks"><span class="ic">☰</span><span class="lbl">Задачи</span><span class="cnt hot">3</span></a>
+    <a href="tasks.html" class="ext"><span class="ic">☰</span><span class="lbl">Задачи</span><span class="cnt hot">3</span><span class="out">↗</span></a>
     <a data-tab="content"><span class="ic">✎</span><span class="lbl">Контент</span><span class="cnt">9</span></a>
     <a data-tab="finance"><span class="ic">₽</span><span class="lbl">Траты</span><span class="cnt">6</span></a>
-    <a data-tab="media"><span class="ic">▣</span><span class="lbl">Медиа</span></a>
   </div>
   <div class="aside-foot">
     <div class="who">
@@ -560,55 +583,81 @@
 
 </section>
 
-<!-- ============ ЗАДАЧИ ============ -->
+<!-- ============ ЗАДАЧИ (обзор; полная доска — tasks.html) ============ -->
 <section class="view" id="v-tasks">
   <div class="bar">
     <div>
       <h1>Задачи</h1>
-      <div class="sub">14 в работе · 3 просрочено</div>
+      <div class="sub">Обзор · полная доска открывается отдельно</div>
     </div>
     <div class="acts">
-      <button class="tbtn on" data-taskview="kan">Канбан</button>
-      <button class="tbtn" data-taskview="cal">Календарь</button>
-      <span class="sep"></span>
-      <button class="tbtn pri">+ Задача</button>
+      <a class="tbtn pri" href="tasks.html" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">Открыть доску <span style="opacity:.7">↗</span></a>
     </div>
   </div>
 
-  <div class="sec-h"><h2>Декабрь 2026 <span class="n">канбан · перетаскивание между колонками</span></h2>
-    <div class="tools">
-      <button class="tbtn">Все категории</button>
-      <button class="tbtn">Все исполнители</button>
-      <button class="tbtn">По приоритету</button>
+  <div class="stats">
+    <div class="stat"><div class="k">К выполнению</div><div class="v num">5</div><div class="d2">из 14 открытых</div></div>
+    <div class="stat"><div class="k">В работе</div><div class="v a num">3</div><div class="d2">у 2 исполнителей</div></div>
+    <div class="stat"><div class="k">Просрочено</div><div class="v r num">3</div><div class="d2">самое старое — 17.12</div></div>
+    <div class="stat"><div class="k">Закрыто в декабре</div><div class="v e num">6</div><div class="d2">за 18 дней</div></div>
+  </div>
+
+  <div class="ov">
+    <div>
+      <div class="sec-h"><h2>Горит <span class="n">3 задачи</span></h2>
+        <div class="tools"><a class="tbtn" href="tasks.html" style="text-decoration:none">Все задачи</a></div>
+      </div>
+      <div class="hot-list">
+        <div class="hot-i">
+          <div class="hot-l"><span class="pill hi">Высокий</span></div>
+          <div class="hot-m">
+            <div class="hot-t">Согласовать состав на CCT Europe #16</div>
+            <div class="hot-s">Менеджер · Орга · дедлайн 17.12</div>
+          </div>
+          <div class="hot-r"><span class="due over">просрочено</span></div>
+        </div>
+        <div class="hot-i">
+          <div class="hot-l"><span class="pill hi">Высокий</span></div>
+          <div class="hot-m">
+            <div class="hot-t">Подтвердить замену на 17.12</div>
+            <div class="hot-s">Менеджер · Составы · дедлайн 17.12</div>
+          </div>
+          <div class="hot-r"><span class="due over">просрочено</span></div>
+        </div>
+        <div class="hot-i">
+          <div class="hot-l"><span class="pill md">Средний</span></div>
+          <div class="hot-m">
+            <div class="hot-t">Анонс матча 19.12 — ESEA</div>
+            <div class="hot-s">SMM · Медиа · дедлайн 18.12</div>
+          </div>
+          <div class="hot-r"><span class="due over">сегодня</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-h"><h2>Загрузка <span class="n">открытые задачи</span></h2></div>
+      <div class="load">
+        <div class="load-i">
+          <div class="load-h"><span class="load-n">Менеджер</span><span class="load-c num">6</span></div>
+          <div class="load-bar"><i style="width:100%;background:var(--red)"></i></div>
+          <div class="load-s">2 просрочено · 1 в работе</div>
+        </div>
+        <div class="load-i">
+          <div class="load-h"><span class="load-n">SMM</span><span class="load-c num">5</span></div>
+          <div class="load-bar"><i style="width:83%;background:var(--sky)"></i></div>
+          <div class="load-s">1 просрочено · 1 в работе</div>
+        </div>
+        <div class="load-i">
+          <div class="load-h"><span class="load-n">CEO</span><span class="load-c num">3</span></div>
+          <div class="load-bar"><i style="width:50%;background:var(--amber)"></i></div>
+          <div class="load-s">0 просрочено · 1 в работе</div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="kan">
-    <div class="col">
-      <div class="col-h"><div class="t"><span class="dot" style="background:#56565f"></span>К выполнению</div><span class="k">5</span></div>
-      <div class="card k-org"><div class="ct">Согласовать состав на CCT Europe #16</div><div class="cm"><span class="pill hi">Высокий</span><span class="due over">просрочено 17.12</span></div><div class="cm">Менеджер · Орга</div></div>
-      <div class="card k-fee"><div class="ct">Оплатить взнос ESEA Advanced S55</div><div class="cm"><span class="pill md">Средний</span><span class="due">19.12</span></div><div class="cm">CEO · Взнос</div></div>
-      <div class="card k-media"><div class="ct">Баннер на анонс плей-офф</div><div class="cm"><span class="pill md">Средний</span><span class="due">20.12</span></div><div class="cm">SMM · Медиа</div></div>
-      <div class="card k-roster"><div class="ct">Подтвердить замену на 17.12</div><div class="cm"><span class="pill hi">Высокий</span><span class="due">17.12</span></div><div class="cm">Менеджер · Составы</div></div>
-      <div class="card k-org"><div class="ct">Запросить слот у организаторов CCT</div><div class="cm"><span class="pill lo">Низкий</span><span class="due">24.12</span></div><div class="cm">Менеджер · Орга</div></div>
-    </div>
-
-    <div class="col">
-      <div class="col-h"><div class="t"><span class="dot" style="background:var(--amber)"></span>В работе</div><span class="k">3</span></div>
-      <div class="card k-media"><div class="ct">Монтаж клипа с матча 11.12</div><div class="cm"><span class="pill md">Средний</span><span class="due">18.12</span></div><div class="cm">SMM · Медиа</div></div>
-      <div class="card k-fee"><div class="ct">Сверить выплаты за первую половину</div><div class="cm"><span class="pill hi">Высокий</span><span class="due">20.12</span></div><div class="cm">CEO · Взнос</div></div>
-      <div class="card k-roster"><div class="ct">Обновить ростер на сайте лиги</div><div class="cm"><span class="pill lo">Низкий</span><span class="due">23.12</span></div><div class="cm">Менеджер · Составы</div></div>
-    </div>
-
-    <div class="col">
-      <div class="col-h"><div class="t"><span class="dot" style="background:var(--emerald)"></span>Готово</div><span class="k">6</span></div>
-      <div class="card k-org done"><div class="ct">Заявка на BetBoom Streamers Battle</div><div class="cm"><span class="due">сдано 14.12</span></div><div class="cm">Менеджер · Орга</div></div>
-      <div class="card k-media done"><div class="ct">Постер к матчу 11.12</div><div class="cm"><span class="due">сдано 10.12</span></div><div class="cm">SMM · Медиа</div></div>
-      <div class="card k-fee done"><div class="ct">Оплата подписок за ноябрь</div><div class="cm"><span class="due">сдано 05.12</span></div><div class="cm">CEO · Взнос</div></div>
-    </div>
-  </div>
-
-  <div class="guest-note"><span>◇</span><div><b>Совместимость:</b> поле <code>done</code> остаётся — «Готово» в канбане это <code>done: true</code>. Новый статус «В работе» добавляется как <code>status: 'doing'</code>. Старые задачи без статуса попадают в «К выполнению».</div></div>
+  <div class="guest-note"><span>◇</span><div><b>Как у финансов:</b> вкладка в хабе — это обзор, полная доска с фильтрами и перетаскиванием карточек живёт на отдельной странице <code>tasks.html</code>, как <code>finance.html</code> для трат. Данные общие, задачи не дублируются.</div></div>
 </section>
 
 <!-- ============ КОНТЕНТ ============ -->
@@ -622,6 +671,7 @@
       <button class="tbtn on">Канбан</button>
       <button class="tbtn">Календарь</button>
       <span class="sep"></span>
+      <button class="tbtn" id="posterBtn">▣ Сделать постер</button>
       <button class="tbtn pri">+ Пост</button>
     </div>
   </div>
@@ -655,6 +705,8 @@
       <div class="card k-media done"><div class="ct">Итоги ноября</div><div class="cm"><span class="due">03.12</span></div></div>
     </div>
   </div>
+
+  <div class="guest-note"><span>◇</span><div><b>Медиа переехало сюда:</b> конструктор постера открывается кнопкой «Сделать постер» в шапке — отдельной вкладки больше нет. Форматы, палитры, свой фон и скачивание PNG сохранены полностью.</div></div>
 </section>
 
 <!-- ============ ТРАТЫ ============ -->
@@ -708,14 +760,15 @@
   </table>
 </section>
 
-<!-- ============ МЕДИА ============ -->
+<!-- ============ КОНСТРУКТОР ПОСТЕРА (внутри Контента) ============ -->
 <section class="view" id="v-media">
   <div class="bar">
     <div>
-      <h1>Медиа</h1>
-      <div class="sub">Постеры и анонсы для соцсетей</div>
+      <h1>Конструктор постера</h1>
+      <div class="sub">Открывается из «Контента» · отдельной вкладки нет</div>
     </div>
     <div class="acts">
+      <a class="tbtn" id="backToContent" style="cursor:pointer">‹ Контент</a>
       <button class="tbtn">Сбросить</button>
       <button class="tbtn pri">Скачать PNG</button>
     </div>
@@ -760,7 +813,7 @@
     </div>
   </div>
 
-  <div class="guest-note"><span>◇</span><div><b>Под вопросом:</b> если постеры делаются вручную в другом инструменте, вкладку можно свернуть в кнопку «Сделать постер» внутри «Контента» — функциональность сохраняется, экран освобождается. Решение за вами.</div></div>
+  <div class="guest-note"><span>◇</span><div><b>Было решением менеджмента:</b> отдельная вкладка «Медиа» свёрнута в «Контент». Открывается кнопкой «Сделать постер» в шапке вкладки, функциональность сохранена целиком — 4 формата, 6 палитр, свой фон, скачивание PNG.</div></div>
 </section>
 
 </main>
@@ -771,7 +824,9 @@
   var navBtns = document.querySelectorAll('.nav a[data-tab]');
   var views = document.querySelectorAll('.view');
   function showTab(name){
-    navBtns.forEach(function(x){ x.classList.toggle('on', x.dataset.tab === name); });
+    // конструктор постера живёт внутри «Контента» — подсвечиваем родителя
+    var parent = name === 'media' ? 'content' : name;
+    navBtns.forEach(function(x){ x.classList.toggle('on', x.dataset.tab === parent); });
     views.forEach(function(v){ v.classList.toggle('on', v.id === 'v-' + name); });
     window.scrollTo(0,0);
   }
@@ -780,6 +835,10 @@
   });
   var initial = (location.hash || '').replace('#','');
   if (initial) showTab(initial);
+  window.addEventListener('hashchange', function(){
+    var h = (location.hash || '').replace('#','');
+    if (h) showTab(h);
+  });
 
   /* ---------- DATA ---------- */
   var EV = [
@@ -882,6 +941,16 @@
       b.classList.add('on');
     });
   });
+
+  /* ---------- МЕДИА: конструктор открывается из «Контента» ---------- */
+  var posterBtn = document.getElementById('posterBtn');
+  if (posterBtn) {
+    posterBtn.addEventListener('click', function(){ showTab('media'); });
+  }
+  var backToContent = document.getElementById('backToContent');
+  if (backToContent) {
+    backToContent.addEventListener('click', function(){ showTab('content'); });
+  }
 
   /* ---------- СПИСОК СОБЫТИЙ: свёрнут по умолчанию ---------- */
   var tblToggle = document.getElementById('tblToggle');

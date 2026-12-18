@@ -26,7 +26,7 @@
   h1{font-size:30px;font-weight:750;letter-spacing:-.03em;margin-top:8px;line-height:1.1}
   .lede{font-size:13px;color:var(--ink3);margin-top:11px;max-width:760px;line-height:1.65}
 
-  .toc{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;margin:20px 0 30px;
+  .toc{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;margin:20px 0 30px;
        border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--line)}
   .toc a{flex:1;padding:10px 13px;background:var(--panel);text-decoration:none;color:var(--ink3);
          font-size:11.5px;font-weight:550;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden}
@@ -114,16 +114,17 @@
   <div class="top">
     <div class="kick">Итерация 2 · 18 декабря 2026</div>
     <h1>Editorial — с учётом фидбека</h1>
-    <p class="lede">Календарь перестал быть таблицей. Вкладка «Касты» сокращена до выплаты, календаря и списка. Задачи получили канбан. Показаны все пять вкладок — посмотрите, что ещё предстоит решить.</p>
+    <p class="lede">Календарь перестал быть таблицей. «Касты» сокращены до выплаты, календаря и списка. Задачи вынесены на отдельную страницу — как финансы. «Медиа» свёрнута в «Контент». Всё, что вы просили, закрыто.</p>
   </div>
 
   <nav class="toc">
     <a href="#casts"><span class="n">01</span>Касты</a>
     <a href="#tasks"><span class="n">02</span>Задачи</a>
     <a href="#content"><span class="n">03</span>Контент</a>
-    <a href="#finance"><span class="n">04</span>Траты</a>
-    <a href="#media"><span class="n">05</span>Медиа</a>
-    <a href="#answers"><span class="n">06</span>Ответы</a>
+    <a href="#tasks-page"><span class="n">04</span>Доска</a>
+    <a href="#finance"><span class="n">05</span>Траты</a>
+    <a href="#media"><span class="n">06</span>Медиа</a>
+    <a href="#answers"><span class="n">07</span>Ответы</a>
   </nav>
 
   <!-- 01 CASTS -->
@@ -180,38 +181,38 @@
   <!-- 02 TASKS -->
   <section class="slide" id="tasks">
     <div class="shot">
-      <img src="shots/2-tasks.png" alt="Вкладка Задачи — канбан">
-      <div class="cap"><span>Вкладка «Задачи» — канбан</span><span>To do · In progress · Готово</span></div>
+      <img src="shots/2-tasks.png" alt="Вкладка Задачи в хабе — обзор">
+      <div class="cap"><span>Вкладка «Задачи» в хабе — обзор</span><span>сколько горит и кто загружен</span></div>
     </div>
     <div class="side">
       <div class="hd"><span class="num">02</span><h2>Задачи</h2></div>
-      <p class="desc">Канбан по умолчанию, прежний календарь остался переключателем справа.</p>
+      <p class="desc">Вы просили отдельную страницу по аналогии с финансами — сделал. В хабе остался обзор, полная доска живёт на <code>tasks.html</code>.</p>
 
       <div class="card good">
-        <h3>Что добавилось</h3>
+        <h3>Что сделано</h3>
         <ul>
-          <li>Три колонки: <b>К выполнению</b> · <b>В работе</b> · <b>Готово</b></li>
-          <li>Приоритет — цветная метка <b>высокий / средний / низкий</b></li>
-          <li>Просроченный дедлайн <b>красным</b></li>
-          <li>Цвет левой полосы — категория: орга, взнос, медиа, составы</li>
+          <li>Отдельная страница <b>tasks.html</b> — как <code>finance.html</code></li>
+          <li>В хабе на вкладке — <b>обзор</b>: горит, загрузка исполнителей</li>
+          <li>На странице — полная доска: <b>К выполнению · В работе · Готово</b></li>
           <li>Перетаскивание карточки меняет статус</li>
+          <li>Переключатель <b>Канбан / Календарь</b> сохранился</li>
         </ul>
       </div>
 
       <div class="card">
-        <h3>Как ложится на данные</h3>
+        <h3>Данные</h3>
         <ul>
-          <li><code>done: true</code> → колонка «Готово»</li>
-          <li>Новое поле <code>status: 'doing'</code> → «В работе»</li>
-          <li>Задачи без статуса → «К выполнению»</li>
-          <li><b>Старые записи читаются без миграции</b></li>
+          <li><code>done: true</code> → «Готово»</li>
+          <li><code>status: 'doing'</code> → «В работе»</li>
+          <li>без статуса → «К выполнению»</li>
+          <li>Один <code>state.tasks</code> на хаб и страницу — <b>без дублей</b></li>
         </ul>
       </div>
 
       <div class="kv">
-        <div class="r"><span>Календарь задач</span><b class="g">остался</b></div>
+        <div class="r"><span>Страница</span><b class="g">tasks.html</b></div>
         <div class="r"><span>Миграция данных</span><b class="g">не нужна</b></div>
-        <div class="r"><span>Просрочка видна</span><b class="g">сразу</b></div>
+        <div class="r"><span>Доступ</span><b>только после входа</b></div>
       </div>
     </div>
   </section>
@@ -249,6 +250,39 @@
         <div class="r"><span>Стадий было</span><b>4 плитки-счётчика</b></div>
         <div class="r"><span>Стало</span><b class="g">4 колонки</b></div>
         <div class="r"><span>Постов видно сразу</span><b class="g">все</b></div>
+        <div class="r"><span>Сделать постер</span><b class="g">кнопка здесь же</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03b TASKS PAGE -->
+  <section class="slide" id="tasks-page">
+    <div class="shot">
+      <img src="shots/tasks-page.png" alt="Отдельная страница задач">
+      <div class="cap"><span>tasks.html — полная доска</span><span>отдельная страница, как finance.html</span></div>
+    </div>
+    <div class="side">
+      <div class="hd"><span class="num">03b</span><h2>Доска задач</h2></div>
+      <p class="desc">Раньше задачи ютились в узкой вкладке. Теперь это полноценный экран — места хватает на колонки и фильтры.</p>
+
+      <div class="card good">
+        <h3>Что на странице</h3>
+        <ul>
+          <li>Четыре цифры сверху: <b>к выполнению · в работе · просрочено · закрыто</b></li>
+          <li>Три колонки с перетаскиванием карточек</li>
+          <li>Фильтры: категория, исполнитель, приоритет, только мои, скрыть готовые</li>
+          <li>Переключатель <b>Канбан / Календарь</b></li>
+          <li>Кнопка «В хаб» — возврат на место</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Доступ</h3>
+        <ul>
+          <li>Как в финансах — <b>только после входа</b></li>
+          <li>Гость видит хаб без доски</li>
+          <li>Права не меняются: кто правил задачи, тот и правит</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -292,34 +326,28 @@
   <!-- 05 MEDIA -->
   <section class="slide" id="media">
     <div class="shot">
-      <img src="shots/5-media.png" alt="Вкладка Медиа">
-      <div class="cap"><span>Вкладка «Медиа»</span><span>конструктор постера</span></div>
+      <img src="shots/5-media.png" alt="Конструктор постера">
+      <div class="cap"><span>Конструктор постера — теперь внутри «Контента»</span><span>открывается кнопкой</span></div>
     </div>
     <div class="side">
-      <div class="hd"><span class="num">05</span><h2>Медиа</h2></div>
-      <p class="desc">Показываю как есть — но с вопросом, нужна ли она вам в таком виде.</p>
+      <div class="hd"><span class="num">05</span><h2>Медиа → в Контент</h2></div>
+      <p class="desc">Ваше решение: отдельную вкладку свернуть. Сделал — конструктор открывается кнопкой «Сделать постер» и возвращается назад в один клик.</p>
 
       <div class="card good">
-        <h3>Что умеет сейчас</h3>
+        <h3>Что сохранилось</h3>
         <ul>
           <li>Форматы: пост 1:1, сторис 9:16, баннер 1500×500, широкий 16:9</li>
           <li>6 палитр, свой цвет, своя картинка фоном</li>
           <li>Заголовок, подзаголовок, подпись, число матчей</li>
           <li>Скачивание PNG прямо из браузера</li>
+          <li>Доступ только для <b>SMM и менеджера</b></li>
         </ul>
       </div>
 
-      <div class="card warn">
-        <h3>Вопрос к вам</h3>
-        <ul>
-          <li><b>Пользуетесь ли вы ей?</b> Если постеры делает дизайнер во внешнем редакторе — вкладка мёртвая</li>
-          <li>Вариант: свернуть в кнопку <b>«Сделать постер»</b> внутри «Контента»</li>
-          <li>Функциональность сохранится целиком, уйдёт отдельный экран</li>
-        </ul>
-      </div>
-
-      <div class="note ask">
-        <b>Нужно ваше решение.</b> Оставить как отдельную вкладку, свернуть в «Контент» или убрать совсем. Без ответа оставляю как есть — ничего не удаляю.
+      <div class="kv">
+        <div class="r"><span>Вкладок в хабе</span><b class="g">5 → 4</b></div>
+        <div class="r"><span>Экранов конструктора</span><b>1, без потерь</b></div>
+        <div class="r"><span>Возврат в Контент</span><b class="g">в один клик</b></div>
       </div>
     </div>
   </section>
@@ -360,12 +388,17 @@
           <tr>
             <td>Задачи: канбан To do / In progress / Done</td>
             <td class="g">сделано</td>
-            <td>Канбан по умолчанию, календарь остался переключателем. Миграция не нужна</td>
+            <td>Канбан работает. По вашему решению вынесен на отдельную страницу <code>tasks.html</code> — как финансы</td>
           </tr>
           <tr>
             <td>Нужна ли вкладка «Медиа»</td>
-            <td class="y">вопрос</td>
-            <td>Показана как есть. Жду решения: оставить, свернуть в «Контент» или убрать</td>
+            <td class="g">решено</td>
+            <td>Свёрнута в «Контент» — кнопка «Сделать постер». Функциональность сохранена целиком</td>
+          </tr>
+          <tr>
+            <td>Хватает ли цвета в календаре</td>
+            <td class="g">решено</td>
+            <td>Достаточно — цвет по этапу и легенда остаются как есть</td>
           </tr>
           <tr>
             <td>«Остальные мысли по ходу работы»</td>
@@ -390,22 +423,24 @@
           <tr><td>Высота всей вкладки</td><td class="r">2724 px</td><td class="g">960 px</td></tr>
           <tr><td>Скруглений</td><td class="r">484</td><td class="g">~40</td></tr>
           <tr><td>Оттенков границ</td><td class="r">92</td><td class="g">4</td></tr>
-          <tr><td>Вид задач</td><td>только календарь</td><td class="g">канбан + календарь</td></tr>
+          <tr><td>Вид задач</td><td>только календарь</td><td class="g">обзор + доска + календарь</td></tr>
           <tr><td>Цвет в календаре</td><td>только статус</td><td class="g">этап + состав + ДР</td></tr>
+          <tr><td>Адрес доски задач</td><td>вкладка в хабе</td><td class="g">tasks.html</td></tr>
+          <tr><td>Вкладок в хабе</td><td class="r">5</td><td class="g">4</td></tr>
         </tbody>
       </table>
 
       <div class="note" style="margin-top:18px">
-        <b>Пока это макет на демо-данных, не рабочий хаб.</b> Функциональность не тронута — на реальном хабе ничего не менялось. Когда согласуем, переношу этот язык в <code>index.html</code>, <code>finance.html</code> и все четыре раздела, с сохранением 5 вкладок, 9 модалок, фильтров, слоёв календаря, стример-мода, периода выплат, ролей и гостевых ограничений.
+        <b>Пока это макет на демо-данных, не рабочий хаб.</b> Функциональность не тронута — на реальном хабе ничего не менялось. Когда согласуем, переношу этот язык в <code>index.html</code>, <code>finance.html</code>, <code>tasks.html</code> и все разделы, с полным сохранением: 9 модалок, фильтры, слои календаря, стример-мод, период выплат, роли, гостевые ограничения, canvas-превью.
       </div>
 
       <div class="note ask" style="margin-top:11px">
-        <b>Что нужно от вас:</b> 1) решение по «Медиа»; 2) годится ли канбан в задачах; 3) хватает ли цвета в календаре или добавить ещё. После этого начинаю перенос.
+        <b>Всё по фидбеку закрыто.</b> Осталось подтверждение: можно переносить этот язык в рабочий хаб? Если да — начинаю с «Каст» и календаря, дальше доска задач, затем финансы и контент.
       </div>
 
       <div class="foot">
-        Живой макет: <b>app.html</b> — переключайте вкладки в левой панели, работает без интернета и Firebase.<br>
-        Скриншоты сняты при ширине 1440px.
+        Живой макет: <b>app.html</b> — переключайте вкладки в левой панели. Доска задач: <b>tasks.html</b>.<br>
+        Работает без интернета и Firebase. Скриншоты сняты при ширине 1440px.
       </div>
     </div>
   </section>
